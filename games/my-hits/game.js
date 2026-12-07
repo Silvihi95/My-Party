@@ -482,7 +482,12 @@ function drawSong(){
   showPendingSong();
   addPendingCardToTimeline(); HitRoom.song();
 }
-document.getElementById('drawBtn').onclick=()=>drawSong();
+const drawButton = document.getElementById('drawBtn');
+const playHint = document.querySelector('#nowPlaying > div:last-child');
+if(playHint)playHint.textContent='Drücke Abspielen, um einen Song zu starten. Wähle dann eine Position und bestätige sie.';
+drawButton.textContent = '▶ Abspielen';
+drawButton.setAttribute('aria-label','Zufälligen Song abspielen');
+drawButton.onclick=()=>drawSong();
 document.getElementById('swapBtn').onclick=()=>{ if(!pendingCardActive || pendingIndex!==null || !players[currentTurn] || players[currentTurn].tokens<=0)return; if(deck.length===0){alert('Keine weiteren Songs!');return;} players[currentTurn].tokens--; renderScoreboard(); drawSong(); };
 
 function canChoosePlacement() { return pendingCardActive && pendingIndex === null; }
@@ -576,8 +581,8 @@ function doReveal(remoteGuesses){
   const ag=remoteGuesses?(remoteGuesses.artist||''):document.getElementById('artistGuessInput').value;
   const tg=remoteGuesses?(remoteGuesses.title||''):document.getElementById('titleGuessInput').value;
   const ac=artistMatches(ag,pendingSong.artist), tc=titleMatches(tg,pendingSong.title);
-  if(document.getElementById('overlay'))document.getElementById('overlay').style.display='none';
-  if(currentController){try{currentController.pause();}catch(e){}}
+  destroyCurrentController();
+  document.getElementById('embedArea').replaceChildren();
   const banner=document.getElementById('resultBanner');
   let bm=''; if(ac&&tc) bm=' 🎯 Interpret & Titel richtig!'; else if(ac||tc) bm=' 🎯 Ein Bonus-Tipp richtig!';
   if(ac&&tc){ players[currentTurn].tokens=(players[currentTurn].tokens??0)+1; bm+=' · +1 Token'; }
@@ -585,9 +590,9 @@ function doReveal(remoteGuesses){
     players[currentTurn].timeline.push(pendingSong);
     const cardsNeeded = winTarget - players[currentTurn].timeline.length;
     const phrase = randomPhrase(cardsNeeded === 1 || cardsNeeded === 2 ? closeToWinPhrases : correctPhrases);
-    banner.className='show ok'; banner.textContent='Richtig! "'+pendingSong.title+'" ist von '+pendingSong.year+'. '+phrase+bm;
+    banner.className='show ok'; banner.textContent='Richtig! "'+pendingSong.title+'" – '+pendingSong.artist+' · '+pendingSong.year+'. '+phrase+bm;
   } else {
-    banner.className='show bad'; banner.textContent='Falsch! "'+pendingSong.title+'" ist von '+pendingSong.year+'. Karte abgeworfen. '+randomPhrase(wrongPhrases)+bm;
+    banner.className='show bad'; banner.textContent='Falsch! "'+pendingSong.title+'" – '+pendingSong.artist+' · '+pendingSong.year+'. Karte abgeworfen. '+randomPhrase(wrongPhrases)+bm;
   }
   pendingSong=null; pendingIndex=null; pendingCardActive=false; draftPlacementIndex=null;  clearBonusGuessInputs();
   renderScoreboard(); renderTimeline();
@@ -643,9 +648,9 @@ function enableTableMode(){
     const inputs=side.querySelectorAll('input');
     inputs.forEach((input,i)=>input.addEventListener('input',()=>{if(currentTurn===idx)document.getElementById(i===0?'artistGuessInput':'titleGuessInput').value=input.value;}));
     const actions=side.querySelector('.tableActions');
-    [['drawBtn','Song ziehen'],['play','▶ / ⏸'],['swapBtn','Tauschen'],['confirmPlacementBtn','Bestätigen']].forEach(([id,label])=>{
+    [['play','▶ Abspielen'],['swapBtn','Tauschen'],['confirmPlacementBtn','Bestätigen']].forEach(([id,label])=>{
       const b=document.createElement('button'); b.type='button'; b.dataset.action=id; b.textContent=label;
-      b.onclick=()=>{if(currentTurn!==idx||b.disabled)return;if(id==='play'){if(currentController)currentController.togglePlay();}else document.getElementById(id).click();}; actions.append(b);
+      b.onclick=()=>{if(currentTurn!==idx||b.disabled)return;if(id==='play'){if(!pendingCardActive)drawButton.click();else if(!pendingSong?.hint)document.getElementById('overlay')?.click();}else document.getElementById(id).click();}; actions.append(b);
     });
     board.append(side);
   });
@@ -676,7 +681,7 @@ function renderTableMode(){
     const message=side.querySelector('.tableResult');
     message.textContent=result.classList.contains('show')?result.textContent:'';
     message.className='tableResult'+(result.classList.contains('show')?' visible '+(result.classList.contains('ok')?'ok':'bad'):'');
-    side.querySelectorAll('[data-action]').forEach(b=>{const id=b.dataset.action;b.disabled=!active||(id==='play'?!pendingCardActive:document.getElementById(id).disabled);});
+    side.querySelectorAll('[data-action]').forEach(b=>{const id=b.dataset.action;if(id==='play'){b.textContent=pendingCardActive?'▶ / ⏸':'▶ Abspielen';b.disabled=!active||(pendingCardActive?Boolean(pendingSong?.hint):drawButton.disabled);}else b.disabled=!active||document.getElementById(id).disabled;});
     side.querySelectorAll('input').forEach((input,i)=>{input.disabled=!active||!pendingCardActive;const value=active?document.getElementById(i===0?'artistGuessInput':'titleGuessInput').value:'';if(input.value!==value)input.value=value;});
   });
 }

@@ -120,3 +120,6 @@
 
 button.slot{padding:0;background:transparent;border:0;color:#ffde59}
 button.slot:disabled{opacity:.55}
+
+/* Ein Play-Button pro Spielphase. */
+#drawBtn:disabled { display:none; }
