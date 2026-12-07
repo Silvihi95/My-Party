@@ -416,40 +416,50 @@ document.getElementById('startBtn').onclick=async()=>{
   document.getElementById('setup').classList.add('hidden-section');
   document.getElementById('game').classList.remove('hidden-section');
   if(document.getElementById('tableToggle').checked) enableTableMode();
-  renderScoreboard(); renderTimeline(); updateDeckCount(); HitRoom.save();
+  renderScoreboard(); renderTimeline(); updateDeckCount(); prepareNextSong(); HitRoom.save();
 };
 
-let spotifyIFrameAPIReady=null, currentController=null, pendingTrackIdForApi=null, spotifyLoading=false;
-window.onSpotifyIframeApiReady=API=>{ spotifyIFrameAPIReady=API; if(pendingTrackIdForApi){createSpotifyController(pendingTrackIdForApi);pendingTrackIdForApi=null;} };
-function createSpotifyController(trackId) {
-  const target=document.getElementById('spotifyEmbedTarget');
-  if (!target) return;
-  if (!spotifyIFrameAPIReady) {
-    pendingTrackIdForApi=trackId;
-    if (!spotifyLoading) {
-      spotifyLoading=true;
-      const script=document.createElement('script');
-      script.src='https://open.spotify.com/embed/iframe-api/v1';
-      script.onerror=()=>{
-        spotifyLoading=false;
-        script.remove();
-        document.getElementById('npLabel').textContent='Spotify-Player nicht erreichbar. Erneut auf Abspielen tippen.';
-      };
-      document.head.append(script);
-    }
+let spotifyIFrameAPIReady=null, currentController=null, spotifyLoading=false;
+let preparedSong=null, playerReady=false, playing=false, wantsPlay=false, generation=0;
+function syncPlayButton(){
+  const b=document.getElementById('drawBtn');
+  const waiting=!pendingCardActive && !document.getElementById('nextTurnBtn').disabled;
+  b.disabled=waiting || (pendingCardActive && Boolean(pendingSong?.hint));
+  b.textContent=pendingCardActive && playing?'⏸ Pause':pendingCardActive?'▶ Abspielen':'▶ Song starten';
+  b.classList.toggle('hit-start',!b.disabled&&!pendingCardActive);
+  b.setAttribute('aria-label',b.textContent);
+}
+window.onSpotifyIframeApiReady=API=>{spotifyIFrameAPIReady=API;spotifyLoading=false;if(preparedSong)createSpotifyController(preparedSong,generation);};
+function createSpotifyController(song,version){
+  if(!song || song.hint || version!==generation)return;
+  if(!spotifyIFrameAPIReady){
+    if(!spotifyLoading){spotifyLoading=true;const script=document.createElement('script');script.src='https://open.spotify.com/embed/iframe-api/v1';script.onerror=()=>{spotifyLoading=false;script.remove();document.getElementById('npLabel').textContent='Spotify nicht erreichbar. Erneut Play tippen.';};document.head.append(script);}
     return;
   }
-  spotifyIFrameAPIReady.createController(target,{uri:'spotify:track:'+trackId},controller=>{
-    if (!pendingCardActive || pendingSong?.id!==trackId) {controller.destroy();return;}
+  const target=document.getElementById('spotifyEmbedTarget');if(!target)return;
+  spotifyIFrameAPIReady.createController(target,{uri:'spotify:track:'+song.id,width:300,height:80},controller=>{
+    if(version!==generation){controller.destroy();return;}
     currentController=controller;
-    controller.addListener('ready',()=>{if(currentController===controller&&pendingCardActive)controller.play();});
-    controller.addListener('playback_update',event=>{
-      const overlay=document.getElementById('overlay');
-      if(overlay)overlay.textContent=event.data.isPaused?'▶':'⏸';
-    });
+    controller.addListener('ready',()=>{if(version!==generation)return;playerReady=true;if(wantsPlay&&pendingCardActive){controller.play();}});
+    controller.addListener('playback_update',event=>{if(version!==generation||!pendingCardActive)return;playing=!event.data.isPaused;syncPlayButton();});
   });
 }
-function destroyCurrentController(){ pendingTrackIdForApi=null; if(currentController){try{currentController.destroy();}catch(e){}currentController=null;} }
+function destroyCurrentController(){generation++;preparedSong=null;playerReady=false;playing=false;wantsPlay=false;if(currentController){try{currentController.destroy();}catch(e){}currentController=null;}}
+function prepareSong(song){
+  destroyCurrentController();preparedSong=song||null;
+  const area=document.getElementById('embedArea');area.replaceChildren();
+  if(!song||song.hint)return;
+  area.innerHTML='<div class="hit-hidden-player" aria-hidden="true"><div id="spotifyEmbedTarget"></div></div>';
+  createSpotifyController(song,generation);
+}
+function prepareNextSong(){prepareSong(deck[deck.length-1]);syncPlayButton();}
+function playPending(){
+  if(!pendingCardActive||pendingSong?.hint)return;
+  if(playing){wantsPlay=false;currentController?.pause();return;}
+  if(preparedSong!==pendingSong || (!currentController&&!spotifyLoading&&!spotifyIFrameAPIReady)){prepareSong(pendingSong);}
+  wantsPlay=true;
+  if(playerReady&&currentController)currentController.play();
+}
 
 function updateDeckCount(){ document.getElementById('deckCount').textContent='Noch '+deck.length+' Songs im Stapel'; }
 
@@ -458,37 +468,28 @@ function renderScoreboard(){
   players.forEach((p,idx)=>{ const b=document.createElement('div'); b.className='playerBadge'+(idx===currentTurn?' active':''); b.textContent=p.name+' · '+p.timeline.length+'/'+winTarget+' · 🪙 '+(p.tokens??0); sb.appendChild(b); });
 }
 
-function showPendingSong() {
-  const area=document.getElementById('embedArea');
-  if (pendingSong.hint) { area.textContent = pendingSong.hint; return; }
-  const ea=document.getElementById('embedArea');
-  ea.innerHTML='<div class="embedWrap"><div class="embedOverlay" id="overlay">▶</div><div id="spotifyEmbedTarget" style="border-radius:12px;overflow:hidden;"></div></div>';
-  createSpotifyController(pendingSong.id);
-  document.getElementById('overlay').onclick=()=>{ if(currentController)currentController.togglePlay(); else {document.getElementById('overlay').textContent='…';createSpotifyController(pendingSong.id);} };
+function showPendingSong(){
+  if(preparedSong!==pendingSong)prepareSong(pendingSong);
+  if(pendingSong.hint)document.getElementById('embedArea').textContent=pendingSong.hint;
+  syncPlayButton();
 }
-
 function drawSong(){
   if(deck.length===0){finishExhausted();return;}
-  pendingSong=deck.pop(); pendingIndex=null; pendingCardActive=true; pendingMarker++;
-  draftPlacementIndex=null;
-  updateDeckCount(); clearBonusGuessInputs();
-  document.getElementById('npLabel').textContent=players[currentTurn].name+(pendingSong.hint?' ist dran – Übungshinweis':' ist dran – Song laden …');
+  pendingSong=deck.pop();pendingIndex=null;pendingCardActive=true;pendingMarker++;draftPlacementIndex=null;
+  updateDeckCount();clearBonusGuessInputs();
+  document.getElementById('npLabel').textContent=players[currentTurn].name+(pendingSong.hint?' ist dran – Übungshinweis':' ist dran – Song hören und einordnen');
   document.getElementById('resultBanner').className='';
-  document.getElementById('drawBtn').disabled=true;
-  document.getElementById('swapBtn').disabled=players[currentTurn].tokens<=0 || deck.length===0;
+  document.getElementById('swapBtn').disabled=players[currentTurn].tokens<=0||deck.length===0;
   document.getElementById('revealBtn').disabled=true;
   document.getElementById('nextTurnBtn').disabled=true;
-  destroyCurrentController();
-  showPendingSong();
-  addPendingCardToTimeline(); HitRoom.song();
+  showPendingSong();playPending();addPendingCardToTimeline();HitRoom.song();
 }
-const drawButton = document.getElementById('drawBtn');
-const playHint = document.querySelector('#nowPlaying > div:last-child');
-if(playHint)playHint.textContent='Drücke Abspielen, um einen Song zu starten. Wähle dann eine Position und bestätige sie.';
-drawButton.textContent = '▶ Abspielen';
-drawButton.setAttribute('aria-label','Zufälligen Song abspielen');
-drawButton.onclick=()=>drawSong();
-document.getElementById('swapBtn').onclick=()=>{ if(!pendingCardActive || pendingIndex!==null || !players[currentTurn] || players[currentTurn].tokens<=0)return; if(deck.length===0){alert('Keine weiteren Songs!');return;} players[currentTurn].tokens--; renderScoreboard(); drawSong(); };
+const drawButton=document.getElementById('drawBtn');
+const playHint=document.querySelector('#nowPlaying > div:last-child');
+if(playHint)playHint.textContent='Tippe auf Play, höre den Song und wähle eine Position im Zeitstrahl.';
+drawButton.textContent='▶ Song starten';
+drawButton.onclick=()=>{if(pendingCardActive)playPending();else drawSong();};
+document.getElementById('swapBtn').onclick=()=>{if(!pendingCardActive||pendingIndex!==null||!players[currentTurn]||players[currentTurn].tokens<=0)return;if(!deck.length){alert('Keine weiteren Songs!');return;}players[currentTurn].tokens--;renderScoreboard();drawSong();};
 
 function canChoosePlacement() { return pendingCardActive && pendingIndex === null; }
 
@@ -500,6 +501,7 @@ function updatePlacementConfirm() {
   area.classList.toggle('hidden-section', !canChoose);
   btn.disabled = !canChoose || draftPlacementIndex === null;
   btn.textContent = '✅ Bestätigen & Auflösen';
+  btn.classList.toggle('hit-confirm', !btn.disabled);
   hint.textContent = draftPlacementIndex === null
     ? 'Wähle einen Platz im Zeitstrahl.'
     : 'Position gewählt. Du kannst sie bis zum Bestätigen noch ändern.';
@@ -599,8 +601,9 @@ function doReveal(remoteGuesses){
   document.getElementById('revealBtn').disabled=true;
   document.getElementById('swapBtn').disabled=true;
   document.getElementById('nextTurnBtn').disabled=false;
+  prepareNextSong();
   PartyFX.sound(correct ? 'right' : 'wrong');
-  const won=checkWinner(currentTurn); HitRoom.resolve(banner.textContent, won);
+  const won=checkWinner(currentTurn); if(won)destroyCurrentController(); HitRoom.resolve(banner.textContent, won);
   if(!won && document.body.classList.contains('table-mode')) {
     clearTimeout(tableAdvanceTimer);
     tableAdvanceTimer=setTimeout(()=>{
@@ -614,14 +617,12 @@ function doNextTurn(){
   currentTurn=(currentTurn+1)%players.length;
   draftPlacementIndex=null; 
   pendingSong=null; pendingIndex=null; pendingCardActive=false; draftPlacementIndex=null; 
-  destroyCurrentController();
-  document.getElementById('embedArea').innerHTML='';
   document.getElementById('npLabel').textContent=players[currentTurn].name+' ist dran.';
   document.getElementById('resultBanner').className='';
   document.getElementById('drawBtn').disabled=false;
   document.getElementById('swapBtn').disabled=true;
   document.getElementById('nextTurnBtn').disabled=true;
-  renderScoreboard(); renderTimeline(); HitRoom.save();
+  renderScoreboard(); renderTimeline(); if(preparedSong!==deck[deck.length-1])prepareNextSong();else syncPlayButton(); HitRoom.save();
 }
 document.getElementById('nextTurnBtn').onclick=doNextTurn;
 
@@ -650,7 +651,7 @@ function enableTableMode(){
     const actions=side.querySelector('.tableActions');
     [['play','▶ Abspielen'],['swapBtn','Tauschen'],['confirmPlacementBtn','Bestätigen']].forEach(([id,label])=>{
       const b=document.createElement('button'); b.type='button'; b.dataset.action=id; b.textContent=label;
-      b.onclick=()=>{if(currentTurn!==idx||b.disabled)return;if(id==='play'){if(!pendingCardActive)drawButton.click();else if(!pendingSong?.hint)document.getElementById('overlay')?.click();}else document.getElementById(id).click();}; actions.append(b);
+      b.onclick=()=>{if(currentTurn!==idx||b.disabled)return;if(id==='play'){drawButton.click();}else document.getElementById(id).click();}; actions.append(b);
     });
     board.append(side);
   });
@@ -681,7 +682,7 @@ function renderTableMode(){
     const message=side.querySelector('.tableResult');
     message.textContent=result.classList.contains('show')?result.textContent:'';
     message.className='tableResult'+(result.classList.contains('show')?' visible '+(result.classList.contains('ok')?'ok':'bad'):'');
-    side.querySelectorAll('[data-action]').forEach(b=>{const id=b.dataset.action;if(id==='play'){b.textContent=pendingCardActive?'▶ / ⏸':'▶ Abspielen';b.disabled=!active||(pendingCardActive?Boolean(pendingSong?.hint):drawButton.disabled);}else b.disabled=!active||document.getElementById(id).disabled;});
+    side.querySelectorAll('[data-action]').forEach(b=>{const id=b.dataset.action;if(id==='play'){b.textContent=drawButton.textContent;b.disabled=!active||drawButton.disabled;b.classList.toggle('hit-start',!b.disabled&&!pendingCardActive);}else {b.disabled=!active||document.getElementById(id).disabled;b.classList.toggle('hit-confirm',id==='confirmPlacementBtn'&&!b.disabled);}});
     side.querySelectorAll('input').forEach((input,i)=>{input.disabled=!active||!pendingCardActive;const value=active?document.getElementById(i===0?'artistGuessInput':'titleGuessInput').value:'';if(input.value!==value)input.value=value;});
   });
 }
@@ -714,7 +715,7 @@ window.resumeHit = saved => {
   document.getElementById('drawBtn').disabled=pendingCardActive || saved.next;
   document.getElementById('swapBtn').disabled=!pendingCardActive || !deck.length || players[currentTurn].tokens<=0;
   document.getElementById('nextTurnBtn').disabled=!saved.next;
-  if (pendingCardActive) showPendingSong();
+  if (pendingCardActive) showPendingSong(); else prepareNextSong();
   const result=document.getElementById('resultBanner');
   if (saved.latest?.type==='resolve' && saved.next) { result.textContent=saved.latest.message; result.className='show'; }
   if (saved.table) enableTableMode();
