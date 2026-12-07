@@ -772,7 +772,7 @@ function pickMyPlayer(idx) {
   if(lastSnapshotData)renderFromSnapshot(lastSnapshotData);
 }
 
-const DEFAULT_CLIENT_ID='c16024b7e9ef498d8b1362b99a50f546';
+const DEFAULT_CLIENT_ID = '6758375bc1774c9d92bc7f67a78bf011';
 function getActiveClientId() { return window.localStorage.getItem('custom_client_id')||DEFAULT_CLIENT_ID; }
 function saveCustomClientId() { const v=document.getElementById('customClientIdInput').value.trim(),s=document.getElementById('customClientIdStatus'); if(!v){window.localStorage.removeItem('custom_client_id');s.textContent='Zurückgesetzt.';return;} window.localStorage.setItem('custom_client_id',v); s.textContent='✓ Gespeichert!'; s.style.color='#2ec4b6'; }
 function generateRandomString(l) { let t=''; const p='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~'; for(let i=0;i<l;i++)t+=p.charAt(Math.floor(Math.random()*p.length)); return t; }
