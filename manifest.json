@@ -1,13 +1,13 @@
 {
-  "name": "My-Hits",
-  "short_name": "My-Hits",
-  "description": "Automatische Playlist-Anbindung · Timeline-Kartenspiel",
+  "name": "My-Party",
+  "short_name": "My-Party",
+  "description": "Dein digitaler Spieleabend",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0d2338",
-  "theme_color": "#14324d",
-  "orientation": "portrait",
+  "background_color": "#10192b",
+  "theme_color": "#10192b",
+  "orientation": "any",
   "icons": [
     {
       "src": "icon-192.png",
