@@ -1,0 +1,119 @@
+
+  :root { --card-bg: #ffde59; --card-text: #1a1a1a; --accent: #ff5757; --accent2: #2ec4b6; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: radial-gradient(circle at top, #14324d, #071019 80%); color: white; min-height: 100vh; padding: 16px; padding-top: max(16px, env(safe-area-inset-top)); padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+  h1 { text-align: center; font-size: 1.5em; margin-bottom: 4px; color: #ffde59; text-shadow: 0 0 12px rgba(255,222,89,0.5); }
+  .subtitle { text-align:center; opacity:0.75; margin-bottom: 18px; font-size:0.82em; }
+  #apiSetup, #setup, #game { max-width: 900px; margin: 0 auto; }
+  .panel { background: rgba(255,255,255,0.06); border-radius: 16px; padding: 16px; margin-bottom: 14px; backdrop-filter: blur(4px); }
+  label { display:block; margin: 10px 0 4px; font-weight:600; }
+  input[type=text], input[type=number] { width: 100%; padding: 12px; border-radius: 8px; border: none; font-size: 16px; margin-bottom: 10px; }
+  .playerRow { display:flex; gap:8px; margin-bottom:6px; }
+  .playerRow input { flex:1; margin-bottom: 0; }
+  button { cursor: pointer; border: none; border-radius: 10px; padding: 13px 18px; font-size: 1em; font-weight: 700; background: var(--accent2); color: #06282a; transition: transform 0.15s ease, filter 0.15s ease; min-height: 46px; touch-action: manipulation; }
+  button:hover { transform: translateY(-2px); filter: brightness(1.1); }
+  button:active { transform: scale(0.97); filter: brightness(1.15); }
+  button.secondary { background: #ffde59; color:#3a2b00; }
+  button.danger { background: var(--accent); color:white; min-width: 46px; }
+  button.steal { background: linear-gradient(135deg, #ff5757, #ff8c00); color:white; }
+  button:disabled { opacity: 0.4; cursor:not-allowed; transform:none; }
+
+  #scoreboard { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-bottom: 14px; }
+  .playerBadge { padding: 8px 14px; border-radius: 30px; background: rgba(255,255,255,0.08); font-weight:600; border: 2px solid transparent; }
+  .playerBadge.active { border-color:#ffde59; background: rgba(255,222,89,0.18); }
+  .playerBadge .count { color:#2ec4b6; margin-left:6px; }
+
+  #controls { display:flex; justify-content:center; gap:10px; margin-bottom: 16px; flex-wrap:wrap; }
+  #controls button { flex: 1 1 140px; }
+  #deckCount { text-align:center; opacity:0.6; font-size:0.85em; margin-bottom:10px; }
+  #timelineWrap { overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 18px 8px 26px; background: rgba(0,0,0,0.25); border-radius: 16px; }
+  #timeline { display:flex; align-items:center; min-height: 140px; width: max-content; padding: 0 16px; }
+
+  .slot { width: 66px; min-width: 66px; flex-shrink:0; height: 120px; display:flex; align-items:center; justify-content:center; position: relative; margin: 0 4px; }
+  .slot .dropline { width: 100%; height: 100%; background: rgba(255,255,255,0.03); border: 2px dashed rgba(255,255,255,0.3); border-radius: 14px; transition: all 0.15s; display: flex; align-items: center; justify-content: center; }
+  .slot .dropline::after { content: "Hier"; font-size: 0.7em; color: rgba(255,255,255,0.65); text-align: center; padding: 0 4px; }
+  .slot .dropline { flex-direction:column; gap:5px; font-size:1.25em; }
+  .slot:has(+ .card.pending) .dropline { border-color:#ffde59; background:rgba(255,222,89,.15); }
+
+  .card { width: 100px; height: 120px; background: linear-gradient(160deg, var(--card-bg), #ffb703); color: var(--card-text); border-radius: 14px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:8px; box-shadow: 0 6px 14px rgba(0,0,0,0.4); flex-shrink:0; position: relative; user-select:none; }
+  .card .year { font-size: 1.6em; font-weight:800; }
+  .card .title { font-size: 0.65em; font-weight:600; margin-top:4px; line-height:1.1; }
+  .card .artist { font-size: 0.58em; opacity:0.75; }
+  .card.hidden .year, .card.hidden .title, .card.hidden .artist { visibility: hidden; }
+  .card.hidden::after { content: "?"; position:absolute; font-size: 2.4em; font-weight:900; color: rgba(0,0,0,0.35); }
+  .card.pending { outline: 3px dashed #ff5757; animation: pulse 1.2s infinite; }
+  @keyframes pulse { 0%,100%{box-shadow:0 0 0 rgba(255,87,87,0.6);} 50%{box-shadow:0 0 18px rgba(255,87,87,0.9);} }
+
+  #nowPlaying { text-align:center; margin-bottom: 14px; font-size:1.1em; }
+  .embedWrap { position: relative; margin: 12px 0; }
+  .embedOverlay { position:absolute; top:0; left:0; width:100%; height:100%; background: linear-gradient(160deg, var(--card-bg), #ffb703); border-radius: 12px; display:flex; align-items:center; justify-content:center; font-size: 2.2em; font-weight:900; color: rgba(0,0,0,0.4); z-index: 5; cursor:pointer; user-select:none; }
+  .embedOverlay:hover { filter: brightness(1.08); }
+
+  #resultBanner { text-align:center; padding: 10px; border-radius:10px; font-weight:700; margin-bottom:10px; display:none; }
+  #resultBanner.show { display:block; }
+  #resultBanner.ok { background: rgba(46,196,182,0.25); color:#2ec4b6; }
+  #resultBanner.bad { background: rgba(255,87,87,0.25); color:#ff5757; }
+  #resultBanner.show { font-size:1.12em; padding:16px; border:2px solid currentColor; }
+  #winnerBox { text-align:center; }
+  #winnerBox h2 { color:#ffde59; }
+
+  /* ===== KLAUEN-PANEL ===== */
+  #stealPanel { border: 2px solid rgba(255,140,0,0.6); border-radius: 16px; padding: 16px; margin-bottom: 14px; background: rgba(255,140,0,0.08); }
+  #stealPanel h3 { color: #ff8c00; margin: 0 0 6px; }
+  #stealPanel .stealhint { font-size:0.82em; opacity:0.85; margin-bottom:12px; line-height:1.4; }
+  #stealPlayerButtons { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+  #stealPlayerButtons button { flex: 1 1 120px; }
+  #stealTimelineWrap { overflow-x:auto; -webkit-overflow-scrolling:touch; padding:14px 8px 18px; background:rgba(0,0,0,0.3); border-radius:12px; margin-bottom:10px; }
+  #stealTimeline { display:flex; align-items:center; min-height:130px; width:max-content; padding:0 12px; }
+  .stealCard { width:100px; height:120px; background:linear-gradient(160deg,#ff8c00,#ffb703); color:#1a1a1a; border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:8px; box-shadow:0 6px 14px rgba(0,0,0,0.4); flex-shrink:0; position:relative; }
+  .stealCard .year { font-size:1.6em; font-weight:800; }
+  .stealCard .title { font-size:0.65em; font-weight:600; margin-top:4px; line-height:1.1; }
+  .stealCard .artist { font-size:0.58em; opacity:0.75; }
+  .stealCard.hidden .year,.stealCard.hidden .title,.stealCard.hidden .artist { visibility:hidden; }
+  .stealCard.hidden::after { content:"?"; position:absolute; font-size:2.4em; font-weight:900; color:rgba(0,0,0,0.3); }
+  .stealCard.pending { outline:3px dashed #ff5757; animation:pulse 1.2s infinite; }
+  .stealSlot { width:60px; min-width:60px; height:110px; display:flex; align-items:center; justify-content:center; margin:0 3px; }
+  .stealSlot .dropline { width:100%; height:100%; background:rgba(255,87,87,0.05); border:2px dashed rgba(255,87,87,0.4); border-radius:12px; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.15s; font-size:0.65em; color:rgba(255,255,255,0.4); }
+  .stealSlot .dropline:hover,.stealSlot.selected .dropline { background:rgba(255,87,87,0.25); border-color:#ff5757; border-width:3px; box-shadow:0 0 10px rgba(255,87,87,0.4); }
+  #stealControls { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  #stealControls button { flex:1 1 120px; }
+  
+  #playlistHistoryContainer { margin: 12px 0; }
+  #playlistHistoryContainer button { font-size: 0.85em; padding: 10px 12px; }
+  
+  .hidden-section { display:none !important; }
+  @media (max-width: 400px) {
+    body { padding: 12px; } h1 { font-size: 1.3em; } .panel { padding: 12px; } #controls button { flex-basis: 100%; }
+  }
+  /* My-Hits ohne Klauen: keine Klau-Bedienelemente anzeigen. */
+  #stealPanel, #stealToggleBtn, #stealCountdown, #stealEmergencyRevealBtn { display:none !important; }
+
+  #tableBoard { display:none; }
+  body.table-mode { padding:0; }
+  body.table-mode > h1, body.table-mode > .subtitle { display:none; }
+  body.table-mode #game { max-width:none; }
+  body.table-mode #game > :not(#tableBoard) { position:absolute; left:-10000px; width:320px; pointer-events:none; }
+  body.table-mode #tableBoard { display:grid; grid-template-rows:1fr 1fr; height:100vh; height:100dvh; gap:4px; padding:6px; }
+  .tableSide { min-height:0; min-width:0; overflow:auto; background:#142c40; border:2px solid #536474; border-radius:14px; padding:10px; display:flex; flex-direction:column; gap:6px; }
+  .tableSide.opposite { transform:rotate(180deg); }
+  .tableSide.active { border-color:#ffde59; }
+  .tableHeader { display:flex; justify-content:space-between; align-items:center; gap:8px; font-weight:700; }
+  .tableStatus { font-size:.82em; color:#ffde59; }
+  .tableScroll { overflow-x:auto; min-height:108px; flex:1 0 auto; display:flex; align-items:center; gap:5px; background:#091723; border-radius:10px; padding:6px; }
+  .tableScroll .card { width:92px; height:100px; }
+  .tableScroll .slot { height:100px; width:52px; min-width:52px; }
+  .tableActions { display:flex; flex-wrap:wrap; gap:5px; }
+  .tableActions button { flex:1 1 auto; font-size:.82em; padding:7px 10px; min-height:44px; }
+  .tableResult { display:none; }
+  .tableResult.visible { display:flex; position:absolute; z-index:30; left:8%; right:8%; top:8px; min-height:65px; padding:12px; align-items:center; justify-content:center; text-align:center; font-size:clamp(15px,2vw,24px); font-weight:800; border:2px solid currentColor; border-radius:12px; background:#142c40; pointer-events:none; }
+  .tableSide { position:relative; }
+  .tableSide:not(.opposite) .tableResult.visible { top:8px; }
+  .tableSide.opposite .tableResult.visible { top:8px; }
+  .tableResult.ok { color:#2ec4b6; }
+  .tableResult.bad { color:#ff8585; }
+  .tableBonus input { width:48%; padding:6px; margin:4px 1%; }
+  .tableExit { background:transparent; color:white; padding:4px 8px; min-height:32px; font-size:.8em; }
+  @media (orientation:portrait) { body.table-mode #tableBoard::before { content:'Bitte iPad ins Querformat drehen'; position:fixed; z-index:20; top:45%; left:10%; right:10%; background:#071019; padding:18px; text-align:center; border-radius:12px; pointer-events:none; } }
+
+.partyBack{display:inline-block;color:#ffde59;padding:10px;text-decoration:none} body.table-mode .partyBack{display:none}
