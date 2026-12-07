@@ -14,6 +14,16 @@ const activeInputs = ['answer', 'vote', 'guess'];
 let room, uid, meta, state, playerRole, ownAnswer, clockOffset = 0, connected = false;
 let members = {}, presence = {}, teams = {}, blocked = {}, busy = false;
 let playerScope, stopScope = [], lastRender, art, stopFlash, tickAt, lastFeedback;
+let receipts = {}, revealSeen = '', revealAt = 0;
+const automatic = new Set(['my-quiz','my-guess','my-higher','match','top','lie','my-imposter']);
+const defaultSeconds = game => ({'my-quiz':30,'my-guess':30,'my-higher':15,match:30,top:60,lie:45,'my-imposter':30,city:60}[game] || 60);
+function timed(next) {
+  if (activeInputs.includes(next.phase) && automatic.has(next.game)) {
+    const seconds = next.timerSeconds ?? defaultSeconds(next.game);
+    next.deadline = seconds ? Date.now() + clockOffset + seconds * 1000 : 0;
+  }
+  return next;
+}
 let pendingPrevious = '', hitTab, hitChannel, hitMatch;
 const gameList = Object.entries(games).map(([key, info]) => [key, info[0]]);
 const saved = storage.read(saveKey, null);
@@ -198,6 +208,8 @@ function scopeListeners() {
   stopScope = [];
   if (playerScope?.split('/')[0] !== state.round) playerRole = null;
   ownAnswer = null;
+  receipts = {};
+  if (state.step && host()) stopScope.push(room.listen('receipts/' + state.step, value => { receipts = value || {}; }, error => message(friendly(error))));
   playerScope = scope;
   if (state.round && !host()) {
     stopScope.push(room.listen('roles/' + state.round + '/' + uid, value => {
@@ -211,6 +223,7 @@ function scopeListeners() {
     stopScope.push(room.listen('entries/' + state.step + '/' + uid, value => {
       ownAnswer = value;
       if (value) {
+        room.set('receipts/' + state.step + '/' + uid, true).catch(() => {});
         const controls = $('answer-form');
         if (controls) controls.replaceWith(el('p', 'Antwort abgegeben.'));
       }
@@ -237,14 +250,14 @@ function getRoster() {
   return roster;
 }
 const oldCleanup = (before, extra) => {
-  if (before.step) extra['entries/' + before.step] = null;
+  if (before.step) { extra['entries/' + before.step] = null; extra['receipts/' + before.step] = null; }
   if (before.round) {
     for (const former of Object.keys(before.roster || {})) extra['roles/' + before.round + '/' + former] = null;
     extra['secrets/' + before.round] = null;
     extra['art/' + before.round] = null;
   }
 };
-async function begin(game, total, names, tournament = null) {
+async function begin(game, total, names, tournament = null, timerSeconds = null) {
   const before = state;
   const group = tournament?.roster || getRoster();
   const size = Object.keys(group).length;
@@ -256,7 +269,7 @@ async function begin(game, total, names, tournament = null) {
   if (needsControllers && (tournament || fair.includes(game)) && new Set(Object.values(group).map(player => player.team)).size < 2)
     throw new Error('Für dieses Spiel müssen beide Teams besetzt sein.');
   if (tournament && !tournament.roster && size) tournament = {...tournament, roster:group};
-  const initial = {rev: before.rev, game, teams: names, matchId: id(), index: 0, total, scores: [0, 0],
+  const initial = {rev: before.rev, game, teams: names, matchId: id(), index: 0, total, timerSeconds: timerSeconds ?? tournament?.timerSeconds ?? defaultSeconds(game), scores: [0, 0],
     playerScores: Object.fromEntries(Object.keys(group).map(uid => [uid, 0])), roster: group,
     ...(tournament ? {tournament} : {})};
   const cleanup = {};
@@ -273,7 +286,7 @@ async function installRound(before, initial, group, index, cleanup = {}) {
   if (generated.state.deadline) generated.state.deadline += clockOffset;
   cleanup['secrets/' + generated.state.round] = generated.privateData;
   for (const [player, role] of Object.entries(generated.roles)) cleanup['roles/' + generated.state.round + '/' + player] = role;
-  await room.transition(before, generated.state, cleanup);
+  await room.transition(before, timed(generated.state), cleanup);
 }
 async function prepare() {
   const before = state;
@@ -285,7 +298,7 @@ async function prepare() {
     extra['secrets/' + before.round] = {...secret, explode: next.deadline};
     next.deadline = 0;
   }
-  await room.transition(before, next, extra);
+  await room.transition(before, timed(next), extra);
 }
 async function lock() {
   const before = state;
@@ -304,9 +317,10 @@ async function review(action) {
         if (option.author) extra['roles/' + before.round + '/' + option.author] = {text:'Deine eigene Antwort ist von der Wahl ausgeschlossen.', excluded:index};
       });
     }
-    await room.transition(before, result.next, extra);
+    await room.transition(before, timed(result.next), extra);
     const old = 'entries/' + before.step;
     await room.set(old, null).catch(() => {});
+    await room.set('receipts/' + before.step, null).catch(() => {});
     return;
   }
   const points = [0,1].map(i => result.teamPoints?.[i] ?? teamAverages(before.roster, result.points)[i]);
@@ -314,7 +328,7 @@ async function review(action) {
   const playerScores = {...before.playerScores};
   for (const [participant, value] of Object.entries(result.points)) playerScores[participant] = (playerScores[participant] || 0) + value;
   const summary = {...result, teamPoints: points};
-  await room.transition(before, {...before, phase:'reveal', summary, scores, playerScores, deadline:0});
+  await room.transition(before, {...before, phase:'reveal', summary, scores, playerScores, deadline:0, revealUntil: Date.now() + clockOffset + 6000});
 }
 async function scoreScreen(winner) {
   const before = state;
@@ -387,8 +401,10 @@ function setupGame() {
   const getNames = () => names.map((element, i) => element.value.trim() || 'Team ' + (i + 1));
   const selectGame = select(play, 'Spiel', gameList, state.game);
   const rounds = select(play, 'Runden pro Partie', [[4,'4'],[6,'6'],[10,'10']], 4);
+  const timer = select(play, 'Zeitlimit (automatische Fragerunden)', [['auto','Je nach Spiel'],[15,'15 Sekunden'],[30,'30 Sekunden'],[60,'60 Sekunden'],[0,'Ohne Zeitlimit']], 'auto');
+  const timerValue = () => timer.value === 'auto' ? null : Number(timer.value);
   const actions = el('div', '', play, {class:'actions'});
-  screenButton(actions, 'Spiel starten', () => begin(selectGame.value, Number(rounds.value), getNames()));
+  screenButton(actions, 'Spiel starten', () => begin(selectGame.value, Number(rounds.value), getNames(), null, timerValue()));
   link('Lokales Spiel öffnen', 'games/' + selectGame.value + '/index.html', actions);
   selectGame.addEventListener('change', () => {actions.lastElementChild.href = 'games/' + selectGame.value + '/index.html';});
   const tournament = el('details', '', play);
@@ -407,7 +423,7 @@ function setupGame() {
       : eligible();
     const order = shuffle(pool).slice(0, length.value === 'custom' ? undefined : Number(length.value));
     if (!order.length) throw new Error('Wähle mindestens ein Spiel.');
-    const cup = newTournament(getNames(), order);
+    const cup = {...newTournament(getNames(), order), timerSeconds: timerValue()};
     return begin(order[0][0], 4, cup.names, cup);
   });
 }
@@ -444,7 +460,8 @@ function resultView() {
       play, {class:'podium'});
   }
   displayTournament(play,state.tournament);
-  if (!host()) { el('p','Warte auf den Gastgeber.',play); return; }
+  if (state.phase === 'reveal' && automatic.has(state.game)) el('p','',play,{id:'reveal-clock',class:'badge'});
+  if (!host()) { el('p','Warte auf die nächste Runde.',play); return; }
   const buttons = el('div','',play,{class:'actions'});
   if (state.phase === 'reveal' && state.game === 'my-hits') {
     el('p','Nächsten Song im Hit-Duell-Fenster starten.',buttons);
@@ -507,7 +524,7 @@ function render(force = false) {
   const roleSlot = el('div','',play,{id:'private-role'});
   showRole(roleSlot);
   if (state.game === 'draw' && state.phase === 'answer') drawArt(play);
-  if (state.deadline || state.game === 'bomb') el('p','',play,{id:'countdown',class:'badge'});
+  if (state.deadline || state.game === 'bomb' || state.pausedRemaining) el('p','',play,{id:'countdown',class:'badge'});
   if (host()) {
     hostRoundView();
     if (state.tournament) displayTournament(play,state.tournament);
@@ -557,6 +574,7 @@ function controllerView() {
   const send = async val => {
     if (state.step !== step || !accepted(state, uid, val)) throw new Error('Bitte gib eine gültige Antwort ein.');
     await room.submit(state, val);
+    await room.set('receipts/' + step + '/' + uid, true).catch(() => {});
     if (state.step === step) form.replaceWith(el('p','Antwort abgegeben.'));
   };
   const submit = value => run(() => send(value));
@@ -652,6 +670,10 @@ function hostRoundView() {
   if (state.phase === 'prepare') screenButton(panel, state.game === 'my-imposter' ? 'Geheime Abstimmung eröffnen' : 'Countdown starten', prepare);
   if (activeInputs.includes(state.phase)) {
     screenButton(panel, state.game === 'bomb' ? 'Begriff prüfen' : 'Eingaben schließen', lock);
+    if (automatic.has(state.game)) {
+      el('p','',panel,{id:'receipt-count'});
+      if (state.deadline || state.pausedRemaining) screenButton(panel,state.pausedRemaining ? 'Timer fortsetzen' : 'Timer pausieren', () => room.transition(before, {...before, deadline: before.pausedRemaining ? Date.now()+clockOffset+before.pausedRemaining : 0, pausedRemaining: before.pausedRemaining ? null : Math.max(1,before.deadline-Date.now()-clockOffset)}), {class:'secondary'});
+    }
     if (state.game === 'my-drinks' && ['Regelchaos','Verbotenes Wort'].includes(state.data.category)) {
       screenButton(panel,'Chaos-Regel aktivieren',async () => {
         const rule = state.data.category === 'Verbotenes Wort' ? state.roster[state.data.lead].name + ' sagt nicht „' + state.data.prompt + '“.' : state.data.prompt;
@@ -675,6 +697,24 @@ function hostRoundView() {
 function updateClock() {
   if (!state || meta?.closed || !connected) return;
   const clock = $('countdown');
+  if (automatic.has(state.game)) {
+    const now = Date.now() + clockOffset;
+    if (state.phase === 'reveal') {
+      if (revealSeen !== state.step) { revealSeen = state.step; revealAt = state.revealUntil || now + 6000; }
+      const remaining = Math.max(0, Math.ceil((revealAt-now)/1000));
+      const label = $('reveal-clock'); if (label) label.textContent = 'Weiter in ' + remaining + ' s';
+      if (host() && !busy && !remaining) void run(nextRound);
+      return;
+    }
+    if (host() && state.phase === 'judge' && !busy) { void run(() => review({})); return; }
+    if (activeInputs.includes(state.phase)) {
+      const expected = Object.keys(state.expected || {});
+      const count = expected.filter(id => receipts[id] === true).length;
+      const label = $('receipt-count'); if (label) label.textContent = count + ' / ' + expected.length + ' Antworten abgegeben';
+      if (state.pausedRemaining) { if (clock) clock.textContent = 'Timer pausiert'; return; }
+      if (host() && !busy && expected.length && count === expected.length) { void run(lock); return; }
+    }
+  }
   if (state.game === 'bomb' && state.phase === 'answer' && host() && state.round) {
     const before = state;
     if (pendingPrevious !== before.round) {
@@ -690,7 +730,7 @@ function updateClock() {
   if (!state.deadline || !activeInputs.includes(state.phase)) return;
   const remaining = Math.max(0, Math.ceil((state.deadline - Date.now() - clockOffset) / 1000));
   if (clock) clock.textContent = remaining ? remaining + ' s' : 'Zeit abgelaufen';
-  if (host() && remaining <= 3 && remaining > 0 && tickAt !== state.step + remaining) {
+  if (host() && remaining <= 5 && remaining > 0 && tickAt !== state.step + remaining) {
     tickAt = state.step + remaining; PartyFX.sound('tick');
   }
   if (!remaining && host() && !busy) void run(async () => {
