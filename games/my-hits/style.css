@@ -117,3 +117,6 @@
   @media (orientation:portrait) { body.table-mode #tableBoard::before { content:'Bitte iPad ins Querformat drehen'; position:fixed; z-index:20; top:45%; left:10%; right:10%; background:#071019; padding:18px; text-align:center; border-radius:12px; pointer-events:none; } }
 
 .partyBack{display:inline-block;color:#ffde59;padding:10px;text-decoration:none} body.table-mode .partyBack{display:none}
+
+button.slot{padding:0;background:transparent;border:0;color:#ffde59}
+button.slot:disabled{opacity:.55}

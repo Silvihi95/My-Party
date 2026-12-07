@@ -1,13 +1,209 @@
-const root=document.querySelector('#play');let timer,round=0,score=[0,0],names=['Team 1','Team 2'],turn=0;const shuffle=a=>[...a].sort(()=>Math.random()-.5);function clear(){clearTimeout(timer);clearInterval(timer);root.replaceChildren()}function el(t,s='',p=root){let x=document.createElement(t);x.textContent=s;p.append(x);return x}function btn(s,f,p=root){let b=el('button',s,p);b.onclick=f;return b}function input(s='',p=root){let x=el('input','',p);x.placeholder=s;return x}function title(s){el('h2',s)}function next(){round++;turn=round%2;if(round>=(mode==='top'?5:10)){clear();title(score[0]===score[1]?'Unentschieden!':names[score[0]>score[1]?0:1]+' gewinnt!');el('p',score.join(' : '));btn('Neu starten',()=>location.reload());return}play()}function award(i){score[i]++;next()}function board(){el('p',`${names[0]} ${score[0]} : ${score[1]} ${names[1]} · Runde ${round+1}/${mode==='top'?5:10}`)}function countdown(n,done){let x=el('h2',n+' s');timer=setInterval(()=>{x.textContent=--n+' s';if(n<=0){clearInterval(timer);done()}},1000)}
-const words=shuffle('Schneemann|Känguru|Zahnarzt|Pinguin|Staubsauger|Achterbahn|Feuerwehr|Kaktus|Gitarre|Schmetterling|Roboter|Koch|Astronaut|Elefant|Surfer|Ballerina|Katze|Pirat|Schnecke|Fotograf|Einhorn|Vulkan|Pizza|Fahrrad|Regenschirm|Krokodil|Trompete|Giraffe|Leuchtturm|Waschmaschine'.split('|'));
-const prompts=shuffle('Etwas im Kühlschrank|Ein Urlaubsziel|Ein Haustier|Ein Frühstück|Ein Superheld|Ein Getränk|Ein Beruf|Ein Weihnachtsgeschenk|Ein Grund fürs Zuspätkommen|Ein Tier im Zoo|Eine Farbe|Ein Sport|Etwas am Strand|Ein Möbelstück|Ein Filmgenre|Eine Eissorte|Ein Instrument|Ein Schulfach|Ein Obst|Ein Verkehrsmittel'.split('|'));
-const facts=shuffle([['Welches Tier hat würfelförmigen Kot?','Wombat'],['Wie heißt die Angst vor langen Wörtern?','Hippopotomonstrosesquippedaliophobie'],['Welches Metall ist bei Raumtemperatur flüssig?','Quecksilber'],['Wie nennt man den Geruch nach Regen auf trockenem Boden?','Petrichor'],['Welcher Planet dreht sich nahezu auf der Seite?','Uranus'],['Welches Tier hat drei Herzen?','Oktopus'],['Was ist die Hauptstadt von Bhutan?','Thimphu'],['Welches Land hat das Einhorn als Nationaltier?','Schottland'],['Wie heißt die kleinste Knochenstruktur im menschlichen Körper?','Steigbügel'],['Welche Frucht ist botanisch eine Beere: Erdbeere oder Banane?','Banane']]);
-const tops=shuffle([['Was findet man am Strand?','Sand|Wasser|Muscheln|Handtuch|Sonnenschirm|Möwen|Sonnencreme|Steine|Liegestuhl|Ball'],['Was gibt es beim Frühstück?','Brot|Kaffee|Ei|Butter|Marmelade|Müsli|Milch|Käse|Saft|Obst'],['Was packt man in den Urlaubskoffer?','Kleidung|Zahnbürste|Schuhe|Sonnencreme|Handtuch|Badeanzug|Ladegerät|Reisepass|Shampoo|Buch'],['Was findet man in der Küche?','Herd|Kühlschrank|Teller|Besteck|Topf|Pfanne|Spüle|Messer|Tasse|Ofen'],['Was macht man im Winter?','Skifahren|Schlittenfahren|Schneemann bauen|Eislaufen|Heizen|Tee trinken|Spazieren|Plätzchen backen|Schneeschippen|Snowboarden']]);
-function play(){clear();board();if(mode==='draw'||mode==='mime'){title(names[turn]+' erklärt');el('p','Nur die erklärende Person schaut auf den Begriff.');btn('Begriff anzeigen',()=>{clear();board();title(words[round]);btn('Runde starten',()=>{clear();board();if(mode==='draw'){let c=el('canvas');c.width=1000;c.height=500;let ctx=c.getContext('2d');ctx.lineWidth=5;ctx.lineCap='round';let active=false;function pos(e){let r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]}c.onpointerdown=e=>{active=true;c.setPointerCapture(e.pointerId);ctx.beginPath();ctx.moveTo(...pos(e))};c.onpointermove=e=>{if(active){ctx.lineTo(...pos(e));ctx.stroke()}};c.onpointerup=c.onpointercancel=()=>active=false;btn('Zeichnung löschen',()=>ctx.clearRect(0,0,c.width,c.height))}else title('Nur mit Gesten erklären!');countdown(60,()=>{clear();board();title('Zeit abgelaufen');btn('Weiter',next)});btn('Erraten!',()=>award(turn));btn('Nicht erraten',next)})});return}
-if(mode==='flash'){title('Wartet auf GRÜN!');let ready=false,finished=false;let d=el('div');d.className='duel';let buttons=[1,0].map(i=>btn(names[i],()=>{if(finished)return;finished=true;clearTimeout(timer);clear();title(ready?names[i]+' war schneller!':names[i]+' war zu früh!');btn('Weiter',()=>award(ready?i:1-i))},d));timer=setTimeout(()=>{ready=true;buttons.forEach(b=>{b.style.background='#7de3a7';b.textContent='JETZT!'})},1500+Math.random()*4500);return}
-if(mode==='bomb'){title(prompts[round]);el('p','Nennt reihum passende Begriffe. Tippt auf Start und reicht das Gerät weiter.');btn('Bombe starten',()=>{clear();title(prompts[round]);el('h2','💣 Tickt …');timer=setTimeout(()=>{clear();title('💥 Zeit vorbei!');el('p','Welches Team hatte die Bombe?');names.forEach((n,i)=>btn(n,()=>award(1-i)))},8000+Math.random()*22000)});return}
-if(mode==='match'){title(prompts[round]);el('p','Beide Teams geben verdeckt eine Antwort ein.');let a=input(names[0]),b=input(names[1]);a.type=b.type='password';btn('Auflösen',()=>{if(!a.value.trim()||!b.value.trim())return;let x=a.value,y=b.value;clear();title(x+' / '+y);let same=x.trim().toLowerCase()===y.trim().toLowerCase();el('p',same?'Gleich gedacht!':'Unterschiedliche Antworten');btn('Gleichwertig – beide +1',()=>{score=score.map(v=>v+1);next()});btn('Nicht gleich – weiter',next)});return}
-if(mode==='city'){let letter='ABCDEFGHIKLMNOPRSTW'[round%18];title('Buchstabe '+letter);let cats=shuffle(['Stadt','Land','Tier','Beruf','Essen','Schlechter Babyname','Ausrede','Unnötiger Kauf','Film','Geschenk']).slice(0,5);el('p',cats.join(' · '));el('p','Schreibt eure Antworten auf Papier. Einzigartige gültige Antwort: 10 Punkte; gleiche Antwort: 5.');btn('60 Sekunden starten',()=>{clear();title(letter+' · '+cats.join(' · '));countdown(60,()=>{clear();title('Auswerten');let a=input(names[0]+' Punkte'),b=input(names[1]+' Punkte');a.type=b.type='number';btn('Punkte übernehmen',()=>{score[0]+=Math.max(0,Number(a.value)||0);score[1]+=Math.max(0,Number(b.value)||0);next()})})});return}
-if(mode==='lie'){let [q,answer]=facts[round];title(q);el('p','Gebt nacheinander eine erfundene Antwort ein. Niemand schaut zu.');let lies=[];function collect(){clear();title(q);if(lies.length<2){el('p',names[lies.length]+' erfindet eine Antwort');let a=input('Deine Lüge');a.type='password';btn('Verbergen',()=>{if(a.value.trim()){lies.push(a.value.trim());collect()}});return}let options=shuffle([{s:answer,i:-1},...lies.map((s,i)=>({s,i}))]);let voter=0;function vote(){clear();title(q);if(voter===2){el('p','Richtig: '+answer);btn('Weiter',next);return}el('p',names[voter]+' wählt die echte Antwort');options.filter(o=>o.i!==voter).forEach(o=>btn(o.s,()=>{if(o.i===-1)score[voter]++;else score[o.i]++;voter++;vote()}))}vote()}collect();return}
-if(mode==='top'){let [q,raw]=tops[round%tops.length],answers=raw.split('|'),found=new Set(),attempts=0;title(q);el('p','Redaktionelle Beispielrangliste, keine echte Umfrage. Teams raten abwechselnd.');let status=el('p'),a=input('Antwort');function update(){status.textContent=names[(turn+attempts)%2]+' ist dran · '+found.size+'/10 gefunden'}update();btn('Antwort prüfen',()=>{let i=answers.findIndex(v=>v.toLowerCase()===a.value.trim().toLowerCase());if(i>=0&&!found.has(i)){found.add(i);score[(turn+attempts)%2]+=10-i;el('p',answers[i]+' · '+(10-i)+' Punkte')}else el('p','Nicht auf der Liste oder bereits gefunden.');attempts++;a.value='';update();if(attempts>=10||found.size===10){a.disabled=true;el('p','Lösungen: '+answers.join(', '));btn('Weiter',next);root.querySelectorAll('button')[0].disabled=true}});return}}
-function setup(){clear();title('Spiel vorbereiten');let a=input('Team 1'),b=input('Team 2');btn('Los geht’s',()=>{names=[a.value.trim()||'Team 1',b.value.trim()||'Team 2'];play()})}setup();
+const root = document.querySelector('#play');
+const core = PartyCore, bank = PartyDecks;
+let timer, flashStop, round, scores, names, turn;
+const rounds = mode === 'top' ? 5 : 10;
+const decks = {};
+
+function clear() {
+  clearTimeout(timer);
+  clearInterval(timer);
+  flashStop?.();
+  flashStop = null;
+  root.replaceChildren();
+}
+function el(tag, text = '', parent = root) {
+  const element = document.createElement(tag); element.textContent = text; parent.append(element); return element;
+}
+function btn(text, action, parent = root) {
+  const button = el('button', text, parent);
+  button.type = 'button'; button.onclick = action; return button;
+}
+function field(name, type = 'text', parent = root) {
+  const input = el('input', '', el('label',name,parent));
+  input.type = type; input.maxLength = 120; return input;
+}
+function board() {
+  el('p', `${names[0]} ${scores[0]} : ${scores[1]} ${names[1]} · Runde ${round+1}/${rounds}`);
+}
+function next() {
+  round++; turn = 1 - turn;
+  if (round < rounds) { play(); return; }
+  clear();
+  Party.finish(scores,names);
+  el('h2', scores[0] === scores[1] ? 'Unentschieden!' : names[scores[0] > scores[1] ? 0 : 1] + ' gewinnt!');
+  el('p', scores.join(' : '));
+  btn('Neu starten',setup);
+}
+function award(team, points = 1) { scores[team] += points; next(); }
+function countdown(seconds, done) {
+  const clock = el('h2', seconds + ' s');
+  const end = Date.now() + seconds * 1000;
+  let previous = seconds;
+  timer = setInterval(() => {
+    const left = Math.max(0,Math.ceil((end-Date.now())/1000));
+    if (left === previous) return;
+    previous=left;
+    clock.textContent=left + ' s';
+    if (left && left<=3) PartyFX.sound('tick');
+    if (!left) { clearInterval(timer); PartyFX.sound('end'); done(); }
+  }, 100);
+}
+function card() {
+  const item = decks[mode][round];
+  core.mark(mode, JSON.stringify(item));
+  return item;
+}
+
+function perform() {
+  const word = card();
+  el('h2',names[turn] + ' ist dran');
+  el('p','Nur die erklärende Person schaut auf den Begriff.');
+  btn('Begriff anzeigen', () => {
+    clear(); board(); el('h2',word);
+    btn('Runde starten', async () => {
+      clear(); board();
+      if (mode === 'draw') {
+        const {canvas} = await import('../js/drawing.js');
+        const pad = canvas(root,true);
+        btn('Zeichnung löschen',pad.clear);
+      } else el('h2','Nur mit Gesten erklären!');
+      countdown(60,() => {clear();board();el('h2','Zeit abgelaufen');btn('Weiter',next);});
+      btn('Erraten!',() => {PartyFX.sound('right');award(turn);});
+      btn('Nicht erraten',() => {PartyFX.sound('wrong');next();});
+    });
+  });
+}
+function bomb() {
+  const subject = card();
+  el('h2',subject);
+  el('p','Nennt neue Begriffe aus der Kategorie. Startet die Bombe und reicht das Gerät reihum weiter.');
+  btn('Bombe starten',() => {
+    clear(); board(); el('h2',subject); el('p','💣 Die Bombe tickt.');
+    timer=setTimeout(() => {
+      clear(); board(); PartyFX.sound('end');
+      el('h2','Zeit vorbei!');
+      el('p','Welches Team hatte die Bombe?');
+      names.forEach((name,i)=>btn(name,()=>award(1-i)));
+    },8000+Math.random()*22000);
+  });
+}
+function match() {
+  const question = card();
+  el('h2',question);
+  el('p','Beide Teams geben verdeckt eine Antwort ein.');
+  const fields = names.map(name=>field(name,'password'));
+  btn('Auflösen',() => {
+    const answers=fields.map(input=>input.value.trim());
+    if (answers.some(value=>!value)) { fields[answers.findIndex(value=>!value)].focus(); return; }
+    const same=core.clean(answers[0])===core.clean(answers[1]);
+    clear(); board(); el('h2',answers.join(' / '));
+    el('p',same?'Gleich gedacht!':'Unterschiedliche Antworten');
+    btn('Gleichwertig · beide +1',() => {scores=scores.map(value=>value+1);PartyFX.sound('right');next();});
+    btn('Nicht gleich · weiter',next);
+  });
+}
+function city() {
+  const letter = decks.letters[round];
+  const topics = core.fresh(mode,bank.city).slice(0,5);
+  topics.forEach(topic=>core.mark(mode,JSON.stringify(topic)));
+  el('h2','Buchstabe ' + letter);
+  el('p',topics.join(' · '));
+  el('p','Schreibt auf Papier. Pro gültiger Einzelantwort 10 Punkte, pro doppelter Antwort 5.');
+  btn('60 Sekunden starten',() => {
+    clear(); board(); el('h2',letter+' · '+topics.join(' · '));
+    countdown(60,() => {
+      clear(); board(); el('h2','Auswerten');
+      const fields=names.map(name=>field(name+' Punkte','number'));
+      fields.forEach(input=>{input.min=0;input.max=50;input.step=5;input.value=0;});
+      btn('Punkte übernehmen',() => {
+        if (!fields.every(input=>input.reportValidity())) return;
+        fields.forEach((input,i)=>{scores[i]+=Number(input.value);});
+        next();
+      });
+    });
+  });
+}
+function lie() {
+  const [question,correct,source] = card();
+  const decoys=[];
+  function collect() {
+    clear();board();el('h2',question);
+    el('p',names[decoys.length] + ' erfindet eine Antwort. Alle anderen schauen weg.');
+    const answer=field('Deine erfundene Antwort','password');
+    btn('Verbergen',() => {
+      const value=answer.value.trim();
+      if (!core.clean(value) || core.clean(value)===core.clean(correct)) {
+        answer.setCustomValidity('Bitte eine andere erfundene Antwort eingeben.');
+        answer.reportValidity(); return;
+      }
+      decoys.push(value);
+      if (decoys.length===2) vote(0);
+      else collect();
+    });
+    answer.oninput=()=>answer.setCustomValidity('');
+  }
+  function vote(team) {
+    clear();board();el('h2',question);
+    el('p',names[team] + ' wählt die wahre Antwort.');
+    const other=1-team;
+    for (const [label,server] of core.shuffle([[correct,team],[decoys[other],other]])) {
+      btn(label,() => {
+        scores[server]++;
+        if (team===0) { vote(1);return; }
+        clear();board();el('h2','Richtig: ' + correct);
+        if (source) {const link=el('a','Quelle zur Lösung');link.href=source;link.rel='noopener';link.target='_blank';}
+        btn('Weiter',next);
+      });
+    }
+  }
+  collect();
+}
+function topRound() {
+  const [question,answers]=card(), found=new Set();
+  let attempts=0;
+  el('h2',question);
+  el('p','Redaktionell erstellte Rangliste');
+  const status=el('p'), input=field('Euer Tipp');
+  function update() {status.textContent=names[(turn+attempts)%2]+' ist dran · '+found.size+'/10 gefunden';}
+  const submit=btn('Antwort prüfen',() => {
+    if (!input.value.trim()) {input.focus();return;}
+    const index=answers.findIndex(answer=>core.clean(answer)===core.clean(input.value));
+    if (index>=0&&!found.has(index)) {
+      found.add(index); scores[(turn+attempts)%2]+=10-index;
+      el('p',answers[index]+' · '+(10-index)+' Punkte'); PartyFX.sound('right');
+    } else {el('p','Dieser Tipp zählt nicht.');PartyFX.sound('wrong');}
+    attempts++; input.value=''; update();
+    if (attempts>=10||found.size===10) {
+      input.disabled=submit.disabled=true;
+      el('p','Rangliste: '+answers.join(' · '));
+      btn('Weiter',next);
+    } else input.focus();
+  });
+  input.onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();submit.click();}};
+  update();
+}
+function play() {
+  clear(); board();
+  if (mode === 'draw' || mode === 'mime') perform();
+  if (mode === 'flash') flashStop = PartyFlash.run(root,names,winner=>btn('Weiter',()=>award(winner)),round);
+  if (mode === 'bomb') bomb();
+  if (mode === 'match') match();
+  if (mode === 'city') city();
+  if (mode === 'lie') lie();
+  if (mode === 'top') topRound();
+}
+function setup() {
+  clear();
+  el('h2','Spiel vorbereiten');
+  const fields=Party.names(['Team 1','Team 2']).map((name,i)=>{
+    const input=field('Team '+(i+1)); input.value=name; input.readOnly=Party.active;return input;
+  });
+  btn('Los geht’s',()=>{
+    names=fields.map((input,i)=>input.value.trim()||'Team '+(i+1));
+    Party.begin();round=0;turn=0;scores=[0,0];
+    if (bank[mode]) decks[mode]=core.fresh(mode,bank[mode]);
+    decks.letters=core.shuffle('ABCDEFGHIKLMNOPRSTW');
+    play();
+  });
+}
+setup();

@@ -1,0 +1,98 @@
+import {test, before, after} from 'node:test';
+import {readFile} from 'node:fs/promises';
+import {initializeTestEnvironment, assertFails, assertSucceeds} from '@firebase/rules-unit-testing';
+import {ref, set, get, update, serverTimestamp} from 'firebase/database';
+
+let env;
+const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const base = 'partyRooms/' + Array.from(crypto.getRandomValues(new Uint8Array(12)), n=>alphabet[n&31]).join('');
+const step = '11111111-1111-4111-8111-111111111111';
+const round = '22222222-2222-4222-8222-222222222222';
+const player = {name:'Alex',ready:true};
+const state = {rev:0,game:'my-imposter',phase:'answer',teams:['Team 1','Team 2'],
+  round,step,deadline:0,expected:{alice:true,bob:true},data:{lead:'alice'}};
+const issue = (db,value) => set(db, {value, at:serverTimestamp()});
+const user = who => env.authenticatedContext(who).database();
+const path = (db,name) => ref(db,base+'/'+name);
+const current = db => path(db,'state');
+
+before(async () => {
+  env = await initializeTestEnvironment({projectId:'demo-my-party',
+    database:{host:'127.0.0.1',port:9000,rules:await readFile(new URL('../database.rules.json',import.meta.url),'utf8')}});
+});
+after(async () => {
+  if (!env) return;
+  try { await env.withSecurityRulesDisabled(context=>set(ref(context.database(),base),null)); }
+  finally { await env.cleanup(); }
+});
+
+test('Zugangsregeln, Rollen, Stimmen, Zeitgrenze, Gastgeber und Raumverwaltung', async () => {
+  const host=user('host'), alice=user('alice'), bob=user('bob'), visitor=user('visitor');
+  const anon=env.unauthenticatedContext().database();
+  await assertFails(get(ref(anon,'partyRooms')));
+  await assertFails(get(ref(visitor,'partyRooms')));
+  await assertFails(get(ref(anon,'rooms/1234')));
+  await assertFails(set(ref(anon,'rooms/1234'),{room:true}));
+  await assertSucceeds(set(path(host,'meta'),{host:'host',closed:false,locked:false,created:serverTimestamp()}));
+  await assertSucceeds(set(path(host,'members/host'),{name:'Gastgeber',ready:false}));
+  await assertSucceeds(set(path(alice,'members/alice'),player));
+  await assertSucceeds(set(path(bob,'members/bob'),{name:'Bo',ready:true}));
+  await assertFails(set(path(visitor,'members/bob'),{name:'Gast',ready:false}));
+  await assertFails(set(path(alice,'members/alice'),{name:'x'.repeat(41),ready:true}));
+  await assertFails(set(path(alice,'teams/alice'),0));
+  await assertSucceeds(set(path(host,'teams/alice'),0));
+  await assertSucceeds(set(path(host,'teams/bob'),1));
+  await assertSucceeds(set(path(host,'meta/locked'),true));
+  await assertFails(set(path(visitor,'members/visitor'),{name:'Gast',ready:false}));
+  await assertSucceeds(set(path(bob,'members/bob'),{name:'Bo',ready:false}));
+  await assertSucceeds(set(current(host),state));
+  await assertFails(get(current(visitor)));
+  await assertFails(get(ref(alice,base)));
+  await assertSucceeds(get(current(alice)));
+  await assertFails(set(current(alice),{...state,rev:1,phase:'reveal'}));
+  await assertFails(set(current(host),{...state,rev:2}));
+  await assertSucceeds(update(ref(host,base),{
+    ['roles/'+round+'/alice']:{text:'Taschenlampe'},['roles/'+round+'/bob']:{text:'Imposter'},
+    ['secrets/'+round]:{imposter:'bob'}
+  }));
+  await assertFails(get(path(alice,'secrets/'+round)));
+  await assertFails(get(path(alice,'roles/'+round)));
+  await assertFails(get(path(bob,'roles/'+round+'/alice')));
+  await assertSucceeds(get(path(alice,'roles/'+round+'/alice')));
+  await assertFails(set(path(bob,'roles/'+round+'/bob'),{text:'anders'}));
+  const own=path(alice,'entries/'+step+'/alice'), other=path(bob,'entries/'+step+'/bob');
+  await assertSucceeds(issue(own,'bob'));
+  await assertFails(issue(own,'alice'));
+  await assertFails(issue(path(visitor,'entries/'+step+'/visitor'),'alice'));
+  await assertFails(issue(path(alice,'entries/'+step+'/bob'),'alice'));
+  await assertFails(get(path(bob,'entries/'+step+'/alice')));
+  await assertFails(get(path(host,'entries/'+step)));
+  await assertSucceeds(get(own));
+  await assertSucceeds(issue(other,'alice'));
+  await assertSucceeds(set(current(host),{...state,rev:1,phase:'judge'}));
+  await assertSucceeds(get(path(host,'entries/'+step)));
+  await assertFails(get(path(bob,'entries/'+step)));
+  await assertFails(get(path(bob,'entries/'+step+'/alice')));
+  await assertSucceeds(set(current(host),{...state,rev:2,phase:'answer',step:round,deadline:Date.now()-1}));
+  await assertFails(issue(path(alice,'entries/'+round+'/alice'),'bob'));
+  await assertFails(issue(path(bob,'entries/'+step+'/bob'),'alice'));
+  await assertSucceeds(set(current(host),{...state,rev:3,game:'draw',phase:'answer',deadline:Date.now()+60000}));
+  const art = 'art/' + round;
+  await assertSucceeds(set(path(alice,art),'[[15,15,4,50,45,5]]'));
+  await assertSucceeds(get(path(bob,art)));
+  await assertFails(set(path(bob,art),'[]'));
+  await assertFails(get(path(visitor,art)));
+  await assertFails(set(path(alice,art),'x'.repeat(22001)));
+  const conn = '33333333-3333-4333-8333-333333333333';
+  await assertSucceeds(set(path(alice,'presence/alice/'+conn),true));
+  await assertFails(set(path(alice,'presence/bob/'+conn),true));
+  await assertSucceeds(set(path(host,'blocked/bob'),true));
+  await assertFails(get(current(bob)));
+  await assertFails(set(path(bob,'members/bob'),{name:'Bo',ready:false}));
+  await assertSucceeds(set(path(host,'blocked/bob'),null));
+  await assertSucceeds(get(current(bob)));
+  await assertSucceeds(set(path(host,'meta/closed'),true));
+  await assertFails(get(current(alice)));
+  await assertSucceeds(get(path(host,'meta')));
+  await assertFails(set(path(host,'meta/closed'),false));
+});

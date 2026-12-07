@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Statistiken · My-Party</title><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/shared.css"></head>
+<body><main><nav class="actions"><a href="index.html">← My-Party</a></nav><h1>Spielstatistiken & Ton</h1>
+<section class="panel"><h2>Soundeffekte</h2><label for="volume">Lautstärke</label><input id="volume" type="range" min="0" max="100" step="5">
+<output id="volume-value" for="volume"></output><div class="actions"><button id="mute" class="secondary">Stummschalten</button><button id="preview" class="secondary">Ton testen</button></div></section>
+<section id="stats" aria-live="polite"></section><div class="actions"><button id="export">Verlauf als JSON exportieren</button><button id="reset" class="danger">Statistiken zurücksetzen</button></div></main>
+<script src="js/catalog.js"></script><script src="js/core.js"></script><script type="module" src="stats.js"></script><script src="app.js"></script></body></html>

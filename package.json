@@ -1,0 +1,19 @@
+{
+  "name": "my-party",
+  "version": "4.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "emulators": "firebase emulators:start --only auth,database --project demo-my-party",
+    "test": "node --test tests/*.test.mjs",
+    "test:rules": "node --test tests/firebase-rules.mjs",
+    "test:browser": "node tests/browser-local-smoke.cjs && node tests/browser-local-rounds.cjs && node tests/browser-multiplayer.cjs && node tests/browser-spotify.cjs",
+    "test:webkit": "node tests/browser-webkit.cjs"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "4.0.1",
+    "firebase": "11.10.0",
+    "firebase-tools": "14.27.0",
+    "playwright": "1.62.1"
+  }
+}

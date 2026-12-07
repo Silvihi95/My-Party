@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#10192b">
+  <title>Multiplayer-Lobby · My-Party</title><link rel="icon" href="icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/shared.css">
+</head>
+<body>
+<main>
+  <nav class="actions"><a href="index.html">← My-Party</a><a href="stats.html">Statistiken & Ton</a></nav>
+  <h1>Multiplayer-Lobby</h1>
+  <p id="status" role="status" class="statusline">Verbindung wird aufgebaut …</p>
+  <section id="entry" class="panel">
+    <form id="enter">
+      <label>Dein Name <input id="name" maxlength="40" autocomplete="nickname" required></label>
+      <label>Raumcode <input id="code" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+      <div class="actions"><button id="join" disabled>Beitreten</button><button type="button" class="secondary" id="create" disabled>Raum erstellen</button></div>
+    </form>
+  </section>
+  <div id="room" hidden>
+    <div id="header"></div>
+    <section id="play" class="panel" aria-label="Spiel"></section>
+    <section id="roster" class="panel" aria-label="Spielerliste"></section>
+  </div>
+</main>
+<script src="js/catalog.js"></script>
+<script src="js/core.js"></script>
+<script src="data/decks.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="js/flash.js"></script>
+<script type="module" src="lobby.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

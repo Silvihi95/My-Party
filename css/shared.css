@@ -1,0 +1,11 @@
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #fff3a6;outline-offset:3px}
+.party-help{position:relative;z-index:1;max-width:760px;margin:12px auto;padding:0 12px;color:#f5f4ff;background:#17233a;border:1px solid #64748b;border-radius:12px}
+.party-help summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-weight:700;list-style:none}
+.party-help summary::before{content:'＋';margin-right:.5rem}.party-help[open] summary::before{content:'−'}
+.party-help p{margin:0 0 12px;font-size:.95rem;line-height:1.55}
+.party-result-link{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:9999;background:#ffde59;color:#172034;padding:14px;border-radius:12px;font-weight:750;text-align:center;width:max-content;max-width:90%}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.flash-pads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.flash-pads button{min-height:110px;touch-action:manipulation}.flash-pads .flash-ready{background:#83e5a9;color:#102617}
+@media (orientation:landscape) and (hover:none){.flash-pads button:first-child{transform:rotate(180deg)}}
