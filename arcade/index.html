@@ -27,8 +27,9 @@
       </div>
     </section>
     <section class="game" id="game" aria-label="Spielfeld" hidden>
-      <header class="game-head"><button id="back" type="button">‹ Menü</button><strong id="event-title"></strong><div class="game-buttons"><button id="voice" type="button" aria-label="Gesprochene Kommentare" aria-pressed="true">Stimmen an</button><button id="pause" type="button" aria-pressed="false">Pause</button></div></header>
+      <header class="game-head"><button id="back" type="button">‹ Menü</button><strong id="event-title"></strong><div class="game-buttons"><button id="motion-action" type="button" hidden>Kalibrieren</button><button id="voice" type="button" aria-label="Gesprochene Kommentare" aria-pressed="true">Stimmen an</button><button id="pause" type="button" aria-pressed="false">Pause</button></div></header>
       <div id="field" class="field"></div>
+      <p class="motion-status" id="motion-status" role="status" hidden></p>
       <div class="game-foot"><strong id="prompt" aria-live="polite"></strong><div id="actions"></div></div>
     </section>
     <dialog id="results" aria-labelledby="result-title"><div class="result"><p class="category" id="result-label"></p><h2 id="result-title"></h2><p id="result-comment" hidden></p><ol id="rank"></ol><div class="buttons"><button id="end" type="button">Zum Menü</button><button id="next" class="primary" type="button">Noch einmal</button></div></div></dialog>

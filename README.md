@@ -1,4 +1,4 @@
-# My-Party 6.1 · Arcade Chaos Update
+# My-Party 6.2 · Animal Racing Update
 
 My-Party ist eine deutschsprachige Spieleplattform mit 15 klassischen Spielen, sieben weiteren Spielvarianten, sechs Arcade-Sportspielen, fünf digitalen Escape Rooms und einer Vorschau auf die eigenständige My-Mystery-Fallbibliothek.
 
@@ -24,6 +24,10 @@ My-Kart bietet Überraschungsboxen in regulären Rennen und im dichteren Arcade-
 Für Person 1 setzen Punkt und Komma Items nach vorn bzw. hinten ein. Die weiteren Tastensätze sind Z/X, N/M und B/C. Dazu kommen R1/L1 am Gamepad und ◆↑/◆↓ auf Touch. In My-Kart bleibt Eingabe bzw. A/Kreuz als alternative Taste für den Einsatz nach vorn verfügbar.
 
 Alle sechs Arcade-Spiele zeigen kurze Kommentare zum Spielverlauf. Die selbst gehosteten Qwen3-TTS-Clips laden einzeln bei Bedarf. Über **Gesprochene Kommentare** und den Schalter in der Partie lassen sich die Stimmen unabhängig von Text, Musik und Effekten abschalten.
+
+In den drei Rennspielen kann Person 1 **Smartphone neigen** wählen. Empfindlichkeit und Totzone stehen im Spielmenü. **Kalibrieren** richtet die Lenkung in der aktuellen Halteposition neu aus. Falls der Browser nach der Gerätefreigabe fragt, erscheint sie beim Start. Touch, Tastatur und Gamepad sind auch während der Neigungslenkung bedienbar. My-Kart bietet separat **Automatisch · Person 1** für Gas. Beim Bremsen setzt diese Automatik aus.
+
+Die 3D-Auswahl zeigt elf Tierfiguren und ihre Kartrennfahrzeuge oder Wintersportausrüstung. Über **Drehen** und durch Ziehen lässt sich die Figur ansehen. Die klassischen vier Karts bleiben im Auswahlmenü.
 
 ## My-Escape 5.1
 

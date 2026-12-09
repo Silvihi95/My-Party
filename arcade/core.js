@@ -14,7 +14,7 @@ export function record(key,value,high=false){
 export function fixed(callback,h=1/120){let remainder=0;return dt=>{remainder+=Math.min(.075,Math.max(0,dt));while(remainder>=h){callback(h);remainder-=h;}};}
 export const keyboards=[['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','ShiftRight','Enter','Slash','Period','Comma'],['KeyA','KeyD','KeyW','KeyS','ShiftLeft','Space','KeyQ','KeyZ','KeyX'],['KeyJ','KeyL','KeyI','KeyK','KeyU','KeyO','KeyP','KeyN','KeyM'],['KeyF','KeyH','KeyT','KeyG','KeyR','KeyY','KeyV','KeyB','KeyC']];
 const names=['links','rechts','gas','bremse','aktion','sprung','extra','item','zurueck'];
-export function controls(){
+export function controls({motion,automaticGas=false}={}){
   const keys=new Set(), held=new Map(), listeners=new AbortController();
   function key(event,down){
     if(event.target instanceof HTMLElement&&['INPUT','SELECT','TEXTAREA'].includes(event.target.tagName))return;
@@ -24,19 +24,23 @@ export function controls(){
   }
   const options={signal:listeners.signal};
   addEventListener('keydown',e=>key(e,true),options);addEventListener('keyup',e=>key(e,false),options);
-  const reset=()=>{keys.clear();for(const b of held.values())delete b.dataset.held;held.clear();};
+  const reset=()=>{motion?.reset();keys.clear();for(const b of held.values())delete b.dataset.held;held.clear();};
   addEventListener('blur',reset,options);
   const padDown=(button,value)=>Math.max(button?.pressed?1:0,button?.value||0,value||0);
+  let tilt=0;
   return {
+    step(dt){tilt=motion?.steer(dt)||0;},
     values(player){
       const touch=action=>[...held.values()].some(b=>+b.dataset.player===player&&b.dataset.command===action)?1:0;
       const digital=index=>Math.max(touch(names[index]),Number(keys.has(keyboards[player][index])));
       const pads=Array.from(navigator.getGamepads?.()||[]).filter(Boolean);
       const pad=pads[player], axis=pad?.axes[0]||0, vertical=pad?.axes[1]||0;
       const analog=(v)=>Math.abs(v)>.15?v:0;
-      return {steer:clamp(digital(1)-digital(0)+analog(axis)+padDown(pad?.buttons[15])-padDown(pad?.buttons[14]),-1,1),
-        gas:Math.max(digital(2),padDown(pad?.buttons[7]),padDown(pad?.buttons[12]),Math.max(0,-analog(vertical))),
-        brake:Math.max(digital(3),padDown(pad?.buttons[6]),padDown(pad?.buttons[13]),Math.max(0,analog(vertical))),
+      const steer=clamp(digital(1)-digital(0)+analog(axis)+padDown(pad?.buttons[15])-padDown(pad?.buttons[14]),-1,1);
+      const brake=Math.max(digital(3),padDown(pad?.buttons[6]),padDown(pad?.buttons[13]),Math.max(0,analog(vertical)));
+      const auto=player===0&&automaticGas&&brake<.08?1:0;
+      return {steer:steer||(player===0?tilt:0),
+        gas:Math.max(auto,digital(2),padDown(pad?.buttons[7]),padDown(pad?.buttons[12]),Math.max(0,-analog(vertical))),brake,
         action:Math.max(digital(4),padDown(pad?.buttons[2])),jump:Math.max(digital(5),padDown(pad?.buttons[0])),extra:Math.max(digital(6),padDown(pad?.buttons[1])),
         item:Math.max(digital(7),padDown(pad?.buttons[5])),backItem:Math.max(digital(8),padDown(pad?.buttons[4]))};
     },reset,
@@ -51,8 +55,8 @@ export function controls(){
           button.onpointerdown=e=>{if(e.isTrusted)button.setPointerCapture(e.pointerId);held.set(e.pointerId,button);button.dataset.held='';e.preventDefault();};
           button.onpointerup=release;button.onpointercancel=release;button.onlostpointercapture=release;box.append(button);
         }row.append(box);
-      }tile.append(row);
-    },close(){reset();listeners.abort();}
+      }row.dataset.player=player;tile.append(row);
+    },close(){reset();motion?.close();listeners.abort();}
   };
 }
 export function hud(field,count){

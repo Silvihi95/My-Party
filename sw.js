@@ -1,4 +1,4 @@
-const CACHE = "my-party-6-1-chaos";
+const CACHE = "my-party-6-2-animal-racing";
 const ASSETS = [
   "Spielanleitung.pdf",
   "adventure/catalog.js",

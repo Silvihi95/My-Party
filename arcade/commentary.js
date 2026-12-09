@@ -1,10 +1,10 @@
 import {lines,voiced,voiceFor} from './comment-lines.js';
 
-const urgency={start:4,win:5,loss:5,hit:3,tagged:3,crash:3,fall:3,water:3,limit:3,gutter:3,score:3,save:3,conceded:3,strike:3,spare:3,hole:3,trick:3,rail:3};
+const urgency={start:4,win:5,loss:5,hit:3,tagged:3,crash:3,fall:3,water:3,limit:3,animalTrick:3,animalLap:2,animalGate:2,gutter:3,score:3,save:3,conceded:3,strike:3,spare:3,hole:3,trick:3,rail:3};
 
 export function commentaryDeck(game,random=Math.random){
   const used=new Map();let recent=[];
-  return event=>{
+  return (event,animal)=>{
     const group=lines[game]?.[event];if(!group?.length)return;
     let played=used.get(event)||new Set();
     let choices=group.map((text,index)=>({text,index})).filter(({text,index})=>!played.has(index)&&!recent.includes(text));
@@ -16,7 +16,7 @@ export function commentaryDeck(game,random=Math.random){
     if(pick.index===0&&voiced[game].includes(event)){
       return {text:pick.text,speaker:voiceFor(game,event).name,file:`${game}-${event}.mp3`};
     }
-    return {text:pick.text,speaker:voiceFor(game,event).name};
+    return {text:pick.text.replaceAll('{name}',animal?.name||'Die Tierfigur'),speaker:voiceFor(game,event).name};
   };
 }
 
@@ -34,11 +34,11 @@ export function commentator(game,field,outcome,audio,enabled,next=commentaryDeck
   }
   return {
     attach(){if(note.parentNode!==field)field.append(note);},
-    react(event,player){
+    react(event,player,animal){
       if(!lines[game]?.[event]||time-(lastEvent.get(event)??-Infinity)<12)return;
       const power=urgency[event]||1,deadline=time+(power>=3?4.7:2.8);
       if(queued&&queued.deadline>time&&queued.power>=power)return;
-      queued={event,player,power,deadline};
+      queued={event,player,animal,power,deadline};
     },
     tick(dt){
       time+=dt;
@@ -46,8 +46,8 @@ export function commentator(game,field,outcome,audio,enabled,next=commentaryDeck
       if(!queued)return;
       if(time>queued.deadline){queued=null;return;}
       if(time<nextAt)return;
-      const {event,player,power}=queued;queued=null;
-      const line=next(event);if(!line)return;
+      const {event,player,animal,power}=queued;queued=null;
+      const line=next(event,animal);if(!line)return;
       lastEvent.set(event,time);hideAt=time+(line.file&&enabled?5.55:line.text.length>77?4.5:3.85);nextAt=time+(power>=3?6.2:7.3);
       name.textContent=line.speaker+subject(player);quote.textContent=line.text;note.hidden=false;read(line);
     },

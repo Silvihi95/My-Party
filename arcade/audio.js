@@ -1,9 +1,23 @@
 import {clamp} from './core.js';
 const melodies=[[0,7,9,12,9,7,4,2],[0,2,7,4,9,7,2,4],[0,7,12,3,7,10,5,7],[0,4,7,11,9,7,4,2]];
+const calls={
+  mario:[['triangle',618,820,.13],['sine',806,449,.22]],
+  luigi:[['sine',481,630,.19],['triangle',628,354,.27]],
+  motte:[['triangle',283,143,.12],['triangle',321,169,.11]],
+  knusper:[['sine',1100,1550,.075],['sine',1380,980,.09],['sine',1060,1470,.08]],
+  pio:[['triangle',372,541,.12],['sine',492,314,.19]],
+  dotty:[['square',440,277,.105],['triangle',404,251,.135]],
+  flitz:[['sine',810,1220,.095],['triangle',1015,893,.12]],
+  tilda:[['sine',211,169,.27]],
+  rost:[['triangle',612,427,.12],['triangle',670,425,.10],['sine',553,360,.17]],
+  bruno:[['triangle',144,88,.31]],
+  pixel:[['triangle',473,396,.092],['triangle',467,357,.093],['sine',450,417,.15]]
+};
+
 export function sound(volume,style=0){
-  let context, master, engine, engineGain, timer, tick=0, voiceBus, speaking, voiceJob;
+  let context, master, engine, engineGain, timer, tick=0, voiceBus, speaking, voiceJob,lastAnimal=-Infinity;
   const voiceCache=new Map();
-  if(!volume)return {fx(){},speed(){},pause(){},speak(){},stopSpeaking(){},close(){}};
+  if(!volume)return {fx(){},animal(){},speed(){},pause(){},speak(){},stopSpeaking(){},close(){}};
   try{
     const Audio=window.AudioContext||window.webkitAudioContext;
     context=new Audio();void context.resume().catch(()=>{});
@@ -11,7 +25,7 @@ export function sound(volume,style=0){
     voiceBus=context.createGain();voiceBus.gain.value=volume*.86;voiceBus.connect(context.destination);
     engine=context.createOscillator();engine.type='triangle';engine.frequency.value=38;
     engineGain=context.createGain();engineGain.gain.value=0;engine.connect(engineGain).connect(master);engine.start();
-  }catch{return {fx(){},speed(){},pause(){},speak(){},stopSpeaking(){},close(){}};}
+  }catch{return {fx(){},animal(){},speed(){},pause(){},speak(){},stopSpeaking(){},close(){}};}
   function note(frequency,start,length,loudness,type='sine',end=frequency){
     const o=context.createOscillator(),gain=context.createGain();o.type=type;
     o.frequency.setValueAtTime(frequency,start);o.frequency.exponentialRampToValueAtTime(end,start+length);
@@ -53,6 +67,17 @@ export function sound(volume,style=0){
   }
 
   return {speak,stopSpeaking,
+    animal(id){
+      const call=calls[id],now=context.currentTime;
+      if(!call||context.state!=='running'||now-lastAnimal<3.6)return;
+      lastAnimal=now;
+      let start=now;
+      for(const [type,from,to,length] of call){
+        note(from,start,length,type==='square'?.077:.15,type,to);
+        if(type==='triangle')note(from*1.95,start+.007,length*.74,.043,'sine',to*1.8);
+        start+=length*.92;
+      }
+    },
     speed(ratio){if(context.state==='closed')return; const now=context.currentTime;engine.frequency.setTargetAtTime(35+clamp(ratio,0,1.3)*100,now,.1);engineGain.gain.setTargetAtTime(Math.min(.105,ratio*.12),now,.15);},
     fx(id){
       if(context.state==='closed')return;

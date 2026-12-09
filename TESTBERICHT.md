@@ -1,3 +1,18 @@
+# Testbericht · My-Party 6.2 Animal Racing Update
+
+Stand 9. Dezember 2026.
+
+| Umgebung | Geprüfte Funktionen |
+| --- | --- |
+| Physischer Mac, Chromium und WebKit | Elf drehbare 3D-Karts mit eigenen Fahrprofilen, vier klassische Karts in der Auswahl, Winterfiguren in beiden Spielen, animierte Modelle, Synthese des Tierlauts im Web-Audio-Pfad, vorhandene Sprachclips, vollständige Arcade-Partien und beide Pokalserien. Die Stichprobe im aktiven Kart-Chaos mit vier Sichtfenstern erreichte rund 61 FPS auf diesem Mac. |
+| Emulierte iPhone- und iPad-Profile | Querformat, Größen der Touchflächen, Halten und Loslassen, Bremsen beim automatischen Gas, Sprung, Grab, Items in beiden Richtungen und die Rückfallsteuerung. Beim iPhone wurden Orientierungswerte, Bildschirmausrichtung, iOS-Freigabe, Ablehnung, fehlende Sensordaten, Wiederverbinden, Kalibrierung und manuelles Übersteuern automatisiert simuliert. |
+| Physische Smartphones, Tablets und Gamepads | Für diesen Testlauf stand keines dieser Geräte zur Verfügung. Die Prüfung deckt weder den nativen iOS-Freigabedialog noch das Sensorverhalten, das Griffgefühl und die Bildrate auf physischer Mobilhardware ab. Die Gamepad-Eingabe wurde über eine simulierte Browser-Schnittstelle geprüft. |
+| Regel- und Regressionstests | Lokale Firebase-Authentifizierung und Datenbankregeln, Mehrgeräte-Abläufe, My-Hits mit simulierter Spotify-Schnittstelle und die Fortsetzung vorhandener Escape-Room-Spielstände im Demo-Projekt. |
+
+33 automatisierte Tests decken unter anderem die Neigungsprojektion für beide Querformate, Totzone, Glättung, Ausrichtungswechsel und die elf Fahrprofile ab. 66 simulierte Zweirundenfahrten mit gleich eingestellter KI ergaben je Strecke 6,3 bis 7,3 Prozent zwischen schnellstem und langsamstem Tier-Kart. Die Stichprobe vergleicht die Fahrprofile unter gleichen Bedingungen. Verschiedene menschliche Fahrstile und Item-Taktiken sind darin nicht enthalten.
+
+Der Browser fordert die Sensorfreigabe beim Startklick an, wenn **Smartphone neigen** gewählt ist. Die Spiellogik verwendet nach der Freigabe die zur aktuellen Bildschirmausrichtung passenden Werte. [MDN zur Gerätefreigabe](https://developer.mozilla.org/en-US/docs/Web/API/DeviceOrientationEvent/requestPermission_static) · [W3C zur Geräteausrichtung](https://www.w3.org/TR/orientation-event/)
+
 # Spoilerfreier Testbericht · Point-and-Click-Update 5.1
 
 Stand 9. Dezember 2026.

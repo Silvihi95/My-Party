@@ -17,7 +17,7 @@ export const controlsAI=(driver,track,difficulty,elapsed,wantedLane=null)=>{
 };
 export function driverAt(index,choice,player){
   const side=index%2?1:-1;const lane=side*(index<2?2.4:3.1);
-  return {index,player,kart:karts[choice],lane,offset:lane,progress:-2.2-Math.floor(index/2)*4.1,
+  return {index,player,kart:typeof choice==='object'?choice:karts[choice],lane,offset:lane,progress:-2.2-Math.floor(index/2)*4.1,
     speed:0,heading:0,slip:0,charge:0,drift:false,item:null,boost:0,shield:0,hit:0,lap:0,lapStart:0,laps:[],finished:0,itemHeld:false,backHeld:false};
 }
 export function drive(driver,input,track,dt,assist){
