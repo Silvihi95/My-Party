@@ -1,0 +1,32 @@
+export const signatures = {
+  "lab": {
+    "case": "3f2a19a2da2d3622f889e83ce33b9cb0bf38cfe937ecc913bc1e2cdc5d8173e6",
+    "pipes": "e8679d23035b1a4b5ab2b3e7c5303c778575dcc04016cd2603dafd8f41562884",
+    "matrix": "7c032f02fe8190a293c9dab3eabb3e07e9962802310f0d79ee8746aed921efba"
+  },
+  "tomb": {
+    "chest": "a88c4b100250637c153c917c58d7bad51a99b533adc37a1fa9cbfbf0c8cffd6f",
+    "mirror": "a919948e57808fb18c6a260fd2f24471163e6acb2b42a867afd0a830e01c8475",
+    "walk": "7f26aca11f65cea90ededf93af2d680c20d7eb8b8885ad5019fa5f0b3868b8b3",
+    "altar": "404b4be6f3ba80b48b0c94a5858b9bcd325943ae6209e5c82995a229e8fefe8e"
+  },
+  "light": {
+    "beam": "29d13d0cca36c3dc44c768e47c4f5da16362eb515b5a51c4395ef6133cf73682",
+    "course": "e61ca92e223e28c56a2034107a0af7d907b21d41f28e9e3273fec9aa8494cfe3",
+    "finish": "7f1346aa09cc36096ca8d531db692802e73969707ab0e91b7cced21dac75cead"
+  },
+  "train": {
+    "trunk": "c035d6d0d41faa4da041ddde427918aa39c4f69e8ace884d407db97d68b02f8a",
+    "time": "b8bbb3f388c0448df7cc903b574db91574cba10215cb73fe5e9bc30ed0d61e74",
+    "track": "54a22609aa00e1fb8b741f48398048fba7fa07366f4561de1341a5b1a225a7e2",
+    "signals": "c1165d2a00d21dd4e3b568686e28d40012a0b8cba6079bd2a67c67a8368673d5",
+    "reverser": "0d7556e2f20525b084ef6fc308bf7a2c7e28e42d7e3353932a8e0f07e523e192",
+    "finish": "d483502c6904e5425e54474513617857508bc005489f672607e4ffe24568d46c"
+  },
+  "library": {
+    "shelf": "b7f195e1c8c582db85fb3ee26dea99c7461b53bedab42932bd16c5ee34e5dc8e",
+    "clock": "09c112e79f302400053515c2fe202c07f127c4d56e9d04947ffe8ec679231139",
+    "glass": "c7b5a2d83fb2aa12ebd76abef4f6f19b4ea0c98f7731713313f0f211232abefe",
+    "watermark": "f8a312c8d3e130d24c9c0479172586bd44b42e85c8448c744835b9fe4d353bcb"
+  }
+};

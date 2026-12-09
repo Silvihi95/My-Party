@@ -1,3 +1,5 @@
+import assert from "node:assert/strict";
+
 import {test, before, after} from 'node:test';
 import {readFile} from 'node:fs/promises';
 import {initializeTestEnvironment, assertFails, assertSucceeds} from '@firebase/rules-unit-testing';
@@ -135,5 +137,46 @@ test('Escape Rooms schützen gespeicherte Spielstände und vergeben höchstens f
     await assertFails(get(path(user('escape-overflow'), 'state')));
   } finally {
     await env.withSecurityRulesDisabled(context => set(path(context.database()), null));
+  }
+});
+
+test('Expeditionen trennen alte Räume, sichern Gastplätze und speichern Funde additiv', async () => {
+  const host = user('expedition-host');
+  const guest = user('expedition-guest');
+  const visitor = user('expedition-visitor');
+  const anon = env.unauthenticatedContext().database();
+  const code = Array.from(crypto.getRandomValues(new Uint8Array(12)), n => alphabet[n & 31]).join('');
+  const key = 'escapeExpeditions/' + code;
+  const path = (db, child = '') => ref(db, key + (child ? '/' + child : ''));
+  const envelope = {host:'expedition-host',room:'lab',progress:{started:serverTimestamp()}};
+  try {
+    await assertFails(set(path(visitor), envelope));
+    await assertFails(set(path(host), {...envelope, progress:{...envelope.progress, finish:serverTimestamp()}}));
+    await assertSucceeds(set(path(host),envelope));
+    await assertFails(get(ref(visitor,'escapeExpeditions')));
+    await assertFails(get(path(anon,'room')));
+    await assertFails(get(path(visitor,'progress')));
+    await assertFails(set(path(visitor,'progress/filter'),serverTimestamp()));
+    await assertFails(set(path(guest,'slots/6'),'expedition-guest'));
+    await assertSucceeds(set(path(guest,'slots/1'),'expedition-guest'));
+    await assertFails(set(path(guest,'slots/2'),'expedition-guest'));
+    await assertFails(set(path(visitor,'slots/1'),'expedition-visitor'));
+    await assertSucceeds(get(path(guest,'progress')));
+    await assertFails(set(path(guest,'progress/finish'),serverTimestamp()));
+    await assertFails(set(path(guest,'progress/unknown'),serverTimestamp()));
+    await assertFails(set(path(guest,'progress/filter'),100));
+    await Promise.all([
+      assertSucceeds(set(path(host,'progress/filter'),serverTimestamp())),
+      assertSucceeds(set(path(guest,'progress/case'),serverTimestamp()))
+    ]);
+    const result = (await get(path(host,'progress'))).val();
+    assert.ok(result.filter && result.case);
+    await assertSucceeds(set(path(guest,'progress/optic'),serverTimestamp()));
+    await assertFails(set(path(guest,'progress/filter'),null));
+    await assertFails(set(path(guest,'progress'),null));
+    await assertFails(set(path(guest,'progress/reader'),'manipuliert'));
+    await assertSucceeds(set(path(guest,'progress/reader'),serverTimestamp()));
+  } finally {
+    await env.withSecurityRulesDisabled(context => set(path(context.database()),null));
   }
 });

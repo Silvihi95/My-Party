@@ -1,11 +1,20 @@
-const CACHE = "my-party-5-0-adventure";
+const CACHE = "my-party-5-1-expedition";
 const ASSETS = [
   "Spielanleitung.pdf",
   "adventure/catalog.js",
   "adventure/escape-online.js",
   "adventure/escape-state.js",
   "adventure/escape.html",
+  "adventure/escape-classic.html",
   "adventure/escape.js",
+  "adventure/explore.css",
+  "adventure/explore.js",
+  "adventure/explore-audio.js",
+  "adventure/explore-data.js",
+  "adventure/explore-detail.js",
+  "adventure/explore-locks.js",
+  "adventure/explore-model.js",
+  "adventure/explore-online.js",
   "adventure/home.js",
   "adventure/mystery.html",
   "adventure/night.html",

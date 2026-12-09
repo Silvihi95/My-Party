@@ -1,4 +1,4 @@
-# My-Party 5.0 · Game & Adventure Edition
+# My-Party 5.1 · Game & Adventure Edition
 
 My-Party ist eine deutschsprachige Spieleplattform mit 15 klassischen Spielen, sieben neuen Spielvarianten, fünf digitalen Escape Rooms und einer Vorschau auf die eigenständige My-Mystery-Fallbibliothek.
 
@@ -13,9 +13,17 @@ Die klassischen Smartphone-Controller, die Zwei-Team-Party-Meisterschaft und Spo
 
 Die Web-App benötigt keinen Build-Schritt. Alle Pfade sind projektseitenfähig. Service Worker und lokal ausgelieferte Skripte und Inhalte benötigen zuerst einen Online-Aufruf des Hosts. Neu betrachtete Grafiken werden bei der Nutzung separat gecacht. Firebase-Verbindungen, Spotify-Audio und Playlist-Import brauchen ihren jeweiligen Dienst. Die Musik- und Sturmgeräusche in My-Escape werden lokal per Web Audio erzeugt.
 
+## My-Escape 5.1
+
+In jedem der fünf Abenteuer sind drei Schauplätze über Türen und Durchgänge verbunden. Gegenstände und Durchgänge lassen sich direkt im Bild öffnen. Dokumente, Fächer, Schalter und Mechanismen haben eigene Nahansichten. Im Inventar können zwei Fundstücke auf einer Arbeitsfläche kombiniert werden. `Klickbereiche` zeigt auf Wunsch die bedienbaren Bildstellen. `Notizen` sammelt bereits geöffnete Dokumente und die bisherige Handlung. Ton und Timer sind optional.
+
+Im gemeinsamen Raum tragen die Beteiligten auf bis zu sechs Geräten zum selben Fortschritt bei und bewegen sich unabhängig voneinander. Der Einladungslink funktioniert nach dem Neuladen weiter. Bereits gestartete Partien aus 5.0 öffnen über ihren alten Einladungslink weiterhin die bisherigen Rätsel. Entsprechende lokale Spielstände lassen sich auf der Startseite des jeweiligen Escape Rooms separat fortsetzen.
+
+Alle bisherigen Hauptbilder bleiben erhalten. Die zusätzlichen Räume, Instrumentenansichten und freigegebenen Bildzustände werden beim Besuch geladen. Die Lösungsprüfung läuft im Browser und bietet keinen Schutz gegen eine technische Analyse des ausgelieferten Spiels. In den gemeinsam gespeicherten Fortschritt gehen Zeitpunkte und freigegebene Ereignisse ein.
+
 ## Veröffentlichung
 
-Vor einem Produktionsdeploy die bisherige GitHub-Pages-Revision und die aktuellen Firebase-Regeln sichern. Das Ziel bleibt das bestehende Projekt `my-hits-5dd73`. Die 5.0-Regeln ergänzen ausschließlich `escapeRooms`. Der bestehende Regelbereich `partyRooms` und die Spotify-Redirect-URI müssen beim Rollout funktionsfähig bleiben. Die vorhandenen URLs und den Offline-Cache nach dem Rollout prüfen.
+Vor einem Produktionsdeploy die bisherige GitHub-Pages-Revision und die aktuellen Firebase-Regeln sichern. Das Ziel bleibt das bestehende Projekt `my-hits-5dd73`. Die Point-and-Click-Abenteuer verwenden den zusätzlichen Pfad `escapeExpeditions`. Die früheren Escape-Spielstände verbleiben unter `escapeRooms`. Der bestehende Regelbereich `partyRooms` und die Spotify-Redirect-URI müssen beim Rollout funktionsfähig bleiben. Die vorhandenen URLs und den Offline-Cache nach dem Rollout prüfen.
 
 ## Dateien
 
@@ -40,4 +48,4 @@ Der Gastgeber behält die Verantwortung für Teamzuordnung und Spielleitung. Lok
 
 Mit laufendem Demo-Emulator und Webserver zuerst `npx playwright install chromium` und dann `npm run test:browser` aufrufen. `PARTY_TEST_URL` kann die Projektadresse mit abschließendem Schrägstrich überschreiben. Für ein bereits installiertes Chromium unterstützt die Suite `PLAYWRIGHT_CHROMIUM_EXECUTABLE`. Die Spotify-Tests simulieren die Antworten von Spotify und benötigen kein Benutzerkonto.
 
-Für WebKit stehen nach `npx playwright install webkit` zusätzliche Checks mit `npm run test:webkit` zur Verfügung.
+Für WebKit stehen nach `npx playwright install webkit` zusätzliche Checks mit `npm run test:webkit` zur Verfügung. `npm run test:escape-browser` prüft mit laufendem Demo-Emulator Mehrspielerbetrieb und die Kompatibilität mit alten Escape-Partien.

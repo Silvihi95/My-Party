@@ -1,3 +1,11 @@
+# Änderungen in My-Party 5.1
+
+- Alle fünf Escape Rooms wurden als Point-and-Click-Abenteuer mit jeweils drei begehbaren Schauplätzen neu gestaltet.
+- Klickzonen bleiben im Normalspiel unsichtbar und lassen sich als Hilfe einblenden. Objekte öffnen Nahansichten mit interaktiven Fächern, Dokumenten, Walzen, Schiebetafeln, Schaltfeldern, Rasthebeln und Inventaraufnahmen.
+- Rückwege und Kombinationsketten verbinden die Schauplätze. Freigaben ändern Bildzustände, und Handlung und Raumton entwickeln sich beim Spielen weiter.
+- Gemeinsamer Fortschritt läuft parallel zum Format von 5.0. Alte Einladungslinks und Spielstände bleiben nutzbar. Andere Spiele verwenden ihre bisherigen Datenpfade.
+- Die PDF-Einstiegsseiten erklären die neue Bedienung.
+
 # Änderungen in My-Party 5.0
 
 - Neuer Katalog mit sechs Kategorien, drei Filtern und 28 illustrierten Karten.

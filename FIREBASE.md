@@ -48,3 +48,12 @@ Die Regeln ergänzen den Pfad `escapeRooms/<Raumcode>` im vorhandenen Realtime-D
 - Änderungen verwenden Transaktionen. Gleichzeitige Objektfunde führen beim Wiederholen der Transaktion ihre Fundmarkierungen zusammen. Fortschritt und Timer überdauern Verbindungsabbrüche. Der Raumcode und das anonyme Browserprofil sind für die Wiederaufnahme des bisherigen Platzes erforderlich.
 - Beim Testen auf `localhost` oder `127.0.0.1` verbindet sich My-Escape mit den lokalen Auth- und Datenbankemulatoren. Die reale Firebase-Konfiguration gilt für die veröffentlichte Website.
 - Eine automatische Bereinigung der Räume ist ohne Backend nicht eingerichtet. Ein Administrator kann inaktive Escape-Daten bei Bedarf entfernen. Die Regeltests für Zugriffe und Datenstruktur laufen mit `npm run test:rules`.
+
+
+## Point-and-Click-Abenteuer in 5.1
+
+`escapeExpeditions/<Raumcode>` ergänzt die bestehenden Regelpfade. Der vorhandene Bereich `escapeRooms` bedient Einladungen und Spielstände der ersten Escape-Fassung weiter. Der lokale Schlüssel dieser Fassung bleibt ebenfalls erhalten.
+
+Eine Expedition hat einen Gastgeber und fünf feste Gastplätze. Nur die zugelassenen Browser dürfen den Fortschritt lesen. Jede Aktion speichert einen eigenen serverseitigen Zeitstempel. Dadurch überschreiben sich gleichzeitige Funde nicht. Die Regeln erlauben ausschließlich die definierten Ereignisnamen und prüfen ihre Voraussetzungen anhand des vorhandenen Fortschritts. Die Browser können unterschiedliche Schauplätze und Nahansichten geöffnet haben. Die Inventarstücke und Freigaben werden gemeinsam gespeichert. Die eigentliche Lösungsprüfung bleibt im Browser.
+
+`node scripts/sync-escape-rules.mjs` gleicht den neuen Regelzweig mit den Ereignissen aus `adventure/explore-data.js` ab. Die bisherigen Regelzweige bleiben dabei erhalten. Vor einem Deploy werden die produktiven Regeln für den Rollback gesichert und mit der geplanten Änderung verglichen.

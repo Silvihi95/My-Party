@@ -1,3 +1,17 @@
+# Spoilerfreier Testbericht · Point-and-Click-Update 5.1
+
+Stand 9. Dezember 2026.
+
+- Alle fünf Abenteuer wurden über die tatsächliche Spieloberfläche vollständig abgeschlossen. Der vollständige Durchlauf wurde in Chrome und in WebKit bei 320 CSS-Pixeln Breite wiederholt. Insgesamt wurden 15 Schauplätze und 80 Fortschrittsereignisse erreicht. Die Nachprüfung lag unter dem GitHub-Pages-Unterpfad.
+- Die Durchläufe prüften Bild-Hotspots ohne Standardmarkierung, optionale Klickbereiche, interaktive Fächer und Dokumente, Inventarkombinationen, Rückwege, freigeschaltete Bildzustände, gespeicherte Positionen und das Wiederaufnehmen nach dem Neuladen.
+- Zwei getrennte Browserprofile prüften QR-Einladung, gleichzeitigen Zugriff, gemeinsamen Fortschritt und Wiederaufnahme nach Offline-Unterbrechung gegen den Firebase-Emulator. Eine Einladung aus 5.0 sowie ein lokaler 5.0-Spielstand wurden mit der bisherigen Logik geöffnet.
+- Die Engine- und Firebase-Regeltests sowie die vorhandene Browser-Suite für Katalog, klassische Spiele, Lobby und simuliertes Spotify liefen erfolgreich. Die Regeländerung ergänzt die Expeditionen als neuen Datenpfad.
+- Die zehn bisherigen Schauplatzbilder bleiben erhalten. Die 15 mit integriertem ImageGen erzeugten JPEGs belegen rund 4,72 MB und werden beim Besuch geladen. Die Motive sind ein Versuchsglashaus, ein Grabheiligtum, ein Sturmbalkon, ein Aussichtswagen und eine Bibliotheksrotunde, jeweils ergänzt um eine Materialstudie des Instruments und eine bildgleiche Raumvariante nach der Freigabe. Die PDF-Spielanleitung hat 19 Seiten mit aktualisierten Einstiegsseiten.
+
+Die genannten Spielzeiten bleiben Richtwerte. Die Browserdurchläufe belegen die Lösbarkeit, enthalten aber keine unabhängigen Zeitmessungen mit neuen Spielergruppen. Spotify wurde über die bestehende simulierte Integration geprüft. Die Rätsel werden im Browser ausgewertet. Sie lassen sich technisch anhand der ausgelieferten Daten analysieren. Der Rollback-Tag für den vorherigen Stand heißt `my-party-pre-5.1`.
+
+## Vorherige Prüfung von 5.0
+
 # Testbericht · My-Party 5.0
 
 Stand 9. Dezember 2026. Die Tests verwendeten einen lokalen HTTP-Server, Chrome, WebKit und das Demo-Projekt `demo-my-party`.
