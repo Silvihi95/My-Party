@@ -1,0 +1,193 @@
+import {T,box,sphere,cylinder,coat,glow,piece,pathShape,silhouette,canvasStage,perspective,follow,lighting,landscapeRing,scenery,bulk,spray} from './world.js';
+import {athletes,conditions,pistes,riderAI,riderAt,routePosition,winterRoute,winterStep} from './winter-physics.js';
+import {fixed,hud,lerp,random,record,saved,timeText} from './core.js';
+const skiModes=[['slalom','Slalom'],['giant','Riesenslalom'],['downhill','Abfahrt'],['cup','Alpenpokal · 3 Disziplinen']];
+const boardModes=[['cross','Snowboardcross'],['downhill','Abfahrt auf Zeit'],['park','Freestyle-Wettbewerb'],['free','Freeride']];
+export const winterSettings=board=>[
+  {name:'discipline',label:'Disziplin',values:board?boardModes:skiModes},
+  {name:'mode',label:'Wettbewerb',values:[['time','Persönliche Bestzeit'],['duel','Direktes Rennen']],initial:'duel',when:c=>!board&&c.discipline!=='cup'},
+  {name:'piste',label:'Piste',values:pistes.map((p,i)=>[i,p.name+' · '+p.grade]),when:c=>c.discipline!=='cup'},
+  {name:'weather',label:'Schnee und Wetter',values:conditions.map((p,i)=>[i,p.name]),initial:'1'},
+  {name:'players',label:'Personen am Gerät',values:[['1','Solo'],['2','Zwei · Splitscreen'],['3','Drei · Splitscreen'],['4','Vier · Splitscreen']]},
+  {name:'level',label:'Computergegner',values:[['0','Einsteiger'],['1','Sport'],['2','Profi']],initial:'1',when:c=>board?c.discipline==='cross':c.mode==='duel'||c.discipline==='cup'},
+  {name:'kit',label:board?'Fahrer und Board':'Fahrer und Ski',values:athletes.map((p,i)=>[i,p.name+' · '+(board?['Cruiser','Park','Carver','Twin'][i]:['Allround','Sprung','Slalom','Speed'][i])])}
+];
+const skis=pathShape([[-.064,-.82],[.064,-.82],[.076,.64],[.027,.89],[-.027,.89],[-.076,.64]],.049,.022);
+const deck=pathShape([[-.11,-.92],[.11,-.92],[.23,-.76],[.21,-.33],[.185,.29],[.22,.74],[.11,.94],[-.11,.94],[-.22,.74],[-.185,.29],[-.21,-.33],[-.23,-.76]],.052,.035);
+function skier(scene,d,board){
+  const root=new T.Group(),body=new T.Group(), equipment=new T.Group();scene.add(root);root.add(equipment,body);
+  silhouette(root,0,.026,0,.65,.85);
+  const kit=d.kit,jacket=coat(kit.color,true),pants=coat(kit.pants),helmet=coat(kit.helmet,true),boots=coat(0x243945),lens=coat(0x173b4c,true);
+  if(board){piece(equipment,deck,helmet,0,.08,0);piece(equipment,box(),jacket,0,.095,.15,.22,.025,.77);}
+  else for(const s of [-1,1]){
+    piece(equipment,skis,helmet,s*.19,.067,0);piece(equipment,box(),jacket,s*.19,.087,.35,.122,.025,.52);
+  }
+  piece(body,sphere(),pants,0,.94,-.06,.27,.25,.23);
+  piece(body,sphere(),jacket,0,1.25,.04,.32,.38,.26).rotation.x=.20;
+  piece(body,box(),coat(0xece9df),0,1.27,-.211,.30,.15,.035);
+  piece(body,sphere(),helmet,0,1.78,.13,.226,.255,.225);
+  piece(body,sphere(),lens,0,1.784,.28,.22,.093,.13);
+  for(const s of [-1,1]){
+    const offset=board?0:s*.18,stance=board?s*.30:.055;
+    piece(body,sphere(),pants,offset,.62,stance,.15,.34,.15).rotation.x=-.26;
+    piece(body,box(),boots,offset,.21,stance+.10,.20,.25,.33);
+    piece(body,sphere(),jacket,s*.35,1.22,.31,.12,.28,.12).rotation.x=.84;
+    piece(body,sphere(),boots,s*.35,1.11,.61,.104,.09,.11);
+    if(!board){piece(body,cylinder(.021,.021,7),coat(0x7d8f95,true),s*.39,.64,.51,1,1.19,1).rotation.x=.39;
+      piece(body,sphere(),helmet,s*.39,.10,.27,.092,.03,.092);}
+  }
+  return {root,body,equipment};
+}
+function surface(route,weather,quality){
+  const vertices=[], colors=[],cols=quality==='low'?10:20,rows=Math.ceil(route.length/4.2),start=-16,end=route.length+40;
+  const sides=Array.from({length:cols+1},(_,x)=>(x-cols/2)*route.width*4/cols);
+  function spot(distance,x){
+    const side=sides[x],b=routePosition(route,distance,side);
+    const off=Math.max(0,Math.abs(side)-route.width);b.y+=Math.sin(distance/27+side/11)*off*.09-off*.30;
+    return b;
+  }
+  for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){
+    const s=lerp(start,end,i/rows),t=lerp(start,end,(i+1)/rows),a=spot(s,j),b=spot(s,j+1),c=spot(t,j),d=spot(t,j+1);
+    const color=new T.Color(Math.abs(sides[j])>route.width?0xa9d2e7:weather.flake>0.8?0xc1d4e5:0xd9eff7);
+    color.multiplyScalar(.94+Math.cos(i*.58+j*.69)*.045+Math.sin(j*.37)*.035);
+    for(const p of [a,b,c,c,b,d]){vertices.push(p.x,p.y,p.z);colors.push(color.r,color.g,color.b);}
+  }
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals();
+  return new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
+}
+function arch(scene,pos,width,color,finish=false){
+  for(const sign of [-1,1])piece(scene,box(),coat(color,true),pos.x+width*sign,pos.y+2.2,pos.z,.35,4.4,.48);
+  piece(scene,box(),coat(color,true),pos.x,pos.y+4.4,pos.z,width*2+.6,.35,.59);
+  if(finish)for(let i=0;i<16;i++)piece(scene,box(),glow(i%2?0x12304e:0xf9fcf7),pos.x+(i-7.5)*width/8,pos.y+4.4,pos.z-.305,width/8,.285,.025);
+}
+function world(route,weather,board,quality){
+  const scene=lighting(weather.sky,0x537fa0,weather.flake>0.8?255:420);
+  landscapeRing(scene,{sky:weather.sky,mountain:0x5f819f,ground:0xb8deef,snow:0xe9f7fe,extent:route.length*.64,seed:36,quality});
+  scene.add(surface(route,weather,quality));
+  arch(scene,routePosition(route,1),route.width*.7,0x377c8d);
+  arch(scene,routePosition(route,route.length),route.width*.82,0xe26657,true);
+  const pines=[],flags=[],mats=[],burst=[],metal=[];const rnd=random(42+route.length);
+  for(let s=20;s<route.length+15;s+=quality==='low'?19:12)for(const side of [-1,1]){
+    const range=route.width+3.1+rnd()*10.5,position=routePosition(route,s,side*range);
+    position.y-=Math.max(0,range-route.width)*.30;
+    pines.push({...position,size:2.4+rnd()*3.8,kind:rnd()>.94?'hut':'pine',rotation:rnd()*6.28});
+  }
+  for(const {s,side,radius} of route.obstacles)pines.push({...routePosition(route,s,side),size:radius*1.35,kind:'rock',rotation:s});
+  scenery(scene,pines,{snow:0xf4fbff,forest:0x315e5c,rock:0x597789,building:0x774941,roof:0x584550});
+  for(const [idx,gate] of route.gates.entries())for(const sign of [-1,1]){
+    const pos=routePosition(route,gate.s,gate.side+sign*gate.half), color=idx%2?0x2d83c7:0xe45050;
+    flags.push([pos.x,pos.y+.93,pos.z,.065,1.90,.065,0,color]);
+    mats.push([pos.x+sign*.285,pos.y+1.49,pos.z,.61,.61,.035,0,color]);
+  }
+  for(const park of route.parks){
+    const a=routePosition(route,park.start,park.side), b=routePosition(route,park.end,park.side);
+    if(park.kind==='kicker'){
+      const p=routePosition(route,park.start,park.side);const shape=new T.BufferGeometry();
+      shape.setAttribute('position',new T.Float32BufferAttribute([-3,0,-4,3,0,-4,-3,1,1,-3,1,1,3,0,-4,3,1,1,-3,1,1,3,1,1,3,0,1,-3,1,1,3,0,1,-3,0,1],3));
+      shape.computeVertexNormals();piece(scene,shape,new T.MeshLambertMaterial({color:0xe7fbff,side:T.DoubleSide}),p.x,p.y-.10,p.z);
+      burst.push([p.x,p.y+.97,p.z+1,6,.092,.23,0,0x67bccb]);
+    }else if(park.kind==='rail'){
+      const middle=new T.Vector3((a.x+b.x)/2,(a.y+b.y)/2+.53,(a.z+b.z)/2);
+      const bar=piece(scene,box(),coat(0xeab356,true),middle.x,middle.y,middle.z,.19,.16,Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z));
+      bar.lookAt(b.x,b.y+.53,b.z);
+      for(let s=park.start;s<=park.end;s+=5){const p=routePosition(route,s,park.side);metal.push([p.x,p.y+.26,p.z,.12,.55,.13]);}
+    }else{
+      for(let s=park.start;s<park.end;s+=4)for(const side of [-1,1]){const p=routePosition(route,s,side*route.width*.86);burst.push([p.x,p.y+.095,p.z,.24,.055,3.8,0,0x9567b8]);}
+    }
+  }
+  bulk(scene,cylinder(),coat(0xffffff),flags);bulk(scene,box(),coat(0xffffff),mats);bulk(scene,box(),glow(0xffffff),burst);bulk(scene,box(),coat(0x788f98,true),metal);
+  // Towers, cable and chairs keep the lift visible above the racing line.
+  const lift=[], liftChairs=[];
+  const endpoint=route.length*.84;
+  for(let s=route.length*.08;s<endpoint;s+=67){const p=routePosition(route,s,-route.width-8);lift.push([p.x,p.y+5,p.z,.36,9.5,.4]);}
+  const cable=new T.CatmullRomCurve3(Array.from({length:7},(_,i)=>{const p=routePosition(route,route.length*(.08+i*.128),-route.width-8);return new T.Vector3(p.x,p.y+9.7,p.z);}));
+  piece(scene,new T.TubeGeometry(cable,60,.045,4,false),coat(0x476170),0,0,0);
+  for(let i=0;i<8;i++){const p=cable.getPointAt(i/8);liftChairs.push([p.x,p.y-.53,p.z,.046,1,.047],[p.x,p.y-1.11,p.z,1.02,.16,.41]);}
+  bulk(scene,box(),coat(0x4d7182,true),lift);bulk(scene,box(),coat(0xb6744c,true),liftChairs);
+  let flakes;
+  if(weather.flake){
+    const points=Array.from({length:quality==='low'?145:450},()=>[rnd()*90-45,rnd()*36,rnd()*115-55]).flat();
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(points,3));
+    flakes=new T.Points(g,new T.PointsMaterial({color:0xf5fbff,size:.23,transparent:true,opacity:.61,depthWrite:false}));scene.add(flakes);
+  }
+  return {scene,flakes};
+}
+export function winterGame(board,{config,field,input,audio,end,heading,prompt,interrupted}){
+  const cup=!board&&config.discipline==='cup', players=+config.players, attempts=cup?3:1;
+  const competitive=board?config.discipline==='cross':config.mode==='duel'||cup;
+  const total=competitive?Math.max(players,board?6:5):players, scores=Array(total).fill(0);
+  let race=0,route,weather,stage,riders,plots,cameras,tiles,t,refresh,done,buzzer,snow,particles,effects;
+  const name=board?'My-Snowboard':'My-Ski';
+  function boot(){
+    stage?.dispose();field.replaceChildren();
+    const discipline=cup?skiModes[race][0]:config.discipline;
+    route=winterRoute(pistes[cup?race:+config.piste],discipline,board);weather=conditions[+config.weather];
+    const scenery=world(route,weather,board,config.quality);snow=scenery.flakes;
+    stage=canvasStage(field,scenery.scene,config.quality,interrupted);particles=spray(scenery.scene,config.quality,0xe3f6ff,47+race);effects=0;
+    riders=Array.from({length:total},(_,i)=>{
+      const kit=athletes[(+config.kit+i)%athletes.length];
+      const selected=i<4?kit:{...kit,name:i===4?'Ines':'Levent',color:i===4?0x43a67e:0xc079bd,helmet:i===4?0xf5dbc3:0xe6bc62};
+      return riderAt(i,selected,i<players,board);
+    });
+    plots=riders.map(d=>skier(scenery.scene,d,board));tiles=hud(field,players);cameras=tiles.map(()=>perspective(65));
+    for(let i=0;i<players;i++)input.buttons(tiles[i].element,i,[[['links','Links','◀'],['rechts','Rechts','▶']],[
+      ...(board?[['extra','Schnelle Drehung','↻'],['aktion','Grab oder Rail','Grab']]:[]),['sprung','Springen','↑'],['bremse','Bremsen','−'],['gas','Tempo','+']]]);
+    t=-3.05;refresh=0;done=false;buzzer=false;
+    const mode=(board?boardModes:skiModes).find(d=>d[0]===discipline)[1];
+    heading(`${name} · ${route.name}${cup?` · ${race+1}/3`:''}`);
+    prompt(`${mode} · ${weather.name}`);
+  }
+  const rank=(a,b)=>route.discipline==='park'||route.discipline==='free'?b.score-a.score||(a.finish||Infinity)-(b.finish||Infinity):
+    (a.finish?a.finish+a.penalty:Infinity)-(b.finish?b.finish+b.penalty:Infinity)||b.s-a.s;
+  function result(){
+    done=true;const list=[...riders].sort(rank), key=name+'.'+route.name+'.'+route.discipline+'.'+weather.name;
+    list.forEach((d,i)=>{if(d.finish){scores[d.i]+=[12,9,7,5,3,1][i]||0;if(d.human)record(key,board&&['park','free'].includes(route.discipline)?d.score:d.finish+d.penalty,board&&['park','free'].includes(route.discipline));}});
+    const label=d=>d.human?`Person ${d.i+1} · ${d.kit.name}`:d.kit.name+' (Computer)';
+    const next=race+1<attempts?()=>{race++;boot();}:undefined;
+    const rows=cup&&!next?list.sort((a,b)=>scores[b.i]-scores[a.i]).map((d,i)=>`${['Gold · ','Silber · ','Bronze · '][i]||''}${label(d)} · ${scores[d.i]} Punkte`):
+      list.map(d=>`${label(d)} · ${board&&['park','free'].includes(route.discipline)?d.score+' Punkte':d.finish?timeText(d.finish+d.penalty)+(d.penalty?` inkl. ${d.penalty} s Strafzeit`:''):'Noch auf der Piste'}`);
+    end(cup&&!next?'Alpenpokal entschieden':board&&route.discipline==='park'?'Freestyle-Wertung':'Im Ziel',rows,{label:next?'Zwischenwertung':'Ergebnis',next,button:'Nächste Disziplin'});
+  }
+  const update=fixed(dt=>{
+    if(done)return;t+=dt;if(t<0)return;
+    if(!buzzer){buzzer=true;audio.fx('start');}
+    for(const d of riders){if(d.finish)continue;
+      winterStep(d,d.human?input.values(d.i):riderAI(d,route,+config.level,t),route,weather,dt,event=>{
+        if(d.human){if(event==='point')audio.fx('point');if(event==='jump')audio.fx('boost');if(event==='miss'||event==='hit')audio.fx('hit');}
+      });
+      if(d.s>=route.length){d.s=route.length;d.finish=t;d.speed=0;}
+    }
+    if(competitive)for(let i=0;i<riders.length;i++)for(let j=i+1;j<riders.length;j++){
+      const a=riders[i],b=riders[j],side=a.side-b.side;
+      if(a.finish||b.finish||Math.abs(a.s-b.s)>1.70||Math.abs(a.air-b.air)>.58||Math.abs(side)>.84)continue;
+      const push=(.84-Math.abs(side))*dt*5*(side>=0?1:-1);
+      a.side=Math.max(-route.width,Math.min(route.width,a.side+push));b.side=Math.max(-route.width,Math.min(route.width,b.side-push));
+      a.speed*=1-dt*.24;b.speed*=1-dt*.24;
+    }
+    const users=riders.slice(0,players),first=users.find(d=>d.finish);
+    if(users.every(d=>d.finish)||first&&t>first.finish+28)result();
+  });
+  function frame(dt){
+    update(dt);refresh+=dt;effects+=dt;
+    for(const d of riders){
+      const p=routePosition(route,d.s,d.side),m=plots[d.i];m.root.position.set(p.x,p.y+d.air+(d.grind>0?.48:0),p.z);
+      const angle=Math.atan2(p.tx-.17*d.lateral,1);m.body.rotation.y=angle+(d.board?Math.PI*.28+d.spin*Math.PI/180:0);
+      m.equipment.rotation.y=angle+(d.board?d.spin*Math.PI/180:0);m.body.rotation.z=d.carve*.29;
+      m.equipment.rotation.z=d.carve*.15;m.body.rotation.x=d.stun>0?.31:d.air>0?-.16:.18;
+      if(effects>.046&&d.speed>9&&d.air<.2&&(Math.abs(d.carve)>.32||d.grind>0))particles.emit(p.x-p.tx*.9,p.y+.14,p.z-.73,p.tx,1,2,d.grind?0xf6c48b:0xe0f3ff);
+      if(d.human)follow(cameras[d.i],p.x,p.y+d.air*.40,p.z,p.tx,1,dt,{height:4.7,distance:8.6,look:22});
+    }
+    if(snow){const p=routePosition(route,riders[0].s);snow.position.set(p.x+Math.sin(t*.38)*7,p.y-4-(Math.max(0,t)*2.6)%13,p.z+27);}
+    if(refresh>.09){
+      refresh=0;for(let i=0;i<players;i++){
+        const d=riders[i],cupKey=name+'.'+route.name+'.'+route.discipline+'.'+weather.name;
+        tiles[i].show([`${Math.round(d.speed*3.6)} km/h`,board?`${d.score} P · ${d.lastTrick||'keine Kombo'}`:
+          `Tor ${Math.min(d.gate+1,route.gates.length)}/${route.gates.length}${!d.finish&&route.gates[d.gate]?Math.abs(route.gates[d.gate].side-d.side)<1?' ↑':route.gates[d.gate].side>d.side?' →':' ←':''} · +${d.penalty} s`,`${timeText(Math.max(0,t))}${saved(cupKey,null)!=null?' · PB':''}`],
+        t<0?String(Math.ceil(-t)):t<.55?'Los!':d.finish?'Im Ziel':'');
+      }
+      audio.speed(riders[0].speed*.006);
+    }
+    if(effects>.046)effects=0;particles.step(dt);stage.draw(cameras,dt);
+  }
+  boot();return {frame,dispose(){stage.dispose();},pause(value){if(value)tiles.forEach(tile=>tile.show(['Pause'],'Pause'));}};
+}

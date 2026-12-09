@@ -19,8 +19,8 @@ const base = new URL(process.env.PARTY_TEST_URL || 'http://127.0.0.1:3000/');
       await button('Bestätigen').click();
     };
     await visit('');
-    await text('28 Spiele').waitFor();
-    assert.equal(await page.locator('.card img').count(),28);
+    await text('34 Spiele').waitFor();
+    assert.equal(await page.locator('.card img').count(),34);
     await button('Escape Rooms').click();
     await text('5 Spiele').waitFor();
     await page.getByLabel('Spieldauer').selectOption('30');
@@ -118,6 +118,6 @@ const base = new URL(process.env.PARTY_TEST_URL || 'http://127.0.0.1:3000/');
     await text('Gewinnerteam · D').waitFor();
     await text('D · 3 Punkte').waitFor();
     assert.deepEqual(errors,[]);
-    console.log('OK: 28 Karten, Filter, My-Mystery-Vorschau, sieben Spiele, eigene Pakete und Vier-Team-Partyabend');
+    console.log('OK: 34 Karten, Filter, My-Mystery-Vorschau, sieben Spiele, eigene Pakete und Vier-Team-Partyabend');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

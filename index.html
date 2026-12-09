@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#141219"><link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
-  <link rel="stylesheet" href="adventure/theme.css"><title>My-Party · Game & Adventure Edition</title>
+  <link rel="stylesheet" href="adventure/theme.css"><title>My-Party · Arcade & Sports Edition</title>
 </head>
 <body>
   <header class="top wrap">
@@ -13,9 +13,9 @@
   </header>
   <main class="wrap">
     <section class="hero">
-      <div class="hero-copy"><p class="edition">GAME &amp; ADVENTURE EDITION</p><h1>Wer ist bereit<br>für eine Runde?</h1>
-      <p>Vom Musikduell bis zum Mitternachtsexpress. Finde das passende Spiel für deinen Abend.</p>
-      <div class="actions"><a class="button" href="#spiele">Spiele entdecken ↓</a><a class="button outline" href="adventure/night.html">Partyabend planen</a></div></div>
+      <div class="hero-copy"><p class="edition">ARCADE &amp; SPORTS EDITION</p><h1>Wer ist bereit<br>für eine Runde?</h1>
+      <p>Vom Musikduell über den Escape Room bis zur Zielflagge. Finde das passende Spiel für deinen Abend.</p>
+      <div class="actions"><a class="button" href="#spiele">Spiele entdecken ↓</a><a class="button outline" id="arcade-link" href="#spiele">Arcade &amp; Sport</a><a class="button outline" href="adventure/night.html">Partyabend planen</a></div></div>
     </section>
     <section id="spiele" class="library" aria-labelledby="library-title">
       <div class="section-head"><h2 id="library-title">Die Spiele</h2><p id="count" aria-live="polite"></p></div>
@@ -23,11 +23,11 @@
       <div class="filters">
         <label>Spieleranzahl<select id="players"><option value="">Alle</option><option value="1">Solo</option><option value="2">Zu zweit</option><option value="4">4 Personen</option><option value="6">6 Personen</option><option value="10">10 Personen</option></select></label>
         <label>Spieldauer<select id="duration"><option value="">Beliebig</option><option value="15">Bis 15 Minuten</option><option value="30">Bis 30 Minuten</option><option value="60">Bis 60 Minuten</option></select></label>
-        <label>Spielart<select id="type"><option value="">Alle</option><option>Kreativ</option><option>Duell</option><option>Wissen</option><option>Musik</option><option>Rätsel</option></select></label>
+        <label>Spielart<select id="type"><option value="">Alle</option><option>Kreativ</option><option>Duell</option><option>Wissen</option><option>Musik</option><option>Rätsel</option><option>Sport</option></select></label>
       </div>
       <div id="games" class="cards"></div>
     </section>
   </main>
-  <footer class="wrap"><a href="tournament.html">Party-Meisterschaft</a><a href="adventure/mystery.html">My-Mystery</a><span>My-Party 5.1</span></footer>
+  <footer class="wrap"><a href="tournament.html">Party-Meisterschaft</a><a href="adventure/mystery.html">My-Mystery</a><span>My-Party 6.0</span></footer>
   <script src="js/catalog.js"></script><script type="module" src="adventure/home.js"></script><script src="app.js"></script>
 </body></html>

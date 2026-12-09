@@ -1,6 +1,6 @@
-# My-Party 5.1 · Game & Adventure Edition
+# My-Party 6.0 · Arcade & Sports Edition
 
-My-Party ist eine deutschsprachige Spieleplattform mit 15 klassischen Spielen, sieben neuen Spielvarianten, fünf digitalen Escape Rooms und einer Vorschau auf die eigenständige My-Mystery-Fallbibliothek.
+My-Party ist eine deutschsprachige Spieleplattform mit 15 klassischen Spielen, sieben weiteren Spielvarianten, sechs Arcade-Sportspielen, fünf digitalen Escape Rooms und einer Vorschau auf die eigenständige My-Mystery-Fallbibliothek.
 
 ## Lokal ausprobieren
 
@@ -12,6 +12,12 @@ My-Party ist eine deutschsprachige Spieleplattform mit 15 klassischen Spielen, s
 Die klassischen Smartphone-Controller, die Zwei-Team-Party-Meisterschaft und Spotify-Integration verwenden ihre vorhandenen Einstiege. Im neuen Partyabend können bis zu vier Teams über mehrere Spiele hinweg antreten und ihre Ergebnisse manuell eintragen. Bilderdetektiv bietet eine eigene automatische Wertung für zwei bis vier Teams.
 
 Die Web-App benötigt keinen Build-Schritt. Alle Pfade sind projektseitenfähig. Service Worker und lokal ausgelieferte Skripte und Inhalte benötigen zuerst einen Online-Aufruf des Hosts. Neu betrachtete Grafiken werden bei der Nutzung separat gecacht. Firebase-Verbindungen, Spotify-Audio und Playlist-Import brauchen ihren jeweiligen Dienst. Die Musik- und Sturmgeräusche in My-Escape werden lokal per Web Audio erzeugt.
+
+## Arcade & Sport
+
+Öffne die Kategorie **Arcade & Sport** für My-Kart, My-Ski, My-Snowboard, My-Minigolf, My-Bowling und My-Airhockey. Die drei Rennspiele unterstützen bis zu vier Personen im Splitscreen, Minigolf und Bowling bis zu sechs abwechselnde Personen und Airhockey zwei gleichzeitige Touch-Zeiger auf dem Tisch. Die Simulation läuft im Browser des Spielgeräts. Die vorhandene QR-Lobby bleibt den bisherigen Mehrgeräte-Spielen vorbehalten.
+
+Die Arcade-Spiele verwenden lokal ausgeliefertes WebGL 2, Web Audio und die Gamepad API. Bestzeiten und Einstellungen werden im verwendeten Browser gespeichert. Streams oder Anmeldungen sind für Arcade-Partien nicht erforderlich. Mit `npm run test:arcade-browser` lässt sich ein laufender lokaler Host prüfen. Der Standard-Port dafür ist `7356`, alternativ setzt `PARTY_TEST_URL` die Basisadresse.
 
 ## My-Escape 5.1
 

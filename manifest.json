@@ -3,7 +3,7 @@
   "name": "My-Party",
   "short_name": "My-Party",
   "lang": "de",
-  "description": "Partyspiele, Musikduelle, Kriminalfälle und digitale Escape Rooms",
+  "description": "Partyspiele, Musikduelle, Kriminalfälle, digitale Escape Rooms und Arcade-Sport",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -17,6 +17,7 @@
   "shortcuts": [
     {"name":"Multiplayer-Lobby","url":"./lobby.html"},
     {"name":"Party-Meisterschaft","url":"./tournament.html"},
-    {"name":"My-Escape","url":"./adventure/escape.html"}
+    {"name":"My-Escape","url":"./adventure/escape.html"},
+    {"name":"My-Kart","url":"./arcade/index.html?game=kart"}
   ]
 }

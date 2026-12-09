@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10161a">
+  <link rel="icon" href="../icon-192.png">
+  <link rel="stylesheet" href="arcade.css">
+  <title>My-Party · Arcade &amp; Sport</title>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../index.html">MY<span>✦</span>PARTY <small>Arcade &amp; Sport</small></a>
+    <nav><a href="../index.html#spiele">Spielbibliothek</a><a href="../Spielanleitung.pdf">Anleitung</a></nav>
+  </header>
+  <main id="arcade">
+    <section class="cover" id="menu">
+      <div class="art" id="art"></div>
+      <div class="setup">
+        <p class="category" id="category"></p>
+        <h1 id="title"></h1>
+        <p id="tagline"></p>
+        <form id="setup"></form>
+        <button id="start" class="primary" type="button" disabled>Starten</button>
+        <p class="status" id="status" role="status">Spiel wird geladen …</p>
+        <details id="instructions"><summary>Steuerung &amp; Regeln</summary><div id="help"></div></details>
+      </div>
+    </section>
+    <section class="game" id="game" aria-label="Spielfeld" hidden>
+      <header class="game-head"><button id="back" type="button">‹ Menü</button><strong id="event-title"></strong><button id="pause" type="button" aria-pressed="false">Pause</button></header>
+      <div id="field" class="field"></div>
+      <div class="game-foot"><strong id="prompt" aria-live="polite"></strong><div id="actions"></div></div>
+    </section>
+    <dialog id="results" aria-labelledby="result-title"><div class="result"><p class="category" id="result-label"></p><h2 id="result-title"></h2><ol id="rank"></ol><div class="buttons"><button id="end" type="button">Zum Menü</button><button id="next" class="primary" type="button">Noch einmal</button></div></div></dialog>
+  </main>
+  <script type="module" src="main.js"></script>
+</body>
+</html>

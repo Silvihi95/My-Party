@@ -1,0 +1,9 @@
+import {winterGame,winterSettings} from './winter.js';
+export const settings=winterSettings(true);
+export const music=2;
+export const help=[
+ 'Das Board baut die Kante langsamer auf als Ski. Gib vor der Kurve Gegendruck, bevor du zu weit rutschst. Snowboardcross führt gegen ein Feld. Bei Abfahrt zählt die Zeit, im Freestyle die Punkte, im Freeride übst du ohne Gegner.',
+ 'Pfeile lenken, bremsen und beschleunigen. Eingabe springt. Lenken in der Luft dreht das Board, / beschleunigt Drehungen. Halte die rechte Umschalttaste für einen Grab oder auf einem Rail. Lande möglichst gerade, um die Kombo fortzusetzen.',
+ 'Mitspieler: WASD mit Leertaste, Shift und Q, IJKL mit O, U und P, TFGH mit Y, R und V. Gamepad: Stick, Trigger, A/Kreuz für Sprung, X/Quadrat für Grab, B/Kreis für schnelle Drehung. Touch: Tasten im eigenen Bildausschnitt.'
+];
+export const create=options=>winterGame(true,options);

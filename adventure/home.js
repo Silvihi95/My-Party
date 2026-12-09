@@ -1,3 +1,4 @@
+import {arcadeGames} from '../arcade/catalog.js';
 import {groups, party, escapes} from './catalog.js';
 const classic = [
   ['my-hits',[3],1,12,25,'Musik','🎧'],
@@ -27,7 +28,10 @@ const rooms = escapes.map(([id,title,description,from,duration,difficulty]) =>
     image: 'assets/adventure/cover-' + id + '.jpg', href: 'adventure/escape.html?room=' + id}));
 const mystery = {title: 'My-Mystery', description: 'Entdecke zwölf Kriminalfälle und drei Spielmodi auf der eigenständigen Plattform.',
   categories: [4], min: 1, max: 20, type: 'Rätsel', icon: '🔍', color: '#79482f', image: 'assets/adventure/cover-mystery.jpg', href: 'adventure/mystery.html'};
-const games = [...classic, ...additions, mystery, ...rooms];
+const arcade = Object.entries(arcadeGames).map(([id, game]) => ({title: game.title, description: game.detail,
+  categories: [6], min: 1, max: game.players, duration: game.minutes, type: 'Sport',
+  image: `assets/arcade/${id}.webp`, href: `arcade/index.html?game=${id}`}));
+const games = [...classic, ...additions, mystery, ...rooms, ...arcade];
 const byId = id => document.getElementById(id);
 if (['localhost', '127.0.0.1'].includes(location.hostname)) byId('lobby-link').search = 'emulator=1';
 let category = -1;
@@ -37,6 +41,11 @@ const tabs = ['Alle Spiele', ...groups].map((title, index) => {
   tab.onclick = () => { category = index - 1; render(); };
   byId('categories').append(tab);
   return tab;
+});
+byId('arcade-link').addEventListener('click', () => {
+  for (const filter of document.querySelectorAll('.filters select')) filter.value = '';
+  category = groups.indexOf('Arcade & Sport');
+  render();
 });
 function card(game) {
   const node = document.createElement('article');

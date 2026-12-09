@@ -1,4 +1,4 @@
-export const groups = ['Partyspiele', 'Spiele für zwei', 'Wissens- und Denkspiele', 'Musikspiele', 'Kriminalfälle', 'Escape Rooms'];
+export const groups = ['Partyspiele', 'Spiele für zwei', 'Wissens- und Denkspiele', 'Musikspiele', 'Kriminalfälle', 'Escape Rooms', 'Arcade & Sport'];
 export const party = [
   ['ranking', 'Blind Ranking', 'Fünf Überraschungen, fünf Plätze. Jeder gesetzte Rang bleibt stehen.', [0,1], 1, 12, 8, 'Kreativ'],
   ['know', 'Wie gut kennst du mich?', 'Wie gut kannst du vorhersagen, was dein Gegenüber antwortet?', [0,1], 2, 8, 15, 'Kreativ'],

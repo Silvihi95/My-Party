@@ -1,0 +1,111 @@
+import {T,bulk,box,coat,glow,landscapeRing,lighting,scenery} from './world.js';
+import {clamp,lerp,mod,random} from './core.js';
+export const circuits=[
+ {name:'Alpenpass',place:'Österreich',land:'alps',sky:0x9bd5ed,mountain:0x547ea5,ground:0x5d8651,forest:0x2d5943,snow:0xe9f7fe,curb:0xe7784e,width:8.6,
+  points:[[0,1,80],[-70,7,82],[-132,17,15],[-129,25,-83],[-59,35,-105],[6,33,-55],[4,24,-6],[65,16,-14],[130,9,-46],[152,4,43],[85,0,85]]},
+ {name:'Küstenstraße',place:'Mallorca',land:'shore',sky:0x9ee3e4,mountain:0xb8a489,ground:0xd9ad77,forest:0x54724e,rock:0xb9a184,water:0x3aa9b5,curb:0x329d91,width:8.1,
+  points:[[0,2,70],[-78,3,68],[-122,5,12],[-91,10,-60],[-30,15,-75],[24,22,-127],[99,20,-123],[128,13,-73],[75,8,-37],[98,4,33],[62,0,75]]},
+ {name:'Lavaring',place:'Island',land:'lava',sky:0xaebccd,mountain:0x687382,ground:0x5a5d62,forest:0x5b6255,rock:0x46474c,hot:0xe08c55,curb:0xe48e45,width:8.7,
+  points:[[0,1,95],[-100,3,96],[-145,11,45],[-112,8,-10],[-162,14,-67],[-85,21,-103],[8,22,-98],[41,17,-35],[107,9,-78],[167,5,-25],[155,0,60],[80,2,97]]},
+ {name:'Aurorapass',place:'Lappland',land:'winter',sky:0x8097bb,mountain:0x6a83ad,ground:0xacc7dd,forest:0x37716c,snow:0xf0f6ff,curb:0x6abeef,width:9.6,
+  points:[[0,1,108],[-69,3,109],[-135,8,66],[-149,16,-41],[-54,21,-107],[68,17,-99],[145,10,-44],[124,7,10],[45,3,8],[42,1,65],[78,0,107]]},
+ {name:'Neonhafen',place:'Nachtstadt',land:'city',sky:0x526088,mountain:0x404863,ground:0x2f4354,forest:0x3d6171,building:0x3b4c66,roof:0x30374c,window:0x94ddfc,curb:0xe761b7,width:8.7,
+  points:[[0,1,99],[-104,1,99],[-135,1,66],[-135,1,-45],[-97,1,-81],[-33,1,-82],[1,1,-120],[105,1,-120],[141,1,-78],[139,1,8],[88,1,9],[51,1,48],[99,1,91],[59,1,99]]},
+ {name:'Laguneninsel',place:'Tropen',land:'island',sky:0x9de7ec,mountain:0x3b907e,ground:0xd1bb77,forest:0x338664,water:0x2db4b6,building:0xa67851,curb:0xf29d54,width:9.3,
+  points:[[0,1,75],[-71,3,74],[-118,7,24],[-109,11,-52],[-46,16,-70],[0,13,-115],[76,15,-92],[131,11,-49],[91,7,7],[135,4,49],[81,0,92],[34,0,82]]}
+];
+export function trackFor(circuit){
+  const curve=new T.CatmullRomCurve3(circuit.points.map(p=>new T.Vector3(...p)),true,'centripetal');curve.arcLengthDivisions=1200;
+  const length=curve.getLength(), count=440, step=length/count;
+  const samples=Array.from({length:count},(_,i)=>{
+    const p=curve.getPointAt(i/count),t=curve.getTangentAt(i/count);const v=Math.hypot(t.x,t.z)||1;
+    return {x:p.x,y:p.y,z:p.z,tx:t.x/v,tz:t.z/v};
+  });
+  samples.forEach((v,i)=>{const a=samples[mod(i-2,count)], b=samples[(i+2)%count];
+    v.turn=Math.atan2(a.tx*b.tz-a.tz*b.tx,a.tx*b.tx+a.tz*b.tz)/(4*step);});
+  function at(distance,offset=0){
+    const index=mod(distance,length)/step,i=Math.floor(index),mix=index-i,a=samples[i],b=samples[(i+1)%count];
+    const tx=lerp(a.tx,b.tx,mix),tz=lerp(a.tz,b.tz,mix),nx=-tz,nz=tx;
+    const turn=lerp(a.turn,b.turn,mix),width=circuit.width*(.94+.08*Math.sin(index/count*Math.PI*6));
+    const bank=clamp(-turn*2.7,-.14,.14);
+    return {x:lerp(a.x,b.x,mix)+nx*offset,y:lerp(a.y,b.y,mix)+bank*offset,z:lerp(a.z,b.z,mix)+nz*offset,tx,tz,nx,nz,turn,width};
+  }
+  return {length,count,step,at};
+}
+function band(track,left,right,lift,colors,spacing=1){
+  const vertices=[], shade=[], total=track.count;
+  for(let i=0;i<total;i++){
+    const a=track.at(i*track.step), b=track.at((i+1)*track.step), aa=track.at(i*track.step,left(a)),bb=track.at(i*track.step,right(a));
+    const c=track.at((i+1)*track.step,left(b)), d=track.at((i+1)*track.step,right(b));
+    const color=new T.Color(colors[Math.floor(i/spacing)%colors.length]);
+    for(const p of [aa,bb,c,c,bb,d]){vertices.push(p.x,p.y+lift,p.z);shade.push(color.r,color.g,color.b);}
+  }
+  const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+  geometry.setAttribute('color',new T.Float32BufferAttribute(shade,3));geometry.computeVertexNormals();
+  return new T.Mesh(geometry,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
+}
+function terrain(track,circuit,quality){
+  const line=Array.from({length:220},(_,i)=>track.at(i*track.length/220));
+  const height=(x,z)=>{
+    let nearest,dist=Infinity;
+    for(const point of line){const d=(point.x-x)**2+(point.z-z)**2;if(d<dist){dist=d;nearest=point;}}
+    const lateral=(x-nearest.x)*nearest.nx+(z-nearest.z)*nearest.nz;
+    const off=Math.max(0,Math.sqrt(dist)-nearest.width-1);
+    const slope=Math.exp(-((off/(circuit.water?23:45))**1.65));
+    const wide=(Math.sin(x*.07+z*.04)*2.1+Math.cos(z*.10-x*.03)*1.6)*Math.min(1,off/24);
+    const bank=clamp(-nearest.turn*2.7,-.14,.14)*clamp(lateral,-nearest.width,nearest.width);
+    return lerp(circuit.water?-3.8:-3.25,nearest.y+bank-.54,slope)+wide*slope;
+  };
+  const divisions=quality==='low'?58:90,size=426;
+  const geo=new T.PlaneGeometry(size,size,divisions,divisions).rotateX(-Math.PI/2);
+  const vertex=geo.getAttribute('position'),colors=[],color=new T.Color(circuit.ground);
+  for(let i=0;i<vertex.count;i++){
+    const x=vertex.getX(i),z=vertex.getZ(i),y=height(x,z);vertex.setY(i,y);
+    const intensity=.81+.12*Math.sin(x*.066+z*.025)+.11*Math.cos(z*.049-x*.015)+Math.min(.10,y*.004);
+    colors.push(color.r*intensity,color.g*intensity,color.b*intensity);
+  }
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.computeVertexNormals();
+  const mesh=new T.Mesh(geo,new T.MeshLambertMaterial({vertexColors:true}));
+  return {mesh,height};
+}
+export function kartWorld(circuit,track,quality,index){
+  const scene=lighting(circuit.sky,circuit.ground,390,circuit.land==='city'), rnd=random(340+index);
+  landscapeRing(scene,{...circuit,seed:index+29,extent:190,quality});
+  const land=terrain(track,circuit,quality);scene.add(land.mesh);
+  scene.add(band(track,r=>-r.width-4,r=>r.width+4,-.23,[circuit.ground],20));
+  scene.add(band(track,r=>-r.width,r=>r.width,0,[0x485157,0x4d565d,0x4a5359,0x4c555a],1));
+  scene.add(band(track,r=>-r.width-1.0,r=>-r.width+.08,.055,[circuit.curb,0xf5ebd6],2));
+  scene.add(band(track,r=>r.width-.08,r=>r.width+1.0,.055,[circuit.curb,0xf5ebd6],2));
+  const marks=[],sides=[],entries=[],guard=[];
+  for(let s=0;s<track.length;s+=7.5){
+    const c=track.at(s),yaw=Math.atan2(c.tx,c.tz);
+    if(mod(s,112)>87) marks.push([c.x,c.y+.03,c.z,.18,.025,2.2,yaw]);
+    for(const sign of [-1,1]){
+      const p=track.at(s,sign*(c.width+1.65));
+      if(s>18 && (circuit.land==='city'||Math.abs(c.turn)>.013||mod(s,140)<33)){
+        sides.push([p.x,p.y+.53,p.z,.12,1.15,.12,yaw]);guard.push([p.x,p.y+.66,p.z,.13,.19,7.53,yaw]);
+      }
+      if(rnd()<.87){
+        const distance=c.width+3.4+rnd()*17;
+        const p=track.at(s,sign*distance);
+        const kind=circuit.land==='city'?(s%2===0?'light':'tower'):circuit.land==='lava'?'rock':
+          ((circuit.land==='island'||circuit.land==='shore')?(rnd()>.28?'palm':'rock'):rnd()>.20?'pine':'rock');
+        entries.push({...p,size:kind==='tower'?4+rnd()*3:1.9+rnd()*3.4,kind,rotation:rnd()*6.28});
+      }
+    }
+  }
+  entries.push({...track.at(23,-15),size:5.2,kind:'hut',rotation:0});
+  if(circuit.land==='city')entries.push({...track.at(18,19),size:7,kind:'tower',rotation:0});
+  scenery(scene,entries.map(item=>({...item,y:land.height(item.x,item.z)-.04})),circuit);
+  bulk(scene,box(),glow(0xfaf2d4),marks);
+  bulk(scene,box(),coat(0xa6afba,true),sides);
+  bulk(scene,box(),coat(circuit.land==='city'?0x668eb2:0xbebdc2,true),guard);
+  const gate=track.at(0), yaw=Math.atan2(gate.tx,gate.tz), arch=new T.Group();
+  arch.position.set(gate.x,gate.y,gate.z);arch.rotation.y=yaw;scene.add(arch);
+  const posts=[], checks=[];
+  for(const sign of [-1,1]) posts.push([sign*(gate.width+.5),2.6,0,.32,5.25,.48]);
+  posts.push([0,5.3,0,gate.width*2+1.32,.56,.58]);bulk(arch,box(),coat(circuit.curb,true),posts);
+  for(let row=0;row<2;row++)for(let i=0;i<20;i++)checks.push([(i-9.5)*gate.width/10,.02,(row-.5)*.51,gate.width/10,.025,.5,0,(row+i)%2?0x242b33:0xfff3dd]);
+  bulk(arch,box(),glow(0xffffff),checks);
+  return scene;
+}
