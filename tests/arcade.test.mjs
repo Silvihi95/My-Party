@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {circuits,trackFor} from '../arcade/kart-track.js';
-import {controlsAI,drive,driverAt,raceOrder,useItem} from '../arcade/kart-physics.js';
+import {controlsAI,drive,driverAt,raceOrder} from '../arcade/kart-physics.js';
 import {athletes,conditions,pistes,riderAI,riderAt,winterRoute,winterStep} from '../arcade/winter-physics.js';
 import {holes} from '../arcade/golf-courses.js';
 import {golfBall,golfStep,strikeGolf} from '../arcade/golf-physics.js';
@@ -29,10 +29,6 @@ test('My-Kart: sechs geschlossene Rundkurse, Computerwertung, Kit-Unterschiede u
   quick.speed=30;
   for(let i=0;i<100;i++)drive(quick,{...clear,gas:1,action:1,steer:.6},t,dt);
   drive(quick,{...clear,gas:1},t,dt);assert.ok(quick.boost>0);
-  quick.item='Schild';assert.ok(useItem(quick,[quick,other],t));assert.ok(quick.shield>0&&!quick.item);
-  quick.item='Turbo';useItem(quick,[quick,other],t);assert.ok(quick.boost>=1.6);
-  other.progress=quick.progress+1;other.offset=quick.offset;other.speed=40;
-  quick.item='Impuls';useItem(quick,[quick,other],t);assert.ok(other.speed<40&&other.hit>0);
   const speedBefore=quick.speed;for(let i=0;i<60;i++)drive(quick,{...clear,brake:1},t,dt);
   assert.ok(quick.speed<speedBefore);
   assert.ok(raceOrder({finished:17},{finished:0,progress:300})<0);

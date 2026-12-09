@@ -1,7 +1,10 @@
 import {T,box,sphere,cylinder,coat,glow,piece,pathShape,silhouette,canvasStage,perspective,follow,spray} from './world.js';
 import {circuits,kartWorld,trackFor} from './kart-track.js';
-import {controlsAI,drive,driverAt,items,karts,raceOrder,useItem} from './kart-physics.js';
+import {controlsAI,drive,driverAt,karts,raceOrder} from './kart-physics.js';
 import {clamp,fixed,hud,mod,record,saved,timeText} from './core.js';
+import {itemName,raceItems} from './race-items.js';
+import {itemGraphics} from './item-graphics.js';
+import {raceEvents,racePlaces} from './race-comments.js';
 export const music=0;
 export const settings=[
  {name:'mode',label:'Wettbewerb',values:[['race','Einzelrennen'],['time','Zeitfahren'],['cup','Meisterschaft · 6 Rennen']]},
@@ -9,12 +12,13 @@ export const settings=[
  {name:'players',label:'Personen am Gerät',values:[['1','Solo'],['2','Zwei · Splitscreen'],['3','Drei · Splitscreen'],['4','Vier · Splitscreen']],when:c=>c.mode!=='time'},
  {name:'difficulty',label:'Computergegner',values:[['0','Einsteiger'],['1','Sport'],['2','Profi']],initial:'1',when:c=>c.mode!=='time'},
  {name:'kart',label:'Kart und Fahrer',values:karts.map((k,i)=>[i,k.driver+' · '+k.name])},
+ {name:'items',label:'Überraschungsboxen',values:[['regular','Klassisches Rennen'],['chaos','Arcade-Chaos'],['off','Ohne Items']],initial:'regular',when:c=>c.mode!=='time'},
  {name:'assist',label:'Fahrhilfe',values:[['1','Leichte Lenkhilfe'],['0','Manuell']]}
 ];
 export const help=[
- 'Gas geben, Kurven anbremsen und dabei auf der Strecke bleiben. Mit Drift plus Lenkung lädt sich der Turbo. Beim Loslassen zündet er. Leuchtende Objekte liefern Turbo, Schild oder einen Impuls gegen nahe Karts.',
- 'Person 1: Pfeile, rechte Umschalttaste zum Driften, Eingabe für den Gegenstand. Person 2: WASD, linke Umschalttaste und Leertaste. Person 3: IJKL, U und O. Person 4: TFGH, R und Y.',
- 'Gamepad: Analogstick, rechter Trigger Gas, linker Trigger Bremse, X/Quadrat Drift, A/Kreuz Gegenstand. Auf Touchscreens steuert jede Person in ihrem eigenen Bildausschnitt. Im Zeitfahren gibt es keine Gegenstände.'
+ 'Gas geben, Kurven anbremsen und dabei auf der Strecke bleiben. Mit Drift plus Lenkung lädt sich der Turbo. Beim Loslassen zündet er. In Rennen liefern Überraschungsboxen Turbo, Schild, Wurf- und andere Items. Im Chaos stehen mehr Boxen auf der Strecke. Zeitfahren bleibt ohne Items.',
+ 'Person 1: Pfeile und rechte Umschalttaste zum Driften. Eingabe oder Punkt setzt ein Item nach vorn ein. Schrägstrich oder Komma wirft es nach hinten. Person 2: WASD, linke Umschalttaste, Leertaste/Z und Q/X. Person 3: IJKL, U, O/N und P/M. Person 4: TFGH, R, Y/B und V/C.',
+ 'Gamepad: Analogstick, rechter Trigger Gas, linker Trigger Bremse, X/Quadrat Drift. A/Kreuz oder R1 wirft nach vorn, B/Kreis oder L1 nach hinten. Auf Touchscreens wählst du Item ↑ oder Item ↓ im eigenen Bildausschnitt. Schild, Turbo und Impuls wirken ohne Wurfrichtung.'
 ];
 const base=pathShape([[-.72,-1.34],[.72,-1.34],[.88,-.77],[.65,.77],[.43,1.52],[-.43,1.52],[-.65,.77],[-.88,-.77]],.15);
 const noses=[
@@ -24,7 +28,7 @@ const noses=[
  [[-.41,.12],[.41,.12],[.57,.92],[.33,1.55],[-.33,1.55],[-.57,.92]]
 ].map(points=>pathShape(points,.16,.12));
 const hoop=new T.TorusGeometry(.35,.052,6,13,Math.PI),steering=new T.TorusGeometry(.19,.035,6,11), flare=new T.ConeGeometry(.19,.85,7).rotateX(-Math.PI/2);
-const shieldGeo=new T.SphereGeometry(1.7,12,8), itemGeo=new T.OctahedronGeometry(.48);
+const shieldGeo=new T.SphereGeometry(1.7,12,8);
 const metal=coat(0x5c6669,true),rubber=coat(0x151d22),rim=coat(0x899aa4,true),ivory=coat(0xf6e8d0,true);
 function model(scene,driver,index){
   const root=new T.Group(),body=new T.Group(), paint=coat(driver.kart.color,true),wheels=[];root.add(body);scene.add(root);
@@ -60,13 +64,15 @@ function model(scene,driver,index){
   const shield=piece(root,shieldGeo,new T.MeshBasicMaterial({color:0x7adcf5,wireframe:true,transparent:true,opacity:.22}),0,1,0);shield.visible=false;
   return {root,body,wheels,flash,shield,head};
 }
-function actionInput(input,driver,time,track,difficulty){return driver.player==null?controlsAI(driver,track,difficulty,time):input.values(driver.player);}
-export function create({config,field,input,audio,end,heading,prompt,interrupted}){
+export function create({config,field,input,audio,comment,end,heading,prompt,interrupted}){
   const mode=config.mode, people=mode==='time'?1:+config.players, rounds=mode==='cup'?circuits.length:1, lapLimit=mode==='race'?3:2;
   const points=new Array(mode==='time'?1:Math.max(6,people)).fill(0);
-  let scene,stage,track,cameras,modelList,drivers,pickups,tiles,event,stageNumber=0,elapsed,updates,finished,buzzer,particles,effects;
+  const enabled=mode!=='time'&&config.items!=='off',chaos=enabled&&config.items==='chaos';
+  const league=chaos?'.chaos':config.items==='off'&&mode!=='time'?'.no-items':'';
+  const playerOf=racer=>racer?.player;
+  let scene,stage,track,cameras,modelList,drivers,power,art,placings,tiles,event,stageNumber=0,elapsed,updates,finished,buzzer,particles,effects;
   function boot(){
-    stage?.dispose();field.replaceChildren();
+    art?.dispose();stage?.dispose();field.replaceChildren();
     const index=mode==='cup'?stageNumber:+config.track;
     event=circuits[index];track=trackFor(event);scene=kartWorld(event,track,config.quality,index);
     stage=canvasStage(field,scene,config.quality,interrupted);
@@ -78,15 +84,14 @@ export function create({config,field,input,audio,end,heading,prompt,interrupted}
     });
     modelList=drivers.map((driver,i)=>model(scene,driver,(+config.kart+i)%karts.length));
     cameras=Array.from({length:people},()=>perspective(65));tiles=hud(field,people);
-    for(let i=0;i<people;i++)input.buttons(tiles[i].element,i,[[['links','Links','◀'],['rechts','Rechts','▶']],[['aktion','Drift','Drift'],['sprung','Gegenstand','◆'],['bremse','Bremse','−'],['gas','Gas','+']]]);
-    pickups=[];
-    if(mode!=='time') for(let s=91;s<track.length-50;s+=105)for(const lane of [-3.6,0,3.6]){
-      const pos=track.at(s,lane),number=pickups.length;
-      const gem=piece(scene,itemGeo,glow([0xffc15d,0x68ddff,0xd18bfd][number%3]),pos.x,pos.y+1.05,pos.z);
-      pickups.push({s,lane,gem,y:pos.y+1.05,number,wait:0});
-    }
-    heading(`My-Kart · ${event.name}${rounds>1?` · ${stageNumber+1}/${rounds}`:''}`);
-    prompt('Gas geben und in den Kurven driften. ◆ setzt einen eingesammelten Gegenstand ein.');
+    for(let i=0;i<people;i++)input.buttons(tiles[i].element,i,[[['links','Links','◀'],['rechts','Rechts','▶']],[
+      ['aktion','Drift','Drift'],...(enabled?[['item','Item nach vorn','◆↑'],['zurueck','Item nach hinten','◆↓']]:[]),['bremse','Bremse','−'],['gas','Gas','+']]]);
+    power=raceItems({style:'kart',length:track.length,width:s=>track.at(s).width,distance:r=>r.progress,lane:r=>r.offset,
+      enabled,chaos,seed:Math.floor(Math.random()*2**31),onEvent:raceEvents(audio,comment,playerOf)});
+    art=enabled?itemGraphics(scene,power,track.at,'kart'):null;
+    placings=racePlaces(comment,playerOf,d=>d.finished);
+    heading(`My-Kart · ${event.name}${rounds>1?` · ${stageNumber+1}/${rounds}`:''}${chaos?' · Chaos':''}`);
+    prompt(enabled?'◆↑ setzt ein Item vorn ein, ◆↓ hinten. Halte den Drift für den Kurven-Turbo.':'Zeit nehmen, Kurven anbremsen und den Drift für den Turbo halten.');
   }
   function result(){
     if(finished)return;
@@ -94,7 +99,7 @@ export function create({config,field,input,audio,end,heading,prompt,interrupted}
     const order=[...drivers].sort(raceOrder), pointsByPlace=[12,9,7,5,3,1];
     for(const [rank,driver] of order.entries()){
       if(driver.finished){points[driver.index]+=pointsByPlace[rank]||0;if(driver.player!=null&&driver.laps.length){
-        record('kart.lap.'+event.name,Math.min(...driver.laps));
+        record('kart.lap.'+event.name+league,Math.min(...driver.laps));
         if(mode==='time')record('kart.time.'+event.name,driver.finished);
       }}
     }
@@ -102,36 +107,40 @@ export function create({config,field,input,audio,end,heading,prompt,interrupted}
     const rows=mode==='cup'&&stageNumber===rounds-1?order.sort((a,b)=>points[b.index]-points[a.index]||raceOrder(a,b)).map(d=>`${name(d)} · ${points[d.index]} Punkte`):
       order.map(d=>`${name(d)} · ${d.finished?timeText(d.finished)+' · beste Runde '+timeText(Math.min(...d.laps)):'Noch auf der Strecke'}`);
     const next=stageNumber+1<rounds?()=>{stageNumber++;boot();}:undefined;
-    end(mode==='time'?'Zeit im Ziel':mode==='cup'&&!next?'Meisterschaft entschieden':'Zielflagge!',rows,{label:next?'Zwischenwertung':mode==='time'?'Zeitfahren':'Siegerehrung',next,button:'Nächstes Rennen'});
+    end(mode==='time'?'Zeit im Ziel':mode==='cup'&&!next?'Meisterschaft entschieden':'Zielflagge!',rows,{label:next?'Zwischenwertung':mode==='time'?'Zeitfahren':'Siegerehrung',next,button:'Nächstes Rennen',won:order[0].player!=null,player:order[0].player??0,outcome:mode==='time'||next?'finish':undefined});
   }
   function tick(dt){
     if(finished)return;
     elapsed+=dt;
     if(elapsed<0)return;
-    if(!buzzer){buzzer=true;audio.fx('start');}
+    if(!buzzer){buzzer=true;audio.fx('start');comment.react('start');}
     for(const d of drivers){
       if(d.finished)continue;
-      const c=actionInput(input,d,elapsed,track,+config.difficulty);
-      if(c.jump&&!d.jumpHeld&&useItem(d,drivers,track)&&d.player!=null)audio.fx('boost');d.jumpHeld=Boolean(c.jump);
+      const human=d.player!=null;
+      const c=human?input.values(d.player):controlsAI(d,track,+config.difficulty,elapsed,power.boxLane(d));
+      if(human){
+        const forward=Boolean(c.jump||c.item),back=Boolean(c.extra||c.backItem);
+        if(back&&!d.backHeld)power.use(d,-1,drivers);else if(forward&&!d.itemHeld)power.use(d,1,drivers);
+        d.itemHeld=forward;d.backHeld=back;
+      }else power.aiUse(d,drivers,track.at(d.progress+8).turn,+config.difficulty);
       const wasDrifting=d.drift;
-      drive(d,c,track,dt,d.player!=null&&config.assist==='1');
-      if(wasDrifting&&!d.drift&&d.boost>0&&d.player!=null)audio.fx('boost');
+      const wall=drive(d,c,track,dt,human&&config.assist==='1');
+      if(human&&wall&&elapsed>(d.wallAt||0)){d.wallAt=elapsed+1.1;audio.fx('hit');comment.react('crash',d.player);}
+      if(wasDrifting&&!d.drift&&d.boost>0&&human){audio.fx('boost');comment.react('boost',d.player);}
       if(d.progress>=(d.lap+1)*track.length){
         d.lap++;d.laps.push(elapsed-d.lapStart);d.lapStart=elapsed;
         if(d.lap>=lapLimit){d.finished=elapsed;d.speed=0;if(d.player!=null)audio.fx('point');}
       }
-      if(!d.item)for(const item of pickups){
-        if(item.wait>0 || Math.abs(mod(d.progress-item.s+track.length*.5,track.length)-track.length*.5)>1.65||Math.abs(d.offset-item.lane)>1.08)continue;
-        d.item=items[item.number%items.length];item.wait=8;if(d.player!=null)audio.fx('pickup');break;
-      }
     }
-    for(const item of pickups)item.wait=Math.max(0,item.wait-dt);
+    power.step(dt,drivers);
     for(let i=0;i<drivers.length;i++)for(let j=i+1;j<drivers.length;j++){
       const a=drivers[i],b=drivers[j];if(a.finished||b.finished)continue;
       const delta=mod(a.progress-b.progress+track.length*.5,track.length)-track.length*.5,side=a.offset-b.offset;
       if(Math.abs(delta)>2.24||Math.abs(side)>1.64)continue;
       const force=(1.64-Math.abs(side))*.45*dt*14, dir=side>=0?1:-1;
       a.offset+=dir*force;b.offset-=dir*force;
+      const human=a.player!=null?a:b.player!=null?b:null;
+      if(human&&Math.abs(a.speed-b.speed)>6&&elapsed>(human.bumpAt||0)){human.bumpAt=elapsed+2;audio.fx('hit');comment.react('clash',human.player);}
       if(!a.shield)a.speed*=1-dt*.42;if(!b.shield)b.speed*=1-dt*.42;
     }
     const humans=drivers.slice(0,people), first=humans.find(d=>d.finished);
@@ -151,11 +160,12 @@ export function create({config,field,input,audio,end,heading,prompt,interrupted}
       if(d.player!=null){const camera=cameras[d.player];camera.fov=65+Math.min(9,d.speed*.12)+(d.boost>0?4:0);camera.updateProjectionMatrix();
         follow(camera,p.x,p.y,p.z,p.tx,p.tz,dt,{distance:8.2,height:4.15,look:12});}
     }
-    pickups.forEach(({gem,y,number,wait})=>{gem.visible=wait<=0;gem.rotation.y=elapsed*1.6+number;gem.position.y=y+Math.sin(elapsed*4+number)*.20;});
+    art?.draw(elapsed);
     updates+=dt;
     if(updates>.075){
-      updates=0;const order=[...drivers].sort(raceOrder),best=saved('kart.lap.'+event.name,null);
-      tiles.forEach((tile,i)=>{const d=drivers[i], item=d.item|| (d.drift?'Drift '+Math.round(d.charge*100)+' %':d.boost>0?'TURBO':'');
+      updates=0;const order=[...drivers].sort(raceOrder),best=saved('kart.lap.'+event.name+league,null);
+      placings(order,elapsed);
+      tiles.forEach((tile,i)=>{const d=drivers[i], item=itemName(d.item)|| (d.drift?'Drift '+Math.round(d.charge*100)+' %':d.boost>0?'TURBO':'');
         tile.show([`${mode==='time'?'Zeit':`${order.indexOf(d)+1}. Platz`} · Runde ${Math.min(lapLimit,d.lap+1)}/${lapLimit}`,
           `${Math.round(d.speed*3.6)} km/h${item?' · '+item:''}`,`${timeText(Math.max(0,elapsed))}${best?' · PB '+timeText(best):''}`],
         elapsed<0?String(Math.ceil(-elapsed)):elapsed<.65?'Los!':d.finished?'Im Ziel':'');});
@@ -163,5 +173,5 @@ export function create({config,field,input,audio,end,heading,prompt,interrupted}
     }
     if(effects>.035)effects=0;particles.step(dt);stage.draw(cameras,dt);
   }
-  boot();return {frame,dispose(){stage.dispose();},pause(value){if(value)tiles.forEach(tile=>tile.show(['Pause'],'Pause'));}};
+  boot();return {frame,dispose(){art?.dispose();stage.dispose();},pause(value){if(value)tiles.forEach(tile=>tile.show(['Pause'],'Pause'));}};
 }

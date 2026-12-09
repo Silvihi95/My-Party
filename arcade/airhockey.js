@@ -52,7 +52,7 @@ function mallet(scene,color){
   piece(group,sphere(),coat(color,true),0,.468,0,r*.348,.073,r*.348);
   piece(group,flat(),glow(0xece7df),0,.543,0,r*.26,1,r*.26);return group;
 }
-export function create({config,field,input,audio,end,heading,prompt,interrupted}){
+export function create({config,field,input,audio,comment,end,heading,prompt,interrupted}){
   const variant=designs[+config.design], versus=config.mode==='table',level=+config.level,win=+config.target;
   const scene=lighting(0x314859,0x456875,94,true);table(scene,variant);
   const stage=canvasStage(field,scene,config.quality,interrupted),camera=new T.OrthographicCamera(-6,6,9,-9,.1,80);
@@ -62,8 +62,8 @@ export function create({config,field,input,audio,end,heading,prompt,interrupted}
   const inset=piece(scene,flat(),glow(0x697b87),0,.188,0,.172,1,.172);
   const shadow=silhouette(scene,0,.035,0,.31,.31);
   const banner=document.createElement('div');banner.className='banner';field.append(banner);
-  const remote=new Map();let match=hockeyAt(),scores=[0,0],time=0,serve=1.1,server=0,stalled=0,sounded=0,done=false,wide=false;
-  heading(`My-Airhockey · ${variant[0]}`);
+  const remote=new Map();let match=hockeyAt(),scores=[0,0],time=0,serve=1.1,server=0,stalled=0,sounded=0,done=false,wide=false,rally=0;
+  heading(`My-Airhockey · ${variant[0]}`);comment.react('start');
   const unlisten=dragControl(stage.canvas,camera,{
     start(point,event){const side=versus&&point.z>0?1:0;if([...remote.values()].some(t=>t.side===side))return false;
       remote.set(event.pointerId,{side,x:point.x,z:point.z});},
@@ -75,9 +75,10 @@ export function create({config,field,input,audio,end,heading,prompt,interrupted}
     if(scores[side]>=win){
       done=true;if(!versus&&side===0)record('airhockey.'+level+'.'+win,scores[1]);
       const first=side===0?'Person 1':versus?'Person 2':'Computer',second=side===1?'Person 1':versus?'Person 2':'Computer';
-      end(first+' gewinnt',[`${first} · ${scores[side]} Tore`,`${second} · ${scores[1-side]} Tore`],{label:'Endstand'});return;
+      end(first+' gewinnt',[`${first} · ${scores[side]} Tore`,`${second} · ${scores[1-side]} Tore`],{label:'Endstand',won:side===0,player:0});return;
     }
-    server=1-side;match=hockeyAt(server);stalled=0;serve=1.3;
+    comment.react(side===0||versus?'score':'conceded',side===0||!versus?0:1);
+    server=1-side;match=hockeyAt(server);stalled=0;rally=0;serve=1.3;
   }
   const update=fixed(dt=>{
     if(done)return;time+=dt;sounded=Math.max(0,sounded-dt);
@@ -90,7 +91,16 @@ export function create({config,field,input,audio,end,heading,prompt,interrupted}
       malletGoal(ord,ord.x+(wide?vertical:-v.steer)*dt*14,ord.z+(wide?v.steer:vertical)*dt*14,side,dt,16);
     }
     if(serve>0){serve=Math.max(0,serve-dt);if(!serve){match.puck.vz=server===0?-5.1:5.1;audio.fx('start');}return;}
-    const winner=hockeyStep(match,dt,()=>{if(sounded<=0){audio.fx('hit');sounded=.08;}});
+    const winner=hockeyStep(match,dt,(event,side,towardGoal)=>{
+      if(sounded<=0){audio.fx('hit');sounded=.08;}
+      if(event==='wall'){comment.react('bank');return;}
+      rally++;
+      const puck=match.puck,save=towardGoal&&Math.abs(puck.z)>rink.l*.56&&Math.abs(puck.x)<rink.goal+.4&&
+        (side===0?1:-1)*puck.vz>0;
+      if(save&&(side===0||versus))comment.react('save',side);
+      else if(rally===5)comment.react('rally');
+      else if(side===0||versus)comment.react('clash',side);
+    });
     if(winner!=null){goal(winner);return;}
     if(speed(match.puck)<.22)stalled+=dt;else stalled=0;
     if(stalled>3.7){match.puck.vz=Math.sign(match.puck.z||1)*3.9;match.puck.vx=(match.puck.x>0?-1:1)*1.95;stalled=0;}

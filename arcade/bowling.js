@@ -61,7 +61,7 @@ function renderScore(field,count){
     cells[i][10].textContent=String(score.score);
   });
 }
-export function create({config,field,actions,input,audio,end,heading,prompt,interrupted}){
+export function create({config,field,actions,input,audio,comment,end,heading,prompt,interrupted}){
   const palette=alleys[+config.lane],count=+config.players,turns=Array.from({length:count},()=>[]);
   const scene=lighting(palette[1],0x6a453b,89,true);alley(scene,palette);
   const stage=canvasStage(field,scene,config.quality,interrupted),camera=perspective(55), hud=scoreHUD(field), table=renderScore(field,count);
@@ -72,7 +72,7 @@ export function create({config,field,actions,input,audio,end,heading,prompt,inte
   for(const [x,z] of [[-.075,-.02],[.081,-.02],[.004,.096]])piece(object,sphere(),coat(0x202730),x,.30,z,.039,.025,.039);
   const guide=piece(scene,box(),glow(0xffd183),0,.055,2,.038,.023,4.6),shadow=silhouette(scene,0,.03,0,.44,.41);
   let current=0,pins=pinRack(),racked=10,ball=null,angle=0,power=.67,spin=0,aimX=0,elapsed=0,knock=0,finish=0,pressed=false,holdSpin=0,delay=0,paused=false,completed=false,eventBanner='',bannerTimer=0,swipe=null;
-  heading('My-Bowling · '+palette[0]);table(turns,current);
+  heading('My-Bowling · '+palette[0]);table(turns,current);comment.react('start',0);
   function launch(){if(ball||delay||paused||completed)return;ball=rollBall(aimX,angle,power,spin);elapsed=0;knock=0;finish=0;audio.fx('shot');}
   action(actions,'Drall ↶',()=>{if(!ball)spin=clamp(spin-.20,-1,1);});
   action(actions,'Drall ↷',()=>{if(!ball)spin=clamp(spin+.20,-1,1);});
@@ -86,17 +86,24 @@ export function create({config,field,actions,input,audio,end,heading,prompt,inte
     end(point){if(point&&swipe&&point.z-swipe.point.z>.30){power=clamp(power+(point.z-swipe.point.z)*140/Math.max(120,performance.now()-swipe.time)*.09,.08,1);launch();}swipe=null;}
   });
   function completeRoll(){
-    const own=turns[current],fall=pins.filter(p=>p.standing).length, amount=racked-fall;
+    const own=turns[current],standing=pins.filter(p=>p.standing), amount=racked-standing.length;
+    const before=bowlingFrames(own).frames.at(-1);
+    const tail=before.balls.at(-1), secondOfRack=before.balls.length===1||before.number===10&&before.balls.length===2&&before.balls[0]===10;
+    const spare=secondOfRack&&tail<10&&tail+amount===10;
+    const split=before.balls.length===0&&standing.length>=2&&standing.every(p=>p.i!==0)&&
+      Math.max(...standing.map(p=>p.x))-Math.min(...standing.map(p=>p.x))>.75;
     own.push(amount);
-    const {frames,finished}=bowlingFrames(own),frame=frames.at(-1),played=frame.balls.length?frame:frames.at(-2);
-    racked=fall;eventBanner=amount===10?'Strike!':played?.balls.length>=2&&played.balls[0]<10&&played.balls[0]+played.balls[1]===10?'Spare!':amount+' Pins';
+    const {frames,finished}=bowlingFrames(own),frame=frames.at(-1);
+    racked=standing.length;eventBanner=spare?'Spare!':amount===10?'Strike!':amount+' Pins';
+    const cue=spare?'spare':amount===10?'strike':ball.gutter&&amount===0?'gutter':amount===9?'close':split?'split':amount>0?'roll':null;
+    if(cue)comment.react(cue,current);
     bannerTimer=1.35; if(amount>=9)audio.fx('point');
     const turnOver=finished||frame.balls.length===0;
     if(turns.every(rolls=>bowlingFrames(rolls).finished)){
       completed=true;table(turns,current);
       const order=turns.map((rolls,i)=>({i,score:bowlingFrames(rolls).score})).sort((a,b)=>b.score-a.score);
       if(count===1)record('bowling.highscore',order[0].score,true);
-      end('Letzter Frame',order.map(r=>`Person ${r.i+1} · ${r.score} Punkte`),{label:'Bahnrangliste'});return;
+      end('Letzter Frame',order.map(r=>`Person ${r.i+1} · ${r.score} Punkte`),{label:'Bahnrangliste',won:order[0].i===0,player:0,outcome:count===1?'finish':undefined});return;
     }
     if(turnOver){do{current=(current+1)%count;}while(bowlingFrames(turns[current]).finished);}
     const active=bowlingFrames(turns[current]).frames.at(-1);

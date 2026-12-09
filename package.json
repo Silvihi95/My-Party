@@ -1,6 +1,6 @@
 {
   "name": "my-party",
-  "version": "6.0.0",
+  "version": "6.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,7 +8,7 @@
     "test": "node --test tests/*.test.mjs",
     "test:rules": "node --test tests/firebase-rules.mjs",
     "test:browser": "node tests/browser-local-smoke.cjs && node tests/browser-local-rounds.cjs && node tests/browser-multiplayer.cjs && node tests/browser-spotify.cjs && node tests/browser-adventure.cjs",
-    "test:arcade-browser": "node tests/browser-arcade.mjs",
+    "test:arcade-browser": "node tests/browser-arcade.mjs && node tests/browser-arcade-chaos.mjs",
     "test:escape-browser": "node tests/browser-explore.cjs",
     "test:webkit": "node tests/browser-webkit.cjs"
   },

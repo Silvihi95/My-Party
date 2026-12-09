@@ -19,7 +19,10 @@ export function hockeyStep(match,dt,hit=()=>{}){
   const {puck,mallets}=match,{w,l,goal,puck:r,mallet:m}=rink;
   puck.x+=puck.vx*dt;puck.z+=puck.vz*dt;
   const energy=Math.exp(-dt*.16);puck.vx*=energy;puck.vz*=energy;
-  for(const mallet of mallets)if(collide(puck,mallet,r,m,.92))hit('mallet');
+  for(const [side,mallet] of mallets.entries()){
+    const towardGoal=(side===0?-1:1)*puck.vz>2;
+    if(collide(puck,mallet,r,m,.92))hit('mallet',side,towardGoal);
+  }
   const cap=25,v=speed(puck);if(v>cap){puck.vx*=cap/v;puck.vz*=cap/v;}
   if(puck.x> w-r&&rebound(puck,w-r,puck.z,-1,0,.92)||puck.x < -w+r&&rebound(puck,-w+r,puck.z,1,0,.92))hit('wall');
   for(const x of [-goal,goal])for(const z of [-l,l])if(collide(puck,{x,z,vx:0,vz:0,mass:Infinity},r,.095,.85))hit('wall');

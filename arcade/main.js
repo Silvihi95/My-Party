@@ -1,19 +1,20 @@
 import {arcadeGames} from './catalog.js';
 import {controls,saved,store} from './core.js';
 import {sound} from './audio.js';
+import {commentaryDeck,commentator} from './commentary.js';
 const loaders={kart:()=>import('./kart.js'),ski:()=>import('./ski.js'),snowboard:()=>import('./snowboard.js'),
   minigolf:()=>import('./minigolf.js'),bowling:()=>import('./bowling.js'),airhockey:()=>import('./airhockey.js')};
 const $=id=>document.getElementById(id);
 const query=new URLSearchParams(location.search).get('game');
 const id=Object.hasOwn(arcadeGames,query)?query:'kart';
-const game=arcadeGames[id];
+const game=arcadeGames[id],deck=commentaryDeck(id);
 document.title=game.title+' · My-Party';
 document.documentElement.style.setProperty('--accent',game.accent);
 $('art').style.setProperty('--art',`url('../assets/arcade/${id}.webp')`);
 $('title').textContent=game.title;$('category').textContent=game.kind;$('tagline').textContent=game.tag;
 const status=text=>$('status').textContent=text;
 const settings=$('setup'), field=$('field'), options={};
-let module,live,input,audio,paused=false,raf,last,afterResult,contextPause=false;
+let module,live,input,audio,comment,paused=false,raf,last,afterResult,contextPause=false;
 const preferences=saved(id+'.settings',{});
 function addSetting({name,label,values,initial,when}){
   const container=document.createElement('label'), select=document.createElement('select');container.className='setting';
@@ -26,34 +27,44 @@ function addSetting({name,label,values,initial,when}){
 const values=()=>Object.fromEntries(Object.entries(options).map(([name,value])=>[name,value.select.value]));
 function refresh(){const config=values();for(const option of Object.values(options))option.container.hidden=Boolean(option.when&&!option.when(config));}
 settings.addEventListener('change',refresh);settings.addEventListener('submit',e=>e.preventDefault());
-function loop(stamp){if(!live)return;const dt=Math.max(0,Math.min(.075,(stamp-last)/1000));last=stamp;if(!paused)live.frame(dt);raf=requestAnimationFrame(loop);}
+function loop(stamp){if(!live)return;const dt=Math.max(0,Math.min(.075,(stamp-last)/1000));last=stamp;if(!paused){live.frame(dt);if(!paused)comment.tick(dt);}raf=requestAnimationFrame(loop);}
 function toggle(value){
   if(!live||$('results').open)return;
   paused=value;$('pause').textContent=value?'Fortsetzen':'Pause';$('pause').setAttribute('aria-pressed',String(value));
-  input.reset();audio.pause(value);live.pause?.(value);
+  input.reset();if(value)comment.pause();audio.pause(value);live.pause?.(value);
 }
-function close(){cancelAnimationFrame(raf);live?.dispose();live=null;input?.close();audio?.close();field.replaceChildren();$('actions').replaceChildren();}
+function close(){cancelAnimationFrame(raf);live?.dispose();live=null;input?.close();comment?.close();audio?.close();field.replaceChildren();$('actions').replaceChildren();}
 function menu(){if($('results').open)$('results').close();close();$('game').hidden=true;$('menu').hidden=false;$('start').focus();}
-function end(title,rows,{label='Ergebnis',next,button='Nächste Runde'}={}){
+function end(title,rows,{label='Ergebnis',next,button='Nächste Runde',won=true,player,outcome}={}){
   if($('results').open)return;
-  paused=true;input.reset();audio.speed(0);audio.fx('finish');
+  paused=true;input.reset();audio.speed(0);comment.finish(won,player,outcome);audio.fx('finish');
   $('result-title').textContent=title;$('result-label').textContent=label;$('rank').replaceChildren();
   for(const row of rows){const li=document.createElement('li');li.textContent=row;$('rank').append(li);}
-  $('next').textContent=next?button:'Noch einmal';afterResult=next?()=>{paused=false;next();}:start;$('results').showModal();
+  $('next').textContent=next?button:'Noch einmal';afterResult=next?()=>{paused=false;comment.round();next();comment.attach();}:start;$('results').showModal();
 }
 function start(){
   close();$('prompt').textContent='';status('');
   const config=values();store(id+'.settings',config);
   try{
     $('menu').hidden=true;$('game').hidden=false;$('event-title').textContent=game.title;
-    input=controls();audio=sound(Number(config.volume),module.music);paused=false;contextPause=false;
+    input=controls();audio=sound(Number(config.volume),module.music);
+    comment=commentator(id,field,$('result-comment'),audio,config.speech==='1',deck);paused=false;contextPause=false;
+    voiceButton(config.speech==='1');
     $('pause').textContent='Pause';$('pause').setAttribute('aria-pressed','false');
-    live=module.create({config,field,actions:$('actions'),input,audio,end,
+    live=module.create({config,field,comment,actions:$('actions'),input,audio,end,
       heading:text=>$('event-title').textContent=text,prompt:text=>{if($('prompt').textContent!==text)$('prompt').textContent=text;},
       interrupted:()=>{contextPause=true;toggle(true);$('prompt').textContent='Die Grafikverbindung wurde unterbrochen. Bitte das Spiel neu starten.';}});
-    last=performance.now();raf=requestAnimationFrame(loop);
+    comment.attach();last=performance.now();raf=requestAnimationFrame(loop);
   }catch(error){menu();status(error?.message||'Das Spiel konnte nicht gestartet werden.');}
 }
+function voiceButton(on){
+  $('voice').setAttribute('aria-pressed',String(on));
+  $('voice').textContent=on?'Stimmen an':'Stimmen aus';
+}
+$('voice').onclick=()=>{
+  const enabled=$('voice').getAttribute('aria-pressed')!=='true';
+  voiceButton(enabled);options.speech.select.value=enabled?'1':'0';store(id+'.settings',values());comment.voice(enabled);
+};
 $('start').onclick=start;$('back').onclick=menu;$('pause').onclick=()=>{if(!contextPause)toggle(!paused);};
 $('end').onclick=menu;$('next').onclick=()=>{$('results').close();afterResult();};
 $('results').addEventListener('cancel',e=>{e.preventDefault();menu();});
@@ -64,6 +75,7 @@ try{
   module=await loaders[id]();
   for(const option of [...module.settings,
     {name:'quality',label:'Grafikqualität',values:[['low','Sparsam'],['medium','Ausgewogen'],['high','Hoch']],initial:'medium'},
+    {name:'speech',label:'Gesprochene Kommentare',values:[['1','An'],['0','Aus']],initial:'1'},
     {name:'volume',label:'Lautstärke',values:[['0','Aus'],['0.3','Leise'],['0.65','Mittel'],['1','Laut']],initial:'0.3'}])addSetting(option);
   for(const line of module.help){const p=document.createElement('p');p.textContent=line;$('help').append(p);}
   refresh();status('');$('start').disabled=false;

@@ -77,7 +77,7 @@ function garden(scene,hole){
   }
   return {pin,flag,mills};
 }
-export function create({config,field,actions,input,audio,end,heading,prompt,interrupted}){
+export function create({config,field,actions,input,audio,comment,end,heading,prompt,interrupted}){
   const practice=config.course==='practice',num=+config.players,results=Array.from({length:num},()=>[]);
   let holeId=practice?+config.hole:0,hole,stage,camera,view,balls,now,current,angle,power,pressed,drag,paused,clock,transition,aim,ballMesh,shadow,unlisten;
   const hud=scoreHUD(field);
@@ -89,7 +89,7 @@ export function create({config,field,actions,input,audio,end,heading,prompt,inte
     ballMesh=piece(scene,sphere(),coat(playerColors[0],true),0,.17,0,golfRadius);shadow=silhouette(scene,0,.03,0,.27,.25);
     aim=piece(scene,cylinder(.022,.032,8),glow(0xffdf8d),0,.06,0,1,1,1);aim.rotation.x=Math.PI/2;
     current=0;now=0;clock=0;transition=0;drag=null;pressed=false;paused=false;
-    prepare();
+    prepare();comment.react('start',current);
     unlisten=dragControl(stage.canvas,camera,{
       start(point){const b=balls[current];if(paused||b.state!=='ready'||transition||Math.hypot(point.x-b.x,point.z-b.z)>4.4)return false;drag={x:point.x,z:point.z};},
       move(point){if(!drag)return;const dx=drag.x-point.x,dz=drag.z-point.z;if(Math.hypot(dx,dz)>.08){angle=Math.atan2(dx,dz);power=clamp(Math.hypot(dx,dz)*.27,.08,1);}},
@@ -108,12 +108,12 @@ export function create({config,field,actions,input,audio,end,heading,prompt,inte
     const next=!practice&&holeId<holes.length-1?()=>{holeId++;boot();}:undefined;
     if(!next&&num===1)record('minigolf.'+(practice?holeId:'full'),sums[0]);
     const list=rank.map(({sum,i})=>`Person ${i+1} · ${sum} ${sum===1?'Schlag':'Schläge'}${next?` insgesamt · ${balls[i].shots} auf dieser Bahn`:''}`);
-    end(next?hole.name:practice?'Bahn abgeschlossen':'Runde abgeschlossen',list,{label:next?`Bahn ${holeId+1} von 18`:'Schlagwertung',next,button:'Nächste Bahn'});
+    end(next?hole.name:practice?'Bahn abgeschlossen':'Runde abgeschlossen',list,{label:next?`Bahn ${holeId+1} von 18`:'Schlagwertung',next,button:'Nächste Bahn',won:rank[0].i===0,player:0,outcome:next||num===1?'finish':undefined});
   }
   function nextTurn(){
     const b=balls[current];
     if(b.state==='water'){b.shots++;Object.assign(b,golfBall(b.from),{shots:b.shots});}
-    if(b.state==='holed'||b.shots>=10){b.done=true;b.shots=Math.min(10,b.shots);}
+    if(b.state==='holed'||b.shots>=10){if(b.state!=='holed')comment.react('limit',current);b.done=true;b.shots=Math.min(10,b.shots);}
     if(balls.every(player=>player.done)){finishHole();return;}
     do{current=(current+1)%num;}while(balls[current].done);
     prepare();
@@ -127,9 +127,11 @@ export function create({config,field,actions,input,audio,end,heading,prompt,inte
       if(v.jump&&!pressed)launch();
     }
     pressed=Boolean(v.jump);
-    golfStep(ball,hole,dt,clock,()=>audio.fx('hit'));
+    golfStep(ball,hole,dt,clock,event=>{audio.fx(event==='ramp'?'boost':'hit');comment.react(event,current);});
     if(was==='rolling'&&ball.state!=='rolling'){
-      if(ball.state==='holed')audio.fx('point');if(ball.state==='water')audio.fx('hit');
+      if(ball.state==='holed'){audio.fx('point');comment.react('hole',current);}
+      if(ball.state==='water'){audio.fx('hit');comment.react('water',current);}
+      if(ball.state==='ready'&&Math.hypot(ball.x-hole.cup.x,ball.z-hole.cup.z)<.84)comment.react('near',current);
       transition=ball.state==='holed'?.65:ball.state==='water'?.74:.22;
     }
   });

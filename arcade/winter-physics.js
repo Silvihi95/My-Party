@@ -34,8 +34,8 @@ export function winterRoute(piste,discipline,board=false){
 }
 export function riderAt(i,kit,human,board){return {i,kit,human,side:i%2?2.45:-2.45,s:-Math.floor(i/2)*3,
  speed:0,lateral:0,carve:0,air:0,vy:0,spin:0,grab:0,grind:0,combo:0,lastTrick:'',score:0,penalty:0,misses:0,gate:0,stun:0,finish:0,jumpHeld:false,board,lastRamp:null};}
-export function riderAI(d,route,level,clock){
-  const gate=route.gates[d.gate], target=gate&&gate.s-d.s<82?gate.side:Math.sin(clock*1.4+d.i*1.79)*(2.1-level*.45);
+export function riderAI(d,route,level,clock,wantedLane=null){
+  const gate=route.gates[d.gate], target=gate&&gate.s-d.s<(wantedLane==null?82:55)?gate.side:wantedLane??Math.sin(clock*1.4+d.i*1.79)*(2.1-level*.45);
   const steering=clamp((target-d.side)*.26-d.lateral*.04,-1,1);
   const cap=route.discipline==='slalom'?[14,17,20][level]:[19,25,31][level];
   const limit=d.board?cap*1.10:cap;
@@ -44,12 +44,12 @@ export function riderAI(d,route,level,clock){
 }
 export function winterStep(d,input,route,weather,dt,event=()=>{}){
   const previous=d.s, oldSide=d.side;
-  const snow=weather.traction*route.ice*d.kit.grip;
+  const snow=weather.traction*route.ice*d.kit.grip*(d.gripTime>0?1.18:1);
   const edge=Math.abs(d.side)>route.width-1;
   const tuck=d.board?.54:1;
   const braking=input.brake*(d.board?15:19);
-  const accel=4.4+route.gain*26+input.gas*7.7*tuck-braking-d.speed*(weather.drag+(d.board?.025:.043)+Math.abs(d.carve)*.072)-(edge?7.2:0)-(d.stun>0?9:0);
-  d.speed=clamp(d.speed+accel*dt,2.4,d.board?40:43);
+  const accel=4.4+route.gain*26+input.gas*7.7*tuck-braking-d.speed*(weather.drag+(d.board?.025:.043)+Math.abs(d.carve)*.072)-(edge?7.2:0)-(d.stun>0?9:0)+(d.boost>0?14.5:0)-(d.hit>0?6.2:0);
+  d.speed=clamp(d.speed+accel*dt,2.4,(d.board?40:43)+(d.boost>0?7:0));
   if(d.air<=0){
     d.carve=approach(d.carve,input.steer,d.board?4.7:9.25,dt);
     const force=d.carve*d.speed*(d.board?.58:.62)*snow;
@@ -73,7 +73,7 @@ export function winterStep(d,input,route,weather,dt,event=()=>{}){
       if(d.board){
         const angular=Math.abs(mod(d.spin+90,180)-90), turns=Math.floor(Math.abs(d.spin)/175);
         const held=d.grab>.24, trick=turns>0||held;
-        if(trick&&angular>48){d.speed*=.65;d.combo=0;d.lastTrick='Landung verpatzt';event('hit');}
+        if(trick&&angular>48){d.speed*=.65;d.combo=0;d.lastTrick='Landung verpatzt';event('badLanding');}
         else if(trick){d.combo=Math.min(5,d.combo+1);const points=Math.round((turns*125+(held?100:0))*(1+(d.combo-1)*.32));
           d.score+=points;d.lastTrick=`${turns?turns*180+'° ':''}${held?'Grab ':''}+${points}${d.combo>1?' · ×'+d.combo:''}`;event('point');}
       }
@@ -82,7 +82,7 @@ export function winterStep(d,input,route,weather,dt,event=()=>{}){
   }
   const rail=d.board&&park?.kind==='rail'&&Math.abs(d.side-park.side)<.85&&input.action&&d.air<.70;
   if(rail){d.side=lerp(d.side,park.side,.28);d.lateral*=.82;d.grind+=dt;d.speed=Math.max(d.speed,9);}
-  else if(d.grind>0){if(d.grind>.18){d.combo=Math.min(5,d.combo+1);const p=Math.round(d.grind*180*(1+(d.combo-1)*.3));d.score+=p;d.lastTrick=`Rail +${p} · ×${d.combo}`;event('point');}d.grind=0;}
+  else if(d.grind>0){if(d.grind>.18){d.combo=Math.min(5,d.combo+1);const p=Math.round(d.grind*180*(1+(d.combo-1)*.3));d.score+=p;d.lastTrick=`Rail +${p} · ×${d.combo}`;event('rail');}d.grind=0;}
   const gate=route.gates[d.gate];
   if(gate&&d.s>=gate.s){
     const side=lerp(oldSide,d.side,clamp((gate.s-previous)/Math.max(.0001,d.s-previous),0,1));
@@ -93,4 +93,5 @@ export function winterStep(d,input,route,weather,dt,event=()=>{}){
     d.stun=.85;d.speed*=.47;d.combo=0;event('hit');
   }
   d.stun=Math.max(0,d.stun-dt);
+  for(const key of ['boost','shield','gripTime','hit'])if(d[key]>0)d[key]=Math.max(0,d[key]-dt);
 }

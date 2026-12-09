@@ -37,7 +37,10 @@ const malletCenters=async page=>{
     return hits.map(([x,y,count])=>({x:x/count,y:y/count,count}));
   },'data:image/png;base64,'+png.toString('base64'));
 };
-const finished=page=>page.locator('#results[open]').waitFor({timeout:85_000});
+const finished=async page=>{
+  await page.locator('#results[open]').waitFor({timeout:85_000});
+  assert.ok(await page.locator('#result-comment').isVisible());
+};
 const shot=async(page,name)=>page.getByRole('button',{name,exact:true}).click();
 const fps=page=>page.evaluate(()=>new Promise(resolve=>{let start,frames=0;const next=now=>{start??=now;frames++;if(now-start>=1300)resolve(Math.round(1000*frames/(now-start)));else requestAnimationFrame(next);};requestAnimationFrame(next);}));
 try{

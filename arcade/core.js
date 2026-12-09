@@ -12,8 +12,8 @@ export function record(key,value,high=false){
   store(key,value);return true;
 }
 export function fixed(callback,h=1/120){let remainder=0;return dt=>{remainder+=Math.min(.075,Math.max(0,dt));while(remainder>=h){callback(h);remainder-=h;}};}
-export const keyboards=[['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','ShiftRight','Enter','Slash'],['KeyA','KeyD','KeyW','KeyS','ShiftLeft','Space','KeyQ'],['KeyJ','KeyL','KeyI','KeyK','KeyU','KeyO','KeyP'],['KeyF','KeyH','KeyT','KeyG','KeyR','KeyY','KeyV']];
-const names=['links','rechts','gas','bremse','aktion','sprung','extra'];
+export const keyboards=[['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','ShiftRight','Enter','Slash','Period','Comma'],['KeyA','KeyD','KeyW','KeyS','ShiftLeft','Space','KeyQ','KeyZ','KeyX'],['KeyJ','KeyL','KeyI','KeyK','KeyU','KeyO','KeyP','KeyN','KeyM'],['KeyF','KeyH','KeyT','KeyG','KeyR','KeyY','KeyV','KeyB','KeyC']];
+const names=['links','rechts','gas','bremse','aktion','sprung','extra','item','zurueck'];
 export function controls(){
   const keys=new Set(), held=new Map(), listeners=new AbortController();
   function key(event,down){
@@ -37,7 +37,8 @@ export function controls(){
       return {steer:clamp(digital(1)-digital(0)+analog(axis)+padDown(pad?.buttons[15])-padDown(pad?.buttons[14]),-1,1),
         gas:Math.max(digital(2),padDown(pad?.buttons[7]),padDown(pad?.buttons[12]),Math.max(0,-analog(vertical))),
         brake:Math.max(digital(3),padDown(pad?.buttons[6]),padDown(pad?.buttons[13]),Math.max(0,analog(vertical))),
-        action:Math.max(digital(4),padDown(pad?.buttons[2])),jump:Math.max(digital(5),padDown(pad?.buttons[0])),extra:Math.max(digital(6),padDown(pad?.buttons[1]))};
+        action:Math.max(digital(4),padDown(pad?.buttons[2])),jump:Math.max(digital(5),padDown(pad?.buttons[0])),extra:Math.max(digital(6),padDown(pad?.buttons[1])),
+        item:Math.max(digital(7),padDown(pad?.buttons[5])),backItem:Math.max(digital(8),padDown(pad?.buttons[4]))};
     },reset,
     buttons(tile,player,layout){
       const row=document.createElement('div');row.className='touch';

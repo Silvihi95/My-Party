@@ -1,4 +1,4 @@
-# My-Party 6.0 · Arcade & Sports Edition
+# My-Party 6.1 · Arcade Chaos Update
 
 My-Party ist eine deutschsprachige Spieleplattform mit 15 klassischen Spielen, sieben weiteren Spielvarianten, sechs Arcade-Sportspielen, fünf digitalen Escape Rooms und einer Vorschau auf die eigenständige My-Mystery-Fallbibliothek.
 
@@ -18,6 +18,12 @@ Die Web-App benötigt keinen Build-Schritt. Alle Pfade sind projektseitenfähig.
 Öffne die Kategorie **Arcade & Sport** für My-Kart, My-Ski, My-Snowboard, My-Minigolf, My-Bowling und My-Airhockey. Die drei Rennspiele unterstützen bis zu vier Personen im Splitscreen, Minigolf und Bowling bis zu sechs abwechselnde Personen und Airhockey zwei gleichzeitige Touch-Zeiger auf dem Tisch. Die Simulation läuft im Browser des Spielgeräts. Die vorhandene QR-Lobby bleibt den bisherigen Mehrgeräte-Spielen vorbehalten.
 
 Die Arcade-Spiele verwenden lokal ausgeliefertes WebGL 2, Web Audio und die Gamepad API. Bestzeiten und Einstellungen werden im verwendeten Browser gespeichert. Streams oder Anmeldungen sind für Arcade-Partien nicht erforderlich. Mit `npm run test:arcade-browser` lässt sich ein laufender lokaler Host prüfen. Der Standard-Port dafür ist `7356`, alternativ setzt `PARTY_TEST_URL` die Basisadresse.
+
+My-Kart bietet Überraschungsboxen in regulären Rennen und im dichteren Arcade-Chaos-Modus. Zeitfahren und die Einstellung **Ohne Items** bleiben frei von Boxen. In My-Ski und My-Snowboard ist **Arcade-Chaos** im Spielmenü zuschaltbar. Chaos-Ergebnisse haben eigene lokale Bestenlisten.
+
+Für Person 1 setzen Punkt und Komma Items nach vorn bzw. hinten ein. Die weiteren Tastensätze sind Z/X, N/M und B/C. Dazu kommen R1/L1 am Gamepad und ◆↑/◆↓ auf Touch. In My-Kart bleibt Eingabe bzw. A/Kreuz als alternative Taste für den Einsatz nach vorn verfügbar.
+
+Alle sechs Arcade-Spiele zeigen kurze Kommentare zum Spielverlauf. Die selbst gehosteten Qwen3-TTS-Clips laden einzeln bei Bedarf. Über **Gesprochene Kommentare** und den Schalter in der Partie lassen sich die Stimmen unabhängig von Text, Musik und Effekten abschalten.
 
 ## My-Escape 5.1
 

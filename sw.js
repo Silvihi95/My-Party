@@ -1,4 +1,4 @@
-const CACHE = "my-party-6-0-arcade";
+const CACHE = "my-party-6-1-chaos";
 const ASSETS = [
   "Spielanleitung.pdf",
   "adventure/catalog.js",
@@ -85,6 +85,8 @@ const ASSETS = [
 // Artwork is cached as it is viewed, keeping the initial installation small.
 const ARTWORK = /^assets\/(?:adventure\/[a-z0-9-]+\.jpg|arcade\/(?:kart|ski|snowboard|minigolf|bowling|airhockey)\.webp)$/;
 const ARCADE = /^arcade\/(?:index\.html|arcade\.css|(?:lib\/)?[a-z0-9-]+\.js)$/;
+// Spoken remarks are loaded and cached individually on playback.
+const ARCADE_VOICE = /^assets\/arcade-voices\/(?:kart|ski|snowboard|minigolf|bowling|airhockey)-[a-z]+\.mp3$/;
 const scope = new URL(self.registration.scope);
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(path => new Request(new URL(path, scope), {cache:'reload'})))).then(() => self.skipWaiting()));
@@ -100,7 +102,7 @@ self.addEventListener('fetch', event => {
   if (!['navigate','same-origin','cors','no-cors'].includes(request.mode)) return;
   const relative = url.pathname.slice(scope.pathname.length);
   const target = relative === '' || relative.endsWith('/') ? relative + 'index.html' : relative;
-  if (!ASSETS.includes(target) && !ARTWORK.test(target) && !ARCADE.test(target)) return;
+  if (!ASSETS.includes(target) && !ARTWORK.test(target) && !ARCADE.test(target) && !ARCADE_VOICE.test(target)) return;
   const key = new URL(target,scope);
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
