@@ -61,4 +61,6 @@ Stand 7. Dezember 2026. Geprüft wurde der statische Paketinhalt an einem lokale
 
 ## Veröffentlichungsstatus
 
-Der Release-Stand und der Rollback-Tag sind lokal gesichert. Der GitHub-Dry-Run für den Release-Commit und den Tag war erfolgreich. Die automatische Freigabeprüfung hat den genehmigungspflichtigen Firebase-Produktionsdeploy blockiert, weil sie für diese Änderung der Sicherheitsregeln eine ausdrückliche Bestätigung im Chat verlangt. Der öffentliche GitHub-Branch und die produktiven Firebase-Regeln stehen damit weiterhin auf dem bisherigen Stand. Die technische Prüfung der neuen Website erfolgte lokal, einschließlich der Vorschau unter dem späteren Projekt-Unterpfad.
+Am 9. Dezember 2026 wurden die getesteten Realtime-Database-Regeln in `my-hits-5dd73` veröffentlicht und anschließend aus der Produktion zurückgelesen. Der Vergleich mit der Sicherung bestätigt, dass der neue Pfad `escapeRooms` die einzige Ergänzung ist und alle bisherigen Regeln identisch sind.
+
+Der Rollback-Tag `my-party-pre-5.0` zeigt auf `3084e1d`. Dieser Stand enthält auch die bisherigen Firebase-Regeln. Der Release verwendet GitHub Pages im Repository `Silvihi95/My-Party`.
