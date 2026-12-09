@@ -58,3 +58,7 @@ Stand 7. Dezember 2026. Geprüft wurde der statische Paketinhalt an einem lokale
 ## Wiederholung
 
 `npm test` startet Inhalts- und Engine-Tests. Mit laufendem Demo-Emulator prüft `npm run test:rules` die Datenbankregeln. `npm run test:browser` führt lokale Spiele, verbundene Controller und den simulierten Spotify-Browserablauf aus. `npm run test:webkit` prüft die WebKit-Einstiege. Die README beschreibt den dazu benötigten Webserver.
+
+## Veröffentlichungsstatus
+
+Der Release-Stand und der Rollback-Tag sind lokal gesichert. Der GitHub-Dry-Run für den Release-Commit und den Tag war erfolgreich. Die automatische Freigabeprüfung hat den genehmigungspflichtigen Firebase-Produktionsdeploy blockiert, weil sie für diese Änderung der Sicherheitsregeln eine ausdrückliche Bestätigung im Chat verlangt. Der öffentliche GitHub-Branch und die produktiven Firebase-Regeln stehen damit weiterhin auf dem bisherigen Stand. Die technische Prüfung der neuen Website erfolgte lokal, einschließlich der Vorschau unter dem späteren Projekt-Unterpfad.
