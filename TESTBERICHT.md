@@ -6,9 +6,13 @@ Stand 9. Dezember 2026.
 - Die Durchläufe prüften Bild-Hotspots ohne Standardmarkierung, optionale Klickbereiche, interaktive Fächer und Dokumente, Inventarkombinationen, Rückwege, freigeschaltete Bildzustände, gespeicherte Positionen und das Wiederaufnehmen nach dem Neuladen.
 - Zwei getrennte Browserprofile prüften QR-Einladung, gleichzeitigen Zugriff, gemeinsamen Fortschritt und Wiederaufnahme nach Offline-Unterbrechung gegen den Firebase-Emulator. Eine Einladung aus 5.0 sowie ein lokaler 5.0-Spielstand wurden mit der bisherigen Logik geöffnet.
 - Die Engine- und Firebase-Regeltests sowie die vorhandene Browser-Suite für Katalog, klassische Spiele, Lobby und simuliertes Spotify liefen erfolgreich. Die Regeländerung ergänzt die Expeditionen als neuen Datenpfad.
-- Die zehn bisherigen Schauplatzbilder bleiben erhalten. Die 15 mit integriertem ImageGen erzeugten JPEGs belegen rund 4,72 MB und werden beim Besuch geladen. Die Motive sind ein Versuchsglashaus, ein Grabheiligtum, ein Sturmbalkon, ein Aussichtswagen und eine Bibliotheksrotunde, jeweils ergänzt um eine Materialstudie des Instruments und eine bildgleiche Raumvariante nach der Freigabe. Die PDF-Spielanleitung hat 19 Seiten mit aktualisierten Einstiegsseiten.
+- Die zehn bisherigen Schauplatzbilder bleiben erhalten. Die 15 mit integriertem ImageGen erzeugten JPEGs belegen rund 4,72 MB und werden beim Besuch geladen. Für jedes Abenteuer entstanden ein neuer Schauplatz, eine Nahaufnahme und eine Variante des freigegebenen Raums im Stil der bisherigen Grafik. Die PDF-Spielanleitung hat 19 Seiten mit aktualisierten Einstiegsseiten.
 
 Die genannten Spielzeiten bleiben Richtwerte. Die Browserdurchläufe belegen die Lösbarkeit, enthalten aber keine unabhängigen Zeitmessungen mit neuen Spielergruppen. Spotify wurde über die bestehende simulierte Integration geprüft. Die Rätsel werden im Browser ausgewertet. Sie lassen sich technisch anhand der ausgelieferten Daten analysieren. Der Rollback-Tag für den vorherigen Stand heißt `my-party-pre-5.1`.
+
+## Veröffentlichung von 5.1
+
+Das Update ist seit dem 9. Dezember 2026 auf GitHub Pages verfügbar. Auf der öffentlichen Website wurden die Einstiege aller fünf Abenteuer, alle 15 neuen JPEGs, der Katalog, der aktuelle Service Worker und die klassische Lobby geprüft. In zwei getrennten Browserprofilen funktionierten Einladung und Fortsetzung im produktiven Firebase-Projekt. Auf beiden Geräten erschienen die gemeinsam aufgenommenen Gegenstände. Der Vergleich der produktiven Regeln vor und nach dem Deploy bestätigt, dass ausschließlich `escapeExpeditions` hinzugefügt wurde. [GitHub-Pages-Build](https://github.com/Silvihi95/My-Party/actions/runs/48304130884)
 
 ## Vorherige Prüfung von 5.0
 
