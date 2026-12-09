@@ -45,18 +45,17 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
    await waitText(p,'Antwort abgegeben.');
  }
  async function endRound() {
-   await panel.getByText('Eingaben schließen',{exact:true}).click();
-   await panel.getByText('Auswertung veröffentlichen',{exact:true}).click();
    await panel.getByText('Nächste Runde',{exact:true}).waitFor();
  }
  await start('my-guess');
- await formValue(p1,'0,5');await formValue(p2,'1');await formValue(p3,'-2');
+ await formValue(p1,'0,5');await formValue(p2,'1');
  await players[0][0].setOffline(true);
  await p1.getByText(/Verbindung unterbrochen/).first().waitFor({timeout:8000});
  await players[0][0].setOffline(false);
  await waitText(p1,'Verbunden.');await waitText(p1,'Antwort abgegeben.');
  await p1.reload();await waitText(p1,'Verbunden.');await waitText(p1,'Antwort abgegeben.');
  assert.equal(await p2.locator('#play').getByText('0,5',{exact:true}).count(),0);
+ await formValue(p3,'-2');
  await endRound();await waitText(p2,'Alex · 0,5');await panel.getByText('Nächste Runde',{exact:true}).click();
  await p1.locator('#answer-form').waitFor();
  await abort();console.log('Schätzduell mit Synchronisation, vertraulichen Eingaben und Wiederverbindung');
@@ -81,13 +80,11 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
    else await buttons.first().click();
    await waitText(p,'Antwort abgegeben.');
  }
- await panel.getByText('Eingaben schließen').click();await panel.getByText('Auswertung veröffentlichen').click();
  const imposter=roles.findIndex(role=>role.includes('Du bist der Imposter'));
  await formValue([p1,p2,p3][imposter],'Kein richtiger Tipp');
  await endRound(); await panel.getByText('Nächste Runde',{exact:true}).click();await abort();console.log('Imposter mit Einzelrollen, Wahl und letztem Tipp');
  await start('lie');
  await formValue(p1,'Falsche Antwort A');await formValue(p2,'Falsche Antwort B');await formValue(p3,'Falsche Antwort C');
- await panel.getByText('Eingaben schließen').click();await panel.getByText('Auswertung veröffentlichen').click();
  for(const p of [p1,p2,p3]){await p.locator('#answer-form button:enabled').first().click();await waitText(p,'Antwort abgegeben.');}
  await endRound();await panel.getByText('Nächste Runde',{exact:true}).click();await abort();console.log('Lügenbaron mit zwei verdeckten Phasen');
  await start('city');

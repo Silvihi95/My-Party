@@ -1,3 +1,13 @@
+# Änderungen in My-Party 5.0
+
+- Neuer Katalog mit sechs Kategorien, drei Filtern und 28 illustrierten Karten.
+- Sieben Spielvarianten mit lokalen, an die Spielerzahl angepassten Abläufen. Gedankenlesen baut als Wortkettenvariante auf Gleich gedacht! auf. Bilderdetektiv bietet auch ein gewertetes Duell für bis zu vier Teams.
+- Fünf Escape Rooms mit zwei erkundbaren Szenen pro Raum, visuellen Mechanismen, Inventar, Fundnotizen, zweistufigen Hinweisen, optionalem Timer, Ton, lokaler Fortsetzung und gemeinsamem Fortschritt im separaten Datenbereich `escapeRooms`.
+- Eigene Textpakete für unterstützte Spiele und eine speicherbare Spielfolge mit gemeinsamer Teamwertung. Zusätzlich zur bestehenden Zwei-Team-Party-Meisterschaft.
+- Eigenständige Vorschau und Verlinkung für My-Mystery auf Basis des öffentlichen Katalogs.
+- 39 zusätzliche Fragen und Aufgaben in vorhandenen Spielpools und Verlauf für Buchstaben im vernetzten Stadt, Land, Chaos.
+- Versionsnummer, Service Worker, Manifest und PDF-Spielanleitung aktualisiert. Artwork wird bei Bedarf geladen und danach lokal gecacht.
+
 # Änderungen in My-Party 4.0
 
 - Einheitliche Raumverwaltung mit Firebase-Anmeldung, QR-Einladung, individuellem Controller, Verbindungsstatus, Bereitschaft und Teamzuordnung. Raumwechsel und Wiederverbindung nutzen dieselbe anonyme Identität.

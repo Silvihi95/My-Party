@@ -1,27 +1,27 @@
-# My-Party 4.0
+# My-Party 5.0 · Game & Adventure Edition
 
-My-Party ist eine deutschsprachige Spieleplattform mit 15 lokalen Spielen, einer gemeinsamen Smartphone-Lobby und einer Party-Meisterschaft. In der ZIP liegen die Dateien zum Betrieb eines statischen Webservers oder für GitHub Pages.
+My-Party ist eine deutschsprachige Spieleplattform mit 15 klassischen Spielen, sieben neuen Spielvarianten, fünf digitalen Escape Rooms und einer Vorschau auf die eigenständige My-Mystery-Fallbibliothek.
 
-## Start
+## Lokal ausprobieren
 
-1. ZIP entpacken und im entpackten Ordner `python3 -m http.server 3000 --bind 127.0.0.1` ausführen.
-2. `http://127.0.0.1:3000/index.html` aufrufen. Für den Einsatz auf mehreren Geräten die eigene GitHub-Pages-Adresse mit HTTPS verwenden.
-3. Lokal direkt auf eine Spielkarte tippen. Online zuerst die [Firebase-Einrichtung](FIREBASE.md) durchführen. Ein iPad öffnet die Lobby als Gastgeber, Smartphones treten per Einladungslink, QR-Code oder zwölfstelligem Raumcode bei und markieren sich als bereit.
-4. Die PDF öffnen oder im Spiel auf „Wie funktioniert’s?“ tippen. Die globale Lautstärke steht unter „Statistiken & Ton“.
+1. Im Repository `python3 -m http.server 3000 --bind 127.0.0.1` ausführen und [My-Party öffnen](http://127.0.0.1:3000/).
+2. Katalog, klassische Spielseiten, neue Pass-and-play-Spiele, persönliche Pakete, Partyabend und lokale Escape Rooms funktionieren ohne Firebase-Anmeldung. Die PDF enthält die neuen und bisherigen Spielregeln.
+3. Für Smartphone-Controller und gemeinsame Escape Rooms lokal `npm install` und `npm run emulators` ausführen. Die vorhandene [Lobby im Demo-Modus](http://127.0.0.1:3000/lobby.html?emulator=1) verwendet den Emulator. My-Escape verwendet auf `localhost` und `127.0.0.1` automatisch das Demo-Projekt.
+4. Zum Mehrgeräte-Test am Rechner unterschiedliche Browserprofile öffnen. Ein Einladungslink mit `127.0.0.1` verweist auf das Gerät, auf dem er geöffnet wird. Mobilgeräte erreichen den Server über diese Adresse nur auf demselben Rechner bzw. in einer lokalen Testumgebung mit gemeinsamem Host.
 
-Dateipfade sind relativ, damit Projektseiten unter `/repository/` funktionieren. Der erste Besuch braucht Netz. Nach der Installation des Service Workers stehen die lokalen Spielseiten und ihre Inhalte offline zur Verfügung. Lobby, echtes Spotify-Audio und Playlist-Import brauchen Netz.
+Die klassischen Smartphone-Controller, die Zwei-Team-Party-Meisterschaft und Spotify-Integration verwenden ihre vorhandenen Einstiege. Im neuen Partyabend können bis zu vier Teams über mehrere Spiele hinweg antreten und ihre Ergebnisse manuell eintragen. Bilderdetektiv bietet eine eigene automatische Wertung für zwei bis vier Teams.
+
+Die Web-App benötigt keinen Build-Schritt. Alle Pfade sind projektseitenfähig. Service Worker und lokal ausgelieferte Skripte und Inhalte benötigen zuerst einen Online-Aufruf des Hosts. Neu betrachtete Grafiken werden bei der Nutzung separat gecacht. Firebase-Verbindungen, Spotify-Audio und Playlist-Import brauchen ihren jeweiligen Dienst. Die Musik- und Sturmgeräusche in My-Escape werden lokal per Web Audio erzeugt.
 
 ## Veröffentlichung
 
-- Die entpackten Webdateien an die Wurzel des eigenen GitHub-Pages-Verzeichnisses übernehmen. Bei einer `docs/`-Konfiguration die Dateien dort ablegen.
-- Den bestehenden Spotify-Client verwenden oder im Hit-Duell eine eigene öffentliche Client-ID eintragen. Im Spotify-Dashboard die exakte Redirect-URI der veröffentlichten Hit-Duell-Seite ergänzen. Der Import ist von den Zugriffsrechten für die Playlist und den aktuellen Spotify-API-Beschränkungen des jeweiligen Clients abhängig.
-- Die Firebase-Regeln selbst veröffentlichen. Die Version im Paket ist lokal geprüft. Eine Veröffentlichung könnte alte vierstellige Hit-Duell-Räume abschalten. Die Umstellung mit [FIREBASE.md](FIREBASE.md) koordinieren.
+Vor einem Produktionsdeploy die bisherige GitHub-Pages-Revision und die aktuellen Firebase-Regeln sichern. Das Ziel bleibt das bestehende Projekt `my-hits-5dd73`. Die 5.0-Regeln ergänzen ausschließlich `escapeRooms`. Der bestehende Regelbereich `partyRooms` und die Spotify-Redirect-URI müssen beim Rollout funktionsfähig bleiben. Die vorhandenen URLs und den Offline-Cache nach dem Rollout prüfen.
 
 ## Dateien
 
 - [FIREBASE.md](FIREBASE.md) beschreibt Einrichtung, Berechtigungen und Umstellung der bisherigen Hit-Duell-Räume.
 - [Spielanleitung.pdf](Spielanleitung.pdf) erklärt alle Spiele und die Meisterschaft.
-- [AENDERUNGEN.md](AENDERUNGEN.md) beschreibt die Änderungen gegenüber Version 3.2.
+- [AENDERUNGEN.md](AENDERUNGEN.md) beschreibt die Änderungen an der Plattform.
 - [INHALTE.md](INHALTE.md) nennt Umfang, Datenstände und Quellen.
 - [TESTBERICHT.md](TESTBERICHT.md) listet die durchgeführten Tests und offenen Prüfungen.
 - [DRITTLIZENZEN.md](DRITTLIZENZEN.md) enthält Lizenzangaben.
@@ -29,6 +29,10 @@ Dateipfade sind relativ, damit Projektseiten unter `/repository/` funktionieren.
 Die Web-App benötigt keinen Build-Schritt. Der Firebase-SDK-Browserbundle und die QR-Bibliothek liegen im Paket. Der Emulator und die Tests benötigen Node.js, die Firebase CLI und Java.
 
 ## Grenzen
+
+Die Web-App liefert die für die Rätsel benötigte Logik, Hinweise und Vergleichswerte an den Browser. Die Eingaben werden mit SHA-256-Fingerabdrücken verglichen. Kleine Lösungsräume bleiben für technisch versierte Zugriffe rekonstruierbar, und Browsercode kann manipuliert werden. Vertrauliche Lösungen und manipulationssichere Wertung wären nur mit zusätzlicher serverseitiger Rätselprüfung möglich. Das Repository und der Webhost enthalten keine separate Klartext-Lösungsliste. Alle Escape-Spielstände enthalten lediglich Fortschrittsdaten und keine Eingaben oder Lösungswörter.
+
+Gemeinsame Escape Rooms haben einen Gastgeber und fünf feste Gastplätze. Wer seinen Einladungslink und sein anonymes Browserprofil wiederverwendet, behält den Platz. Freigabe und Bereinigung ungenutzter Räume erfolgen administrativ. Eingeladene Clients können gemeinsam Fortschritt schreiben. Die Firebase-Regeln begrenzen Feldwerte und Übergänge, während der Browser die Rätselantwort bewertet.
 
 Der Gastgeber behält die Verantwortung für Teamzuordnung und Spielleitung. Lokale Bestenlisten bleiben in dem Browser, der die Ergebnisse erfasst hat, und identifizieren Namen anhand ihrer Schreibweise. Private Geräte-Löschung oder der Verlust des anonymen Anmeldeprofils kann die Wiederaufnahme eines Raums verhindern. Ein laufender Raum bleibt beim gleichen Gastgeber. Die Version sieht keine automatische Übertragung der Gastgeberrolle vor.
 

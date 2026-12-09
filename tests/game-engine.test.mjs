@@ -14,7 +14,7 @@ const roster={zero:{name:'Alex',team:0},one:{name:'Bo',team:1},two:{name:'Kim',t
 const asEntries=values=>Object.fromEntries(Object.entries(values).map(([uid,value])=>[uid,{value}]));
 
 test('Inhaltsmengen, eindeutige Titel, Quizantworten und Tabuwörter',()=>{
-  const counts={estimate:500,quiz:500,higher:300,draw:300,mime:300,match:200,bomb:150,city:100,imposter:300,taboo:300,chaos:300,lie:200,top:14};
+  const counts={estimate:504,quiz:505,higher:300,draw:308,mime:308,match:208,bomb:150,city:100,imposter:300,taboo:300,chaos:306,lie:200,top:14};
   const titles={estimate:1,quiz:1,higher:1,imposter:1,taboo:1,lie:0,top:0};
   for (const [deck,count] of Object.entries(counts)) {
     assert.equal(PartyDecks[deck].length,count,deck);

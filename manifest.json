@@ -3,7 +3,7 @@
   "name": "My-Party",
   "short_name": "My-Party",
   "lang": "de",
-  "description": "15 lokale und vernetzte Spiele für deinen Spieleabend",
+  "description": "Partyspiele, Musikduelle, Kriminalfälle und digitale Escape Rooms",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -16,6 +16,7 @@
   ],
   "shortcuts": [
     {"name":"Multiplayer-Lobby","url":"./lobby.html"},
-    {"name":"Party-Meisterschaft","url":"./tournament.html"}
+    {"name":"Party-Meisterschaft","url":"./tournament.html"},
+    {"name":"My-Escape","url":"./adventure/escape.html"}
   ]
 }

@@ -1,0 +1,86 @@
+:root{color-scheme:dark;--bg:#141219;--panel:#211e29;--line:#413947;--text:#fff8f1;--muted:#c8bec9;--accent:#f6cb83;font-family:system-ui,-apple-system,sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);line-height:1.55}
+.wrap{width:min(1200px,calc(100% - 40px));margin-inline:auto}
+a{color:inherit;text-underline-offset:.2em}
+button,input,select,textarea{font:inherit}
+button,.button,select,input,textarea{border:1px solid var(--line);border-radius:.65rem}
+button,.button{color:var(--bg);background:var(--accent);padding:.65rem 1rem;font-weight:700;cursor:pointer;text-decoration:none;min-height:44px}
+button:disabled{opacity:.55;cursor:default}
+.outline,.tabs button{background:#211e29;color:var(--text)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.top,footer,.section-head,.actions,.filters,.tabs{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.top{justify-content:space-between;padding-block:1.1rem}
+.top nav{display:flex;align-items:center;gap:clamp(.65rem,2vw,1.5rem);flex-wrap:wrap;font-size:.95rem}
+.top nav a{text-decoration:none}
+.brand{font-weight:900;letter-spacing:.13em;text-decoration:none;font-size:1.2rem}
+.brand span,.edition,small{color:var(--accent)}
+.hero{border:1px solid var(--line);border-radius:1.5rem;overflow:hidden;background:linear-gradient(90deg,#211927 10%,#251c29bd 49%,#3b283520 100%),url('../assets/adventure/train.jpg') center 53%/cover,#342737}
+.hero-copy{padding:clamp(1.4rem,5vw,4.35rem);max-width:850px}
+.edition{font-size:.77rem;font-weight:800;letter-spacing:.15em}
+h1,h2,h3,p{margin:0 0 .65rem}
+h1,h2{font-family:Georgia,serif;line-height:1.05;font-weight:500}
+h1{font-size:clamp(2.5rem,7.2vw,5.75rem);letter-spacing:-.04em}
+h2{font-size:clamp(1.85rem,4vw,3rem)}
+.hero p:not(.edition){max-width:36ch;color:#fff4ea;font-size:1.1rem}
+.actions{margin-top:1.35rem}
+.library{margin-top:3rem}
+.section-head{justify-content:space-between}
+.section-head p,footer,.card p,.muted,label{color:var(--muted)}
+.tabs,.filters{margin-block:1rem;gap:.45rem}
+.tabs button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+.filters{gap:.65rem 1.2rem}
+label{display:grid;gap:.3rem;font-size:.92rem}
+select,input,textarea{padding:.55rem .7rem;min-height:44px;background:var(--panel);color:var(--text);max-width:100%}
+textarea{width:100%;min-height:6rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:1rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:1rem;overflow:hidden}
+.card a{display:block;height:100%;text-decoration:none}
+.card:focus-within,.card:hover{border-color:var(--accent)}
+.cover{height:135px;display:grid;place-items:center;font-size:3.6rem;background:radial-gradient(ellipse at 65% 25%,var(--cover,#453448),#1c1724 90%);overflow:hidden}
+.cover img{width:100%;height:100%;object-fit:cover}
+.card-body,.panel{padding:1.15rem}
+.card h3{margin-top:.3rem;font-size:1.24rem}
+.card p{font-size:.92rem;margin:0}
+footer{padding-block:2rem;margin-top:1.5rem;border-top:1px solid var(--line)}
+footer span{margin-left:auto}
+.interior{max-width:900px;margin-block:1rem 3rem}
+.interior h1{font-size:clamp(2.4rem,6vw,4.6rem)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:1rem;margin-block:1rem}
+.stack>*+*{margin-top:.75rem}
+.stack label{max-width:32rem}
+.scene{position:relative;margin:0;overflow:hidden;border-radius:1rem;background:#231e27}
+.scene img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.hotspot{position:absolute;transform:translate(-50%,-50%);border:2px solid #fff8f0;background:#17121ab8;color:#fff;box-shadow:0 0 0 .25rem #17121a74;width:44px;height:44px;padding:0;border-radius:50%}
+.hotspot:hover,.hotspot[aria-pressed=true]{background:var(--accent);color:#17121a}
+.controls{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+dialog{color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:1rem;padding:1.25rem;width:min(34rem,calc(100% - 2rem));max-height:85dvh}
+dialog::backdrop{background:#0d0a11b8}
+@media(max-width:550px){.wrap{width:calc(100% - 24px)}.top nav{font-size:.82rem}.hero{background-position:60% center}.hero-copy{background:#17131c47}.filters label{flex:1}.cover{height:120px}}
+.crop{width:min(190px,42vw);aspect-ratio:3/2;border:2px solid var(--accent);border-radius:.5rem;background-size:416.6667% auto}
+.stack ol li+li{margin-top:.45rem}
+.escape-tools{margin-block:1.2rem}
+#world>h2{font-size:clamp(1.7rem,5vw,2.7rem)}
+.mechanism{left:79%;top:61%;border-color:var(--accent);color:var(--accent)}
+.route{display:grid;grid-template-columns:repeat(3,minmax(44px,80px));width:max-content}
+#inventory ul{display:flex;padding:0;gap:.45rem;list-style:none;flex-wrap:wrap}
+#inventory li{background:#17141d;border:1px solid var(--line);border-radius:.5rem;padding:.35rem .65rem}
+#qr svg{display:block;max-width:100%;height:auto}
+.check{display:flex;align-items:center;gap:.45rem;min-height:44px}
+.check input{min-height:0;accent-color:var(--accent)}
+.mystery-hero{background-image:linear-gradient(90deg,#211927 10%,#251c29bd 49%,#3b283520 100%),url('../assets/adventure/mystery.jpg')}
+.hotspot.mechanism{transform:translate(-50%,-50%) scale(.87)}
+@media(max-width:550px){.scene img{aspect-ratio:3/2}.hotspot.mechanism{transform:translate(-50%,-50%);border-style:dashed}}
+.case-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:.5rem 1.5rem;padding-left:1.2rem}
+.card .cover{height:clamp(125px,18vw,180px)}
+@media(max-width:550px){.card .cover{height:clamp(135px,45vw,190px)}}
+#status:not(:empty){border-left:3px solid var(--accent);padding:.35rem .7rem}
+.cards .card a:focus-visible{outline-offset:-4px}
+.switch-panel button,.dials button{font-size:1.55rem;font-weight:550;min-width:49px;min-height:49px}
+.switch-panel button[data-lit=true]{background:var(--accent);color:var(--bg);box-shadow:0 0 .7rem #f6cb8357}
+.dials button{border-radius:50%}
+
+@media(max-width:550px){
+  .interior h1{font-size:clamp(1.95rem,9vw,2.4rem);overflow-wrap:anywhere}
+  .escape-tools button{font-size:.91rem;padding-inline:.7rem}
+}

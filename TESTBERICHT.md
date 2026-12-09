@@ -1,4 +1,35 @@
-# Testbericht für My-Party 4.0
+# Testbericht · My-Party 5.0
+
+Stand 9. Dezember 2026. Die Tests verwendeten einen lokalen HTTP-Server, Chrome, WebKit und das Demo-Projekt `demo-my-party`.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Bestehende Spiele | Alle 15 Einstiege mit Spielanleitung und die vorhandenen lokalen Spielabläufe, Tischmodus, Online-Controller, Turnier, geheime Rollen, Wiederverbindung und Statistik geprüft. Die Lobby-Tests berücksichtigen die automatische Auswertung neuerer Versionen. |
+| Neue Spiele | Sieben spielfähige Varianten im iPhone-Browserprofil getestet, inklusive Rollenübergabe, verdeckter Eingaben, eigener Fragepakete und Bildsuche. |
+| Startseite | 28 Karten und die Verknüpfung von Filtern geprüft. Die My-Mystery-Vorschau enthält zwölf öffentliche Fallnamen, drei Modi und einen Link zur separaten Fallbibliothek. |
+| My-Escape, lokal | Alle fünf Räume über ihre tatsächlichen Browseroberflächen bis zum Abschluss gespielt. Zusammen 33 Mechanismen. Beide Szenen jedes Raums, Stufenhinweise, Inventarfunde, Kombinationen, Timer, Ton, Speichern, Neuladen und Neustart geprüft. Prüfwerte liegen außerhalb der Website. |
+| My-Escape, online | Zwei getrennte anonyme Browserprofile im Firebase-Emulator. Einladung per Link und QR-Grafik, zusammengeführte gleichzeitige Funde, Fortschritt, Refresh und Rückkehr nach einer Verbindungsunterbrechung geprüft. |
+| Firebase-Regeln | Zwei Testsuiten mit zugelassenen und abgewiesenen Zugriffen. Bestehende Rollenregeln unverändert. Separate Escape-Tests prüfen fremde Zugriffe, Schreibstruktur, höchstens fünf Gastplätze und unzulässige Fortschrittssprünge. |
+| Teamwertung | Partyabend mit vier Teams, gemeinsamer Zwischenwertung, Wiederaufnahme und Siegerehrung. Bilderdetektiv mit bis zu vier Teams und eigener Wertung. |
+| WebKit | Klassische Spieleinstiege, iPad-Tischmodus, Lobby und QR-Grafik. Alle fünf Escape Rooms zusätzlich bei 320 CSS-Pixeln und unter dem GitHub-Pages-Unterpfad durchgespielt. Chrome-Prüfung mit mehreren Viewports und emulierten Mobilgeräten. |
+| Spotify | OAuth/PKCE, simulierte Playlist-Seiten, Player-Schnittstelle und Hit-Duell-Bonus bestanden. |
+| PWA und PDF | Aktualisierte Cache-Version, Entfernung des Alt-Caches, lokales Zeichnen im Offlinebetrieb und PDF-Abruf. Die Spielanleitung enthält 19 Seiten, darunter zwei neue Seiten für Version 5.0. |
+| Datenmengen | 39 JPEGs mit zusammen rund 4,41 MB. Davon rund 1,05 MB für 28 Vorschaubilder und 3,36 MB für Szenen und My-Mystery. Die Bilder werden bei Bedarf geladen. Neue Skripte und Seiten benötigen zusammen rund 101 KB. Die Spielanleitung liegt bei rund 201 KB. |
+
+## Grenzen der Prüfung
+
+- Die vorgesehenen Escape-Spielzeiten sind Richtwerte. Vollständige Browserdurchläufe belegen die Lösbarkeit. Unabhängige Zeitmessungen mit Testgruppen stehen aus.
+- Die Karten- und Spielprüfungen liefen in emulierten Mobilprofilen. Physische iPhones und iPads sowie das Scannen eines QR-Codes mit einer Kamera gehörten nicht zur Prüfung.
+- Der Spotify-Ablauf verwendet simulierte Dienstantworten. Ein echtes Konto mit Live-Audio und Playlistberechtigungen fehlt in den Messungen.
+- Mengen, Formate, normalisierte Duplikate und Antwortoptionen wurden automatisiert geprüft. Eine redaktionelle Einzelabnahme des gesamten Altbestands steht aus.
+- Escape-Hinweise und Prüflogik werden vom Browser benötigt. Der statische Host kann diese Daten nicht vor einer Analyse schützen. Die Grenzen der Raumrechte und der clientseitigen Auswertung stehen in der [README](README.md) und in [FIREBASE.md](FIREBASE.md).
+- Der Ausgangsstand auf GitHub war `3084e1d`. Der Rollback-Tag lautet `my-party-pre-5.0`. Die live ausgelesenen Firebase-Regeln entsprachen dem Ausgangsstand und die Regeländerung für 5.0 fügt nur den getrennten Escape-Pfad hinzu.
+
+## Wiederholung
+
+`npm test` startet die Engine- und Inhaltsprüfungen. Mit lokalem Webserver startet `npm run test:browser` die Chrome-Suites. `npm run test:webkit` startet die WebKit-Suite. `npm run test:rules` benötigt die lokalen Firebase-Emulatoren. Die [README](README.md) enthält Start und URLs.
+
+## Historische Prüfung von My-Party 4.0
 
 Stand 7. Dezember 2026. Geprüft wurde der statische Paketinhalt an einem lokalen Webserver unter dem Unterpfad `/my-party/`. Die vollständige Browser-Suite lief automatisiert in Chromium 156. Zusätzliche Einstiegs- und iPad-Tests liefen in WebKit 26.5. Firebase Auth und Realtime Database liefen in einem lokalen Demo-Projekt mit Java 21.
 

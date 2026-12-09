@@ -1,6 +1,10 @@
 // Quellen und Lizenzhinweise stehen in INHALTE.md.
 window.PartyDecks = {
   estimate: [
+    ["Mathematik","Wie viele Diagonalen hat ein regelmäßiges Zwölfeck?",54,"Diagonalen",""],
+    ["Alltag","Wie viele Milliliter Wasser sind insgesamt in 24 vollständig gefüllten Gläsern mit je 125 ml?",3000,"ml",""],
+    ["Mathematik","Wie viele verschiedene Zweierpaare lassen sich aus acht Personen bilden?",28,"Paare",""],
+    ["Geometrie","Wie viele kleine Würfel berühren keine bemalte Außenfläche, wenn ein vollständig bemalter 5×5×5-Würfel zerlegt wird?",27,"Würfel",""],
     ["Allgemeinwissen","Wie viele Sekunden hat ein Tag?",86400,"Sekunden",""],
     ["Allgemeinwissen","Wie viele Tasten hat ein Standardklavier?",88,"Tasten",""],
     ["Allgemeinwissen","Wie viele Knochen hat ein typischer erwachsener Mensch?",206,"Knochen",""],
@@ -503,6 +507,11 @@ window.PartyDecks = {
     ["Flächen","Wie groß war die Gesamtfläche von Suriname im Weltbank-Datensatz 2022?",163820,"km²","https://data.worldbank.org/indicator/AG.SRF.TOTL.K2"]
   ],
   quiz: [
+    ["Logik","Welches ist die einzige gerade Primzahl?","2",["0","4","6"],1,""],
+    ["Geometrie","Welche Figur hat genau zwei Symmetrieachsen?","Ein Rechteck, das kein Quadrat ist",["Ein Quadrat","Ein Kreis","Ein ungleichseitiges Dreieck"],3,""],
+    ["Logik","Ein Würfel wird auf jeder Fläche rot angemalt und in 27 gleiche kleine Würfel geteilt. Wie viele Teilwürfel haben drei rote Flächen?","8",["6","12","1"],4,""],
+    ["Musik","Welche Pause dauert in der Notenschrift so lange wie zwei Viertelnoten?","Die halbe Pause",["Die ganze Pause","Die Viertelpause","Die Achtelpause"],2,""],
+    ["Sprache","Wie nennt man ein Wort, das vorwärts und rückwärts gleich gelesen wird?","Palindrom",["Anagramm","Homonym","Akrostichon"],2,""],
     ["Allgemeinwissen","Wie viele Seiten hat ein Würfel?","6",["4","8","12"],1,""],
     ["Allgemeinwissen","Welche Farbe entsteht aus Blau und Gelb (Malfarben)?","Grün",["Rot","Violett","Orange"],2,""],
     ["Allgemeinwissen","Wie viele Minuten hat ein Tag?","1440",["1240","1600","8640"],3,""],
@@ -1307,6 +1316,14 @@ window.PartyDecks = {
     ["Bevölkerung","Bevölkerung – Kambodscha (2022)",17201724,"Einwohner"]
   ],
   draw: [
+    "Ein Komet über einem Zeltdach",
+    "Geige mit gerissener Saite",
+    "Ein Roboter beim Kuchenbacken",
+    "Ein Wal unter einer Seilbahn",
+    "Ein Wegweiser im Nebel",
+    "Ein Fernseher mit Hasenohren",
+    "Eine Stadt in einer Schneekugel",
+    "Eine Gießkanne mit Regenschirm",
     "Schneemann",
     "Känguru",
     "Zahnarzt",
@@ -1609,6 +1626,14 @@ window.PartyDecks = {
     "Frachtflugzeug"
   ],
   mime: [
+    "Eine Torte auf einem schwankenden Boot tragen",
+    "Im Dunkeln nach einem Lichtschalter tasten",
+    "Auf einem windigen Gipfel eine Karte falten",
+    "Einen Kleiderschrank durch eine schmale Tür tragen",
+    "Mit zu großen Flossen aus dem Wasser steigen",
+    "Eine Glasflasche unbemerkt an der Rezeption abstellen",
+    "Einem Vogel vorsichtig einen Brotkrümel hinlegen",
+    "Eine schwere Einkaufstasche auf ein Fahrrad laden",
     "Zähne putzen",
     "Haare föhnen",
     "Hemden bügeln",
@@ -1911,6 +1936,14 @@ window.PartyDecks = {
     "Eine schwere Tür aufdrücken"
   ],
   match: [
+    "Ein Geräusch, das man durch eine Zimmertür erkennt",
+    "Ein Gegenstand, den Reisende häufig vergessen",
+    "Ein Tier, das besonders komisch läuft",
+    "Etwas, das man zur zweiten Verwendung aufhebt",
+    "Ein typischer Auslöser fürs Türöffnen",
+    "Eine Pflanze, die man am Duft erkennt",
+    "Ein Getränk, das man meist im Glas umrührt",
+    "Etwas, das Kinder häufig sammeln",
     "Etwas im Kühlschrank",
     "Ein Urlaubsziel",
     "Ein Haustier",
@@ -2971,6 +3004,12 @@ window.PartyDecks = {
     ["Alltag","Gutschein",["Einlösen","Geschenk","Wert","Karte","Laden"]]
   ],
   chaos: [
+    ["5-Sekunden-Challenge","Dinge mit einer versteckten Schublade"],
+    ["5-Sekunden-Challenge","Geräusche, die im Treppenhaus lauter klingen"],
+    ["5-Sekunden-Challenge","Dinge, die unter eine Untertasse passen"],
+    ["5-Sekunden-Challenge","Wörter, die in einem Wetterbericht vorkommen"],
+    ["5-Sekunden-Challenge","Dinge, die man vor dem Einsteigen zuklappt"],
+    ["5-Sekunden-Challenge","Dinge, die man auf einen Balkon hängen kann"],
     ["5-Sekunden-Challenge","Dinge im Kühlschrank"],
     ["5-Sekunden-Challenge","Ausreden fürs Zuspätkommen"],
     ["5-Sekunden-Challenge","Tiere mit vier Beinen"],
@@ -3274,7 +3313,7 @@ window.PartyDecks = {
   ],
   lie: [
     ["Welches Tier hat würfelförmigen Kot?","Wombat"],
-    ["Welches Metall ist bei Raumtemperatur flüssig?","Quecksilber"],
+    ["Welches Metall ist bei 20 °C und normalem Luftdruck flüssig?","Quecksilber"],
     ["Wie nennt man den Geruch nach Regen auf trockenem Boden?","Petrichor"],
     ["Welcher Planet dreht sich nahezu auf der Seite?","Uranus"],
     ["Welches Tier hat drei Herzen?","Oktopus"],

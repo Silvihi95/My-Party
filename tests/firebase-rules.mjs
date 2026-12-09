@@ -96,3 +96,44 @@ test('Zugangsregeln, Rollen, Stimmen, Zeitgrenze, Gastgeber und Raumverwaltung',
   await assertSucceeds(get(path(host,'meta')));
   await assertFails(set(path(host,'meta/closed'),false));
 });
+
+test('Escape Rooms schützen gespeicherte Spielstände und vergeben höchstens fünf Gastplätze', async () => {
+  const host = user('escape-host');
+  const visitor = user('escape-visitor');
+  const anon = env.unauthenticatedContext().database();
+  const code = Array.from(crypto.getRandomValues(new Uint8Array(12)), n => alphabet[n & 31]).join('');
+  const key = 'escapeRooms/' + code;
+  const path = (db, child = '') => ref(db, key + (child ? '/' + child : ''));
+  const start = {version: 1, id: 'lab', step: 0, seen: 0, hints: 0, started: Date.now(), finished: 0};
+  try {
+    await assertFails(set(path(visitor), {host: 'escape-host', room: 'lab', state: start}));
+    await assertFails(set(path(host), {host: 'escape-host', room: 'train', state: start}));
+    await assertSucceeds(set(path(host), {host: 'escape-host', room: 'lab', state: start}));
+    await assertFails(get(ref(visitor, 'escapeRooms')));
+    await assertFails(get(path(visitor, 'state')));
+    await assertFails(get(path(anon, 'room')));
+    await assertFails(set(path(visitor, 'state'), {...start, seen: 3}));
+    await assertFails(set(path(visitor, 'slots/6'), 'escape-visitor'));
+    await assertFails(set(path(host, 'slots/1'), 'escape-host'));
+    await assertSucceeds(set(path(visitor, 'slots/1'), 'escape-visitor'));
+    await assertFails(set(path(visitor, 'slots/2'), 'escape-visitor'));
+    await assertFails(set(path(user('escape-other'), 'slots/1'), 'escape-other'));
+    await assertFails(get(path(visitor, 'slots')));
+    await assertFails(get(path(visitor)));
+    await assertSucceeds(get(path(visitor, 'state')));
+    await assertFails(set(path(visitor, 'state'), {...start, step: 1}));
+    await assertFails(set(path(visitor, 'state'), {...start, secret: 'unused'}));
+    await assertFails(set(path(visitor, 'state/finished'), Date.now()));
+    await assertFails(set(path(visitor, 'state'), null));
+    await assertSucceeds(set(path(visitor, 'state'), {...start, seen: 3}));
+    await assertSucceeds(set(path(host, 'state'), {...start, step: 1}));
+    await assertFails(set(path(visitor, 'state'), start));
+    for (let slot = 2; slot <= 5; slot++) {
+      const uid = 'escape-guest-' + slot;
+      await assertSucceeds(set(path(user(uid), 'slots/' + slot), uid));
+    }
+    await assertFails(get(path(user('escape-overflow'), 'state')));
+  } finally {
+    await env.withSecurityRulesDisabled(context => set(path(context.database()), null));
+  }
+});

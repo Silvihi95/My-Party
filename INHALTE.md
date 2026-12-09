@@ -2,18 +2,18 @@
 
 | Spiel | Umfang |
 | --- | ---: |
-| Schätzduell | 500 Schätzfragen |
+| Schätzduell | 504 Schätzfragen |
 | Wer ist der Imposter? | 300 Begriffe |
-| Quiz-Arena | 500 Fragen, fünf Schwierigkeitsstufen |
+| Quiz-Arena | 505 Fragen, fünf Schwierigkeitsstufen |
 | Sag’s nicht! | 300 Karten mit je fünf Tabuwörtern |
 | Höher oder tiefer? | 300 vergleichbare Fakten |
-| Party-Chaos | 300 Karten in acht Kategorien |
-| Gleich gedacht! | 200 Fragen |
-| Kritzel-Duell | 300 Zeichenbegriffe |
+| Party-Chaos | 306 Karten in acht Kategorien |
+| Gleich gedacht! | 208 Fragen |
+| Kritzel-Duell | 308 Zeichenbegriffe |
 | Lügenbaron | 200 Fragen |
 | Tickende Bombe | 150 Kategorien |
 | Stadt, Land, Chaos | 100 Kategorien |
-| Ohne Worte | 300 Pantomime-Begriffe |
+| Ohne Worte | 308 Pantomime-Begriffe |
 | Blitzduell | drei Signalsätze mit unterschiedlichen Auslösern |
 | Top 10 | 14 redaktionell erstellte Ranglisten mit je zehn Plätzen |
 | Hit-Duell | 28 Offline-Übungstitel plus Spotify-Playlistimport |
@@ -27,3 +27,9 @@ Die vorhandenen Fragen und Begriffe wurden durch redaktionelle Inhalte und verif
 - Bei Spotify folgt Hit-Duell dem Albumjahr der importierten Aufnahme. Wiederveröffentlichungen können ein anderes Jahr tragen. Die Offline-Übung nennt bei betreffenden Songs im Hinweis die verwendete Fassung.
 
 Automatische Prüfungen zählen eindeutige Einträge, prüfen Quizantworten und Tabuwortanzahl sowie die Formate der Daten. Eine unabhängige Einzelprüfung jeder übernommenen oder redaktionell ergänzten Frage ist im Testbericht nicht als erledigt ausgewiesen.
+
+## Neue Originalinhalte
+
+Die sieben Spielvarianten nutzen eigens geschriebene Fragen, Bilder, Szenarien und Black Stories. Für My-Escape entstanden fünf Geschichten mit zehn begehbaren Szenen und insgesamt 33 Mechanismen. Die neuen Räume nutzen unter anderem Symbol- und Zahlenschlösser, Fundkombinationen, chiffrierte Texte, Rasterwege, Schaltfelder und Drehscheiben. Bei My-Mystery zeigt My-Party nur öffentlich sichtbare Fallnamen und die öffentlichen Spielmodi.
+
+Titelbilder und Raumszenen sind mit dem integrierten ImageGen erstellt und als JPEG in [assets/adventure](assets/adventure/) gespeichert. Die Motivvorgaben waren cineastische, fotorealistische Schauplätze der fünf Escape Rooms und ihrer angrenzenden Szenen, ein Schreibtisch mit Ermittlungsatmosphäre für My-Mystery sowie eigenständige Spieleillustrationen in dunklen Pflaumen- und Messingtönen. Varianten für kleinere Ansichten tragen den Namenspräfix `cover-`.

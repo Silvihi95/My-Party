@@ -1,0 +1,20 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My-Escape · My-Party</title><link rel="stylesheet" href="theme.css"></head>
+<body><header class="top wrap"><a class="brand" href="../index.html">MY<span>✦</span>PARTY</a><a href="../index.html#spiele">Alle Spiele</a></header>
+<main class="wrap interior">
+  <p class="edition">MY-ESCAPE</p><h1 id="title">Escape Rooms</h1><p id="intro"></p>
+  <div id="room-list" class="cards"></div>
+  <section id="setup" class="panel stack" hidden>
+    <h2>Spielmodus</h2><p>Allein, gemeinsam vor einem Bildschirm oder synchron auf bis zu sechs Geräten.</p>
+    <div class="controls"><button id="solo">Vor Ort spielen</button><button id="create" class="outline">Online-Raum erstellen</button></div>
+    <form id="join" class="controls"><label>Online-Raumcode<input id="code" required maxlength="18" autocapitalize="characters" autocomplete="off"></label><button class="outline">Beitreten</button></form>
+  </section>
+  <p id="status" role="status"></p>
+  <section id="play" hidden>
+    <div id="invite" class="panel stack" hidden><label>Einladungslink<input id="link" readonly></label><div class="controls"><button id="copy">Link kopieren</button><button id="show-qr" class="outline">QR-Code</button></div><div id="qr" hidden></div></div>
+    <div class="controls escape-tools"><button id="timer" class="outline" aria-pressed="false">Timer anzeigen</button><output id="clock" hidden></output><button id="audio" class="outline" aria-pressed="false">Atmosphäre einschalten</button><button id="notes" class="outline">Notizen</button></div>
+    <div id="world"></div>
+    <div id="puzzle" class="panel stack"></div>
+    <div id="inventory" class="panel stack"></div>
+  </section>
+  <dialog id="dialog"></dialog>
+</main><script src="../js/core.js"></script><script src="../vendor/qrcode.js"></script><script type="module" src="escape.js"></script><script src="../app.js"></script></body></html>

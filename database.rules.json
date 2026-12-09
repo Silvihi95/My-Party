@@ -149,6 +149,57 @@
           }
         }
       }
+    },
+    "escapeRooms": {
+      "$code": {
+        ".write": "auth != null && $code.matches(/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{12}$/) && !data.exists() && newData.child('host').val() === auth.uid",
+        ".validate": "newData.hasChildren(['host','room','state'])",
+        "host": {
+          ".validate": "newData.isString() && newData.val() === auth.uid && !data.exists()"
+        },
+        "room": {
+          ".read": "auth != null",
+          ".validate": "newData.isString() && newData.val().matches(/^(lab|tomb|light|train|library)$/) && !data.exists()"
+        },
+        "state": {
+          ".read": "auth != null && (root.child('escapeRooms').child($code).child('host').val() === auth.uid || root.child('escapeRooms').child($code).child('slots').child('1').val() === auth.uid || root.child('escapeRooms').child($code).child('slots').child('2').val() === auth.uid || root.child('escapeRooms').child($code).child('slots').child('3').val() === auth.uid || root.child('escapeRooms').child($code).child('slots').child('4').val() === auth.uid || root.child('escapeRooms').child($code).child('slots').child('5').val() === auth.uid)",
+          ".write": "auth != null && (root.child('escapeRooms').child($code).child('host').val() === auth.uid || root.child('escapeRooms').child($code).child('slots').child('1').val() === auth.uid || root.child('escapeRooms').child($code).child('slots').child('2').val() === auth.uid || root.child('escapeRooms').child($code).child('slots').child('3').val() === auth.uid || root.child('escapeRooms').child($code).child('slots').child('4').val() === auth.uid || root.child('escapeRooms').child($code).child('slots').child('5').val() === auth.uid) && newData.exists()",
+          ".validate": "newData.hasChildren(['version','id','step','seen','hints','started','finished']) && newData.child('id').val() === newData.parent().child('room').val() && ((!data.exists() && newData.child('step').val() === 0 && newData.child('seen').val() === 0 && newData.child('hints').val() === 0 && newData.child('finished').val() === 0) || (data.exists() && data.child('finished').val() === 0 && ((newData.child('step').val() === data.child('step').val() && newData.child('seen').val() >= data.child('seen').val() && newData.child('hints').val() >= data.child('hints').val()) || (newData.child('step').val() === data.child('step').val() + 1 && data.child('seen').val() === 3 && newData.child('seen').val() === 0 && newData.child('hints').val() === 0))))",
+          "version": {
+            ".validate": "newData.val() === 1"
+          },
+          "id": {
+            ".validate": "newData.isString() && (!data.exists() || newData.val() === data.val())"
+          },
+          "step": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0 && newData.val() <= (newData.parent().child('id').val() === 'light' ? 5 : (newData.parent().child('id').val() === 'train' ? 9 : (newData.parent().child('id').val() === 'library' ? 7 : 6)))"
+          },
+          "seen": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3 && newData.val() % 1 === 0"
+          },
+          "hints": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2 && newData.val() % 1 === 0"
+          },
+          "started": {
+            ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() % 1 === 0 && (!data.exists() || newData.val() === data.val())"
+          },
+          "finished": {
+            ".validate": "newData.isNumber() && newData.val() % 1 === 0 && ((newData.parent().child('step').val() === (newData.parent().child('id').val() === 'light' ? 5 : (newData.parent().child('id').val() === 'train' ? 9 : (newData.parent().child('id').val() === 'library' ? 7 : 6))) && newData.val() >= newData.parent().child('started').val()) || (newData.parent().child('step').val() < (newData.parent().child('id').val() === 'light' ? 5 : (newData.parent().child('id').val() === 'train' ? 9 : (newData.parent().child('id').val() === 'library' ? 7 : 6))) && newData.val() === 0))"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "slots": {
+          "$slot": {
+            ".write": "auth != null && $slot.matches(/^[1-5]$/) && root.child('escapeRooms').child($code).child('host').exists() && newData.val() === auth.uid && (!data.exists() || data.val() === auth.uid)",
+            ".validate": "newData.isString() && newData.val() === auth.uid && root.child('escapeRooms').child($code).child('host').exists() && $slot.matches(/^[1-5]$/) && !(root.child('escapeRooms').child($code).child('host').val() === auth.uid) && ($slot === '1' || root.child('escapeRooms').child($code).child('slots').child('1').val() !== auth.uid) && ($slot === '2' || root.child('escapeRooms').child($code).child('slots').child('2').val() !== auth.uid) && ($slot === '3' || root.child('escapeRooms').child($code).child('slots').child('3').val() !== auth.uid) && ($slot === '4' || root.child('escapeRooms').child($code).child('slots').child('4').val() !== auth.uid) && ($slot === '5' || root.child('escapeRooms').child($code).child('slots').child('5').val() !== auth.uid)"
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
     }
   }
 }

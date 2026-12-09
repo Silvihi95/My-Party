@@ -1,6 +1,20 @@
-const CACHE = "my-party-4-1-timer";
+const CACHE = "my-party-5-0-adventure";
 const ASSETS = [
   "Spielanleitung.pdf",
+  "adventure/catalog.js",
+  "adventure/escape-online.js",
+  "adventure/escape-state.js",
+  "adventure/escape.html",
+  "adventure/escape.js",
+  "adventure/home.js",
+  "adventure/mystery.html",
+  "adventure/night.html",
+  "adventure/night.js",
+  "adventure/play.html",
+  "adventure/play.js",
+  "adventure/prompts.js",
+  "adventure/rooms.js",
+  "adventure/theme.css",
   "app.js",
   "css/shared.css",
   "css/style.css",
@@ -58,6 +72,8 @@ const ASSETS = [
   "vendor/firebase.js",
   "vendor/qrcode.js"
 ];
+// Artwork is cached as it is viewed, keeping the initial installation small.
+const ARTWORK = /^assets\/adventure\/[a-z0-9-]+\.jpg$/;
 const scope = new URL(self.registration.scope);
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(path => new Request(new URL(path, scope), {cache:'reload'})))).then(() => self.skipWaiting()));
@@ -73,7 +89,7 @@ self.addEventListener('fetch', event => {
   if (!['navigate','same-origin','cors','no-cors'].includes(request.mode)) return;
   const relative = url.pathname.slice(scope.pathname.length);
   const target = relative === '' || relative.endsWith('/') ? relative + 'index.html' : relative;
-  if (!ASSETS.includes(target)) return;
+  if (!ASSETS.includes(target) && !ARTWORK.test(target)) return;
   const key = new URL(target,scope);
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);

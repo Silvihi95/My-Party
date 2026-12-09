@@ -19,7 +19,7 @@ const base=new URL(process.env.PARTY_TEST_URL || 'http://127.0.0.1:3000/').href;
   await page.getByText('Offline-Übung mit Hinweisen starten').click();
   await page.locator('#tableToggle').check();
   await page.locator('#startBtn').click();
-  await page.locator('#tableBoard [data-team="0"] [data-action="drawBtn"]').click();
+  await page.locator('#tableBoard [data-team="0"] [data-action="play"]').click();
   await page.locator('#tableBoard [data-team="0"] .slot').first().click();
   await page.locator('#tableBoard [data-team="0"] [data-action="confirmPlacementBtn"]').click();
   await page.locator('#tableBoard [data-team="1"].active').waitFor({timeout:8000});

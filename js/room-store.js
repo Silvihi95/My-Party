@@ -2,7 +2,7 @@ import * as firebase from '../vendor/firebase.js';
 import {firebaseConfig} from './firebase-config.js';
 
 const emulator = ['localhost', '127.0.0.1'].includes(location.hostname) &&
-  new URLSearchParams(location.search).get('emulator') === '1';
+  (new URLSearchParams(location.search).get('emulator') === '1' || location.pathname.endsWith('/adventure/escape.html'));
 const project = emulator ? {apiKey: 'demo-key', authDomain: 'demo-my-party.firebaseapp.com', projectId: 'demo-my-party',
   databaseURL: 'https://demo-my-party-default-rtdb.firebaseio.com'} : firebaseConfig;
 const app = firebase.initializeApp(project);
@@ -82,3 +82,10 @@ export class Room {
     return this.set('entries/' + state.step + '/' + this.uid, {value, at: serverTimestamp()});
   }
 }
+
+export function escapeReference(path) {
+  return ref(database, 'escapeRooms/' + path);
+}
+
+export {get, onValue, set, serverTimestamp};
+export const transact = firebase.runTransaction;

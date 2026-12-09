@@ -24,7 +24,7 @@ const base=new URL(process.env.PARTY_TEST_URL || 'http://127.0.0.1:3000/').href;
  await page.goto(base+'games/my-hits/index.html');
  await page.getByText('Offline-Übung mit Hinweisen starten').click();
  await page.locator('#tableToggle').check();await page.locator('#startBtn').click();
- await page.locator('#tableBoard [data-team="0"] [data-action="drawBtn"]').click();
+ await page.locator('#tableBoard [data-team="0"] [data-action="play"]').click();
  await page.locator('#tableBoard [data-team="0"] [data-action="swapBtn"]').click();
  await page.getByText(/2 🪙|🪙 2/).first().waitFor();
  await page.locator('#tableBoard [data-team="0"] .slot').first().click();

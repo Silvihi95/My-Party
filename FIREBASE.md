@@ -38,3 +38,13 @@ Vorhandene Spotify-Playlistlisten, Browser-Token und lokale Statistiken bleiben 
 - Anonyme Identitäten bleiben im ursprünglichen Browserprofil. Firebase setzt den Status bei Verbindungsverlust zurück, sobald der Server den Abbruch feststellt. Derselbe Browser setzt den Raum danach fort. Das Schließen sperrt Raumzugriffe; es erfolgt keine automatische Löschung. Alte Daten können Projektadmins nach entsprechender Entscheidung in der Firebase Console löschen. Bestandsdaten aus `rooms` nur löschen, wenn sie nicht mehr benötigt werden.
 
 Alle Tests dieser Lieferung wurden mit lokalen Diensten ausgeführt. Änderungen in der Firebase Console erfordern Zugriff des Projekteigentümers.
+
+## My-Escape in Version 5.0
+
+Die Regeln ergänzen den Pfad `escapeRooms/<Raumcode>` im vorhandenen Realtime-Database-Projekt. Die bestehenden Spielbereiche und Regeln für private Lobby-Rollen gehen unverändert in das Regelpaket ein.
+
+- Ein signierter anonymer Browser erstellt den Raum mit einem kryptografisch zufälligen zwölfstelligen Code. Inhaber des Links können nach Anmeldung den Raumtyp und nach Aufnahme auf einen festen Gastplatz den gemeinsamen Spielstand lesen. Auflistung von Räumen, Gastplätzen und Gast-IDs ist gesperrt.
+- Der gemeinsame Spielstand enthält eine Versionsnummer, die Raumkennung, den Mechanismusindex, erkundete Objekte, die Hinweisstufe und zwei Zeitwerte. Die Regeln prüfen erlaubte Felder, Raumgrenzen und fortlaufende Übergänge. Anonyme Fremde können keine Spielstände verändern. Eingeladene Gruppenmitglieder arbeiten im selben Stand, daher ist die serverseitige Integrität auf Struktur und Übergänge begrenzt.
+- Änderungen verwenden Transaktionen. Gleichzeitige Objektfunde führen beim Wiederholen der Transaktion ihre Fundmarkierungen zusammen. Fortschritt und Timer überdauern Verbindungsabbrüche. Der Raumcode und das anonyme Browserprofil sind für die Wiederaufnahme des bisherigen Platzes erforderlich.
+- Beim Testen auf `localhost` oder `127.0.0.1` verbindet sich My-Escape mit den lokalen Auth- und Datenbankemulatoren. Die reale Firebase-Konfiguration gilt für die veröffentlichte Website.
+- Eine automatische Bereinigung der Räume ist ohne Backend nicht eingerichtet. Ein Administrator kann inaktive Escape-Daten bei Bedarf entfernen. Die Regeltests für Zugriffe und Datenstruktur laufen mit `npm run test:rules`.

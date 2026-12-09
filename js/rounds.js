@@ -68,7 +68,7 @@ export function makeRound(state, roster, index) {
       break;
     }
     case 'city': {
-      const letter = shuffle('ABCDEFGHIKLMNOPRSTW')[0];
+      const letter = choose('city-letter', 'ABCDEFGHIKLMNOPRSTW');
       const categories = fresh('room/city', bank.city).slice(0, 5);
       categories.forEach(category => mark('room/city', JSON.stringify(category)));
       data = {...packet('city', 'Buchstabe ' + letter), categories, letter};
