@@ -1,4 +1,4 @@
-const CACHE = "my-party-6-2-animal-racing";
+const CACHE = "my-party-6-2-karaoke-2";
 const ASSETS = [
   "Spielanleitung.pdf",
   "adventure/catalog.js",
@@ -30,6 +30,9 @@ const ASSETS = [
   "css/style.css",
   "data/decks.js",
   "games/bomb/index.html",
+  "games/my-karaoke/index.html",
+  "games/my-karaoke/songs.js",
+  "games/my-karaoke/zip.min.js",
   "games/city/index.html",
   "games/draw/index.html",
   "games/extra.css",

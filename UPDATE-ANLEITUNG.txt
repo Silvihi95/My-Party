@@ -1,0 +1,5 @@
+My-Karaoke 2.0
+Die drei Ordner games, adventure, assets und sw.js ins Hauptverzeichnis des Repository kopieren/hochladen. Bestehende Ordner zusammenführen, nicht löschen. UPDATE-ANLEITUNG.txt muss nicht hochgeladen werden.
+Nur sieben Dateien ändern. Keine Rennspiel-Dateien ersetzen.
+33 bestehende Tests bestanden; zusätzliche isolierte Prüfungen für UltraStar-Parser, Import, Unterbrechungen, Tonhöhenabstand und Demo bestanden. Browserzugriff localhost blockiert; reale Mikrofon-, ZIP- und Mobiltests ausstehend.
+Einspurige UltraStar-Dateien mit konstantem Tempo; kein Duett- oder RELATIVE-Format. Keine kommerziellen Songs enthalten. Demo ist synthetisch und original.

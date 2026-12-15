@@ -31,7 +31,8 @@ const mystery = {title: 'My-Mystery', description: 'Entdecke zwölf Kriminalfäl
 const arcade = Object.entries(arcadeGames).map(([id, game]) => ({title: game.title, description: game.detail,
   categories: [6], min: 1, max: game.players, duration: game.minutes, type: 'Sport',
   image: `assets/arcade/${id}.webp`, href: `arcade/index.html?game=${id}`}));
-const games = [...classic, ...additions, mystery, ...rooms, ...arcade];
+const karaoke = {title: "My-Karaoke", description: "Sing weiter! · Karaoke mit Notenbalken · Blind Karaoke. Eigene Songs importieren und Gesangsduelle starten.", categories: [0,1,3], min: 1, max: 4, duration: 10, type: "Musik", icon: "🎤", color: "#793f9b", image: "assets/adventure/cover-karaoke.jpg", href: "games/my-karaoke/index.html"};
+const games = [karaoke, ...classic, ...additions, mystery, ...rooms, ...arcade];
 const byId = id => document.getElementById(id);
 if (['localhost', '127.0.0.1'].includes(location.hostname)) byId('lobby-link').search = 'emulator=1';
 let category = -1;
