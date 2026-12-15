@@ -57,3 +57,42 @@ dialog[open] .result{animation:result-in .34s cubic-bezier(.15,.80,.24,1) both}.
   .showcase-stage{height:clamp(11.9rem,39vw,17.2rem)}
   .showcase-copy{padding:.59rem .81rem .66rem}
 }
+
+/* My-Kart: analog touch and adaptable race HUD */
+.kart-refresh .kart-stick{width:clamp(70px,13vw,108px);height:clamp(70px,13vw,108px);border:2px solid #fff9;border-radius:50%;background:#10232bba;position:relative;display:grid;place-items:center;pointer-events:auto;touch-action:none;user-select:none;box-shadow:inset 0 0 18px #0007,0 3px 12px #0005;flex:none}
+.kart-refresh .kart-stick span{width:57%;height:57%;border-radius:50%;background:radial-gradient(circle at 35% 25%,#e0e9ed,#5f8290 65%,#263e4d);border:2px solid #fff8;box-shadow:0 3px 9px #0008;pointer-events:none}
+.kart-refresh .touch>div:first-child{align-items:end;flex-wrap:wrap;max-width:49%}
+.kart-refresh .touch>div:last-child{flex-wrap:wrap;justify-content:end;max-width:51%}
+.kart-refresh .touch button[data-command="gas"]{background:#235e43e8}
+.kart-refresh .touch button[data-held]{background:var(--accent);color:#171a1a}
+.kart-refresh .layers[data-players="3"] .kart-stick,.kart-refresh .layers[data-players="4"] .kart-stick{width:48px;height:48px}
+.kart-refresh .hud span{border-radius:9px;background:#10212cde;border-color:#ffffff42;padding:.35rem .5rem}
+@media (pointer:coarse){
+  body.kart-refresh:has(.game:not([hidden])) .top{display:none}
+  .kart-refresh .game{height:100dvh;padding-top:env(safe-area-inset-top);min-height:0}
+  .kart-refresh .game-foot{display:none}
+  .kart-refresh .game-head{min-height:2.65rem;flex-wrap:wrap}
+  .kart-refresh .game-head strong{flex:1;min-width:60px}
+  .kart-refresh .layers[data-players="1"] .touch{bottom:1rem}
+  .kart-refresh .layers[data-players="1"] .touch button{width:clamp(44px,11vw,62px);height:clamp(44px,11vw,62px)}
+  .kart-refresh .layers[data-players="1"] .touch>div:last-child{display:grid;grid-template-columns:repeat(2,auto)}
+  .kart-refresh .layers[data-players="1"] .touch>div:first-child{flex-wrap:nowrap}
+  .kart-refresh .hud{font-size:clamp(.65rem,2.4vw,.9rem);left:.3rem;right:.3rem;top:.3rem}
+  .kart-refresh .arcade-comment{top:3.2rem;font-size:.72rem}
+}
+@media(pointer:coarse) and (max-height:430px) and (orientation:landscape){.kart-refresh .layers[data-players="1"] .touch{bottom:.35rem}.kart-refresh .kart-stick{width:82px;height:82px}.kart-refresh .layers[data-players="1"] .touch button{width:46px;height:46px}}
+@media(pointer:coarse) and (max-width:530px){.kart-refresh .layers[data-players="3"] .touch>div:first-child,.kart-refresh .layers[data-players="4"] .touch>div:first-child{display:flex;flex-direction:column;align-items:start;max-width:44%}.kart-refresh .layers[data-players="3"] .touch>div:last-child,.kart-refresh .layers[data-players="4"] .touch>div:last-child{max-width:56%}}
+
+.kart-refresh .kart-map{position:absolute;right:.55rem;top:3.3rem;width:clamp(72px,12vw,110px);height:auto;padding:3px;border-radius:12px;background:#10232bc9;border:1px solid #ffffff40;pointer-events:none}
+@media(pointer:coarse){.kart-refresh .kart-map{top:5.7rem;width:76px}}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:430px){.kart-refresh .kart-map{top:3rem;width:67px}}
+
+/* My-Kart visual polish, isolated from other arcade games. */
+.kart-refresh .field{border-color:#7896a3;border-radius:12px;box-shadow:0 12px 36px #07131d66,inset 0 0 0 1px #ffffff18}
+.kart-refresh .hud span{background:linear-gradient(155deg,#264655ed,#101b2af2);border:1px solid #c1e7f44d;box-shadow:0 3px 12px #07121e66;font-weight:850}
+.kart-refresh .hud span:first-child{border-left:3px solid #f8cb69;color:#fff4d8}
+.kart-refresh .hud span:nth-child(2){color:#baf3ed}
+.kart-refresh .banner{color:#fff1bc;text-shadow:0 3px 0 #79442a,0 6px 20px #000b;font-style:italic}
+.kart-refresh .kart-map{background:#102436d9;border:1px solid #b4e9ef66;border-radius:14px;box-shadow:0 4px 12px #0005}
+.kart-refresh .touch button{background:linear-gradient(150deg,#304f60e6,#111e2be8);border-color:#c3e4ed91;box-shadow:0 3px 0 #101b25b3}
+.kart-refresh .touch button[data-held]{background:#f4c778;color:#181d20;box-shadow:none}

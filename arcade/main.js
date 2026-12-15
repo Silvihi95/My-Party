@@ -18,6 +18,7 @@ const settings=$('setup'), field=$('field'), options={};
 let module,live,input,audio,comment,motion,showcase,paused=false,raf,last,afterResult,contextPause=false;
 const racing=['kart','ski','snowboard'].includes(id);
 if(racing)document.body.classList.add('racing');
+if(id==='kart')document.body.classList.add('kart-refresh');
 const preferences=saved(id+'.settings',{});
 function addSetting({name,label,values,initial,when}){
   const container=document.createElement('label'), select=document.createElement('select');container.className='setting';
@@ -58,7 +59,7 @@ function start(){
       motion=motionSteering({sensitivity:+config.sensitivity,deadzone:+config.deadzone,announce:showMotion});
       void motion.enable();
     }
-    input=controls({motion,automaticGas:id==='kart'&&config.autoGas==='1'});audio=sound(Number(config.volume),module.music);
+    input=controls({motion,automaticGas:id==='kart'&&config.autoGas==='1',joystick:id==='kart'&&config.touchStyle!=='arrows'});audio=sound(Number(config.volume),module.music);
     comment=commentator(id,field,$('result-comment'),audio,config.speech==='1',deck);paused=false;contextPause=false;
     voiceButton(config.speech==='1');
     $('pause').textContent='Pause';$('pause').setAttribute('aria-pressed','false');
@@ -71,9 +72,9 @@ function start(){
 const motionMessage={
   permission:'Sensorfreigabe abfragen. Die Tasten sind bereits benutzbar.',
   waiting:'Warte auf einen Neigungswert. Halte das Gerät in der Spielposition.',
-  denied:'Sensorzugriff abgelehnt. Lenke mit den Tasten oder dem Gamepad.',
-  unsupported:'Bewegungssensoren fehlen. Lenke mit den Tasten oder dem Gamepad.',
-  missing:'Keine Sensordaten. Lenke mit den Tasten oder dem Gamepad.'
+  denied:'Sensorzugriff abgelehnt. Lenke per Touch oder Gamepad.',
+  unsupported:'Bewegungssensoren fehlen. Lenke per Touch oder Gamepad.',
+  missing:'Keine Sensordaten. Lenke per Touch oder Gamepad.'
 };
 function showMotion(state){
   $('game').dataset.tilt=state;
@@ -108,7 +109,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').cat
 try{
   module=await loaders[id]();
   for(const option of [...module.settings,...(racing?motionSettings:[]),
-    ...(id==='kart'?[{name:'autoGas',label:'Beschleunigung',values:[['0','Manuell'],['1','Automatisch · Person 1']]}]:[]),
+    ...(id==='kart'?[{name:'autoGas',label:'Beschleunigung',values:[['0','Manuell'],['1','Automatisch · Person 1']],initial:matchMedia('(pointer:coarse)').matches?'1':'0'}]:[]),
     {name:'quality',label:'Grafikqualität',values:[['low','Sparsam'],['medium','Ausgewogen'],['high','Hoch']],initial:'medium'},
     {name:'speech',label:'Gesprochene Kommentare',values:[['1','An'],['0','Aus']],initial:'1'},
     {name:'volume',label:'Lautstärke',values:[['0','Aus'],['0.3','Leise'],['0.65','Mittel'],['1','Laut']],initial:'0.3'}])addSetting(option);

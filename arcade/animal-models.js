@@ -271,12 +271,18 @@ const makers={
       plate(chassis,tape,side*.833,.681,.18,.018,.35,.17);
       plate(chassis,color,side*.77,.978,.59,.56,.056,.93).rotation.z=side*.31;
       plate(chassis,crease,side*.76,.478,-.934,.19,.25,.25);
+      // Folded corrugation, parcel straps and paw-print details.
+      for(let k=0;k<8;k++)plate(chassis,crease,side*.832,.49,-.82+k*.23,.012,.035,.11);
+      for(const z of [-.65,.62])plate(chassis,tape,side*.838,.715,z,.016,.43,.085);
+      ellipse(chassis,crease,side*.85,.68,-.46,.014,.085,.092);
+      for(const [dy,dz] of [[.10,-.09],[.135,0],[.10,.09]])ellipse(chassis,crease,side*.85,.68+dy,-.46+dz,.014,.032,.033);
     }
     for(const end of [-1,1]){
       plate(chassis,color,0,.702,end*1.102,1.56,.52,.085);
       plate(chassis,tape,.23,.76,end*1.153,.155,.38,.012).rotation.z=-.1;
       badge(chassis,a.id==='luigi'?'MOND':'EXPRESS',a.id==='luigi'?'#52436b':'#9e5633',-.23,.73,end*1.158,.62,end);
       plate(chassis,metal,0,.41,end*1.27,1.48,.105,.13);
+      for(let k=0;k<5;k++)plate(chassis,crease,.48+k*.035,.57,end*1.151,.014,.11,.015);
     }
     return {seat:.99,z:-.22,style:'carton'};
   },

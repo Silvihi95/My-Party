@@ -30,8 +30,10 @@ export function drive(driver,input,track,dt,assist){
   const driveSpeed=driver.kart.top*(off?.61:1)*(driver.boost>0?1.31:1)*(driver.hit>0?.77:1);
   const acceleration=input.gas*driver.kart.power+Number(driver.boost>0)*21-input.brake*47-(speed>0?2.5+.0033*speed*speed:0)-(off?speed*.40:0);
   driver.speed=clamp(speed+acceleration*dt,0,Math.max(driveSpeed,speed-dt*(off?17:12)));
-  const guide=assist?(-driver.offset*.041-driver.heading*.63+t.turn*speed*.21):0;
-  const rotation=input.steer*driver.kart.turn*(.52+Math.min(1,speed/29)*.48)*(drifting?.91:1)+guide;
+  const comfort=assist==='2', assisted=assist===true||assist==='1'||comfort;
+  const steer=comfort?(driver.filteredSteer=approach(driver.filteredSteer||0,input.steer,12,dt)):input.steer;
+  const guide=comfort?(-driver.offset*.12-driver.heading*2.15+t.turn*speed*.72)*(1-Math.abs(steer)*.45):assisted?(-driver.offset*.041-driver.heading*.63+t.turn*speed*.21):0;
+  const rotation=steer*driver.kart.turn*(.52+Math.min(1,speed/29)*.48)*(drifting?.91:1)+guide;
   const forward=Math.cos(driver.heading)*driver.speed;
   driver.heading=clamp(driver.heading+(rotation*Math.min(1,speed/5)-t.turn*forward*.72)*dt,-1.15,1.15);
   driver.slip=approach(driver.slip,Math.sin(driver.heading)*driver.speed*(drifting?1.37:1),drifting?2.2:driver.kart.grip,dt);

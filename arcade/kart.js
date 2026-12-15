@@ -1,7 +1,7 @@
 import {T,box,sphere,cylinder,coat,glow,piece,pathShape,silhouette,canvasStage,perspective,follow,spray} from './world.js';
 import {circuits,kartWorld,trackFor} from './kart-track.js';
 import {controlsAI,drive,driverAt,karts,raceOrder} from './kart-physics.js';
-import {clamp,fixed,hud,mod,record,saved,timeText} from './core.js';
+import {approach,clamp,fixed,hud,mod,record,saved,timeText} from './core.js';
 import {itemName,raceItems} from './race-items.js';
 import {itemGraphics} from './item-graphics.js';
 import {raceEvents,racePlaces} from './race-comments.js';
@@ -17,12 +17,14 @@ export const settings=[
  {name:'kart',label:'Fahrer und Fahrzeug',values:[...animals.map(a=>[a.id,a.name+' · '+a.vehicle]),
   ...karts.map((k,i)=>[i,k.driver+' · '+k.name+' (klassisch)'])],initial:'mario'},
  {name:'items',label:'Überraschungsboxen',values:[['regular','Klassisches Rennen'],['chaos','Arcade-Chaos'],['off','Ohne Items']],initial:'regular',when:c=>c.mode!=='time'},
- {name:'assist',label:'Fahrhilfe',values:[['1','Leichte Lenkhilfe'],['0','Manuell']]}
+ {name:'assist',label:'Fahrhilfe',values:[['2','Komfort · Kurvenhilfe'],['1','Leichte Lenkhilfe'],['0','Manuell']],initial:'2'},
+ {name:'touchStyle',label:'Touch-Lenkung',values:[['stick','Analog-Joystick'],['arrows','Pfeile']]},
+ {name:'camera',label:'Rennkamera',values:[['close','Dynamisch'],['wide','Übersicht']]}
 ];
 export const help=[
  'Gas geben, Kurven anbremsen und dabei auf der Strecke bleiben. Mit Drift plus Lenkung lädt sich der Turbo. Beim Loslassen zündet er. In Rennen liefern Überraschungsboxen Turbo, Schild, Wurf- und andere Items. Im Chaos stehen mehr Boxen auf der Strecke. Zeitfahren bleibt ohne Items.',
  'Person 1: Pfeile und rechte Umschalttaste zum Driften. Eingabe oder Punkt setzt ein Item nach vorn ein. Schrägstrich oder Komma wirft es nach hinten. Person 2: WASD, linke Umschalttaste, Leertaste/Z und Q/X. Person 3: IJKL, U, O/N und P/M. Person 4: TFGH, R, Y/B und V/C.',
- 'Mit Neigungslenkung steuert Person 1 durch Kippen des Smartphones. Halte es in Spielposition und tippe bei Bedarf auf Kalibrieren. Automatisches Gas ist separat zuschaltbar und setzt beim Bremsen aus.',
+ 'Der analoge Touch-Joystick lässt sich fein dosieren. Mit Neigungslenkung steuert Person 1 durch Kippen des Smartphones. Halte es in Spielposition und tippe bei Bedarf auf Kalibrieren. Automatisches Gas ist separat zuschaltbar und setzt beim Bremsen aus.',
  'Gamepad: Analogstick, rechter Trigger Gas, linker Trigger Bremse, X/Quadrat Drift. A/Kreuz oder R1 wirft nach vorn, B/Kreis oder L1 nach hinten. Auf Touchscreens wählst du Item ↑ oder Item ↓ im eigenen Bildausschnitt. Schild, Turbo und Impuls wirken ohne Wurfrichtung.'
 ];
 const base=pathShape([[-.72,-1.34],[.72,-1.34],[.88,-.77],[.65,.77],[.43,1.52],[-.43,1.52],[-.65,.77],[-.88,-.77]],.15);
@@ -77,13 +79,25 @@ export const showcase={setting:'kart',mount:(host,select,config)=>characterShowc
     build:scene=>animal?animalKart(scene,animal):model(scene,{kart},Number(id)||0)};
 })};
 
+// A compact overview of the actual course, including the live racer positions.
+function raceMap(tile,track,drivers){
+  const ns='http://www.w3.org/2000/svg', make=(name,attrs)=>{const el=document.createElementNS(ns,name);for(const [key,value] of Object.entries(attrs))el.setAttribute(key,value);return el;};
+  const samples=Array.from({length:120},(_,i)=>track.at(track.length*i/120));
+  const minX=Math.min(...samples.map(p=>p.x)),maxX=Math.max(...samples.map(p=>p.x)),minZ=Math.min(...samples.map(p=>p.z)),maxZ=Math.max(...samples.map(p=>p.z));
+  const scale=76/Math.max(maxX-minX,maxZ-minZ,1),pos=p=>[48+(p.x-(minX+maxX)/2)*scale,48+(p.z-(minZ+maxZ)/2)*scale];
+  const svg=make('svg',{viewBox:'0 0 96 96',class:'kart-map','aria-hidden':'true'}),path=make('path',{d:samples.map((p,i)=>(i?'L':'M')+pos(p).join(' ')).join(' ')+'Z',fill:'none',stroke:'#dbe9eb','stroke-width':3,'stroke-linejoin':'round'});
+  svg.append(path);const start=pos(samples[0]);svg.append(make('rect',{x:start[0]-3,y:start[1]-3,width:6,height:6,fill:'#fff',stroke:'#13232e','stroke-width':1}));
+  const dots=drivers.map(d=>make('circle',{r:d.player==null?2.3:4,fill:d.player==null?'#ed9f71':'#76f7bc',stroke:'#10232b','stroke-width':1}));
+  svg.append(...dots.slice(1),dots[0]);tile.append(svg);
+  return ()=>drivers.forEach((d,i)=>{const [x,y]=pos(track.at(d.progress,d.offset));dots[i].setAttribute('cx',x);dots[i].setAttribute('cy',y);});
+}
 export function create({config,field,input,audio,comment,end,heading,prompt,interrupted}){
   const mode=config.mode, people=mode==='time'?1:+config.players, rounds=mode==='cup'?circuits.length:1, lapLimit=mode==='race'?3:2;
   const points=new Array(mode==='time'?1:Math.max(6,people)).fill(0);
   const enabled=mode!=='time'&&config.items!=='off',chaos=enabled&&config.items==='chaos';
   const league=chaos?'.chaos':config.items==='off'&&mode!=='time'?'.no-items':'';
   const playerOf=racer=>racer?.player;
-  let scene,stage,track,cameras,modelList,drivers,power,art,placings,tiles,event,stageNumber=0,elapsed,updates,finished,buzzer,particles,effects;
+  let scene,stage,track,cameras,modelList,drivers,power,art,placings,tiles,maps,event,stageNumber=0,elapsed,updates,finished,buzzer,particles,effects;
   function boot(){
     art?.dispose();stage?.dispose();field.replaceChildren();
     const index=mode==='cup'?stageNumber:+config.track;
@@ -96,6 +110,7 @@ export function create({config,field,input,audio,comment,end,heading,prompt,inte
     cameras=Array.from({length:people},()=>perspective(65));tiles=hud(field,people);
     for(let i=0;i<people;i++)input.buttons(tiles[i].element,i,[[['links','Links','◀'],['rechts','Rechts','▶'],['bremse','Bremse','−']],[
       ['aktion','Drift','Drift'],...(enabled?[['item','Item nach vorn','◆↑'],['zurueck','Item nach hinten','◆↓']]:[]),['gas','Gas','+']]]);
+    maps=people===1?[raceMap(tiles[0].element,track,drivers)]:[];
     power=raceItems({style:'kart',length:track.length,width:s=>track.at(s).width,distance:r=>r.progress,lane:r=>r.offset,
       enabled,chaos,seed:Math.floor(Math.random()*2**31),onEvent:raceEvents(audio,comment,playerOf)});
     art=enabled?itemGraphics(scene,power,track.at,'kart'):null;
@@ -137,7 +152,7 @@ export function create({config,field,input,audio,comment,end,heading,prompt,inte
         d.itemHeld=forward;d.backHeld=back;
       }else power.aiUse(d,drivers,track.at(d.progress+8).turn,+config.difficulty);
       const wasDrifting=d.drift;
-      const wall=drive(d,c,track,dt,human&&config.assist==='1');
+      const wall=drive(d,c,track,dt,human?config.assist:'0');
       if(human&&wall&&elapsed>(d.wallAt||0)){d.wallAt=elapsed+1.1;audio.fx('hit');comment.react('crash',d.player);}
       if(wasDrifting&&!d.drift&&d.boost>0&&human){
         audio.fx('boost');
@@ -175,17 +190,33 @@ export function create({config,field,input,audio,comment,end,heading,prompt,inte
       m.body.rotation.z=clamp(d.slip*.008,-.15,.15);
       if(m.animate)m.animate(dt,{speed:d.speed,lean:clamp(d.slip*.069,-1,1),hit:d.hit});
       else m.head.rotation.z=m.body.rotation.z*.4;
-      if(effects>.035&&(d.drift||d.boost>0))particles.emit(p.x-p.tx*1.6,p.y+.36,p.z-p.tz*1.6,p.tx,p.tz,d.drift?3:2,d.boost?0xf28649:0xefcfac);
+      if(effects>.035){
+        const off=Math.abs(d.offset)>p.width-.5;
+        if(d.drift||d.boost>0||off&&d.speed>9){
+          const tint=d.boost>0?0x72dbff:d.drift?(d.charge>.65?0xffb34c:0xffe3ab):event.snow?0xe5f8ff:event.land==='lava'?0xb29c92:0xd9bd86;
+          particles.emit(p.x-p.tx*1.6,p.y+.28,p.z-p.tz*1.6,p.tx,p.tz,d.boost>0?4:3,tint);
+          if(config.quality!=='low'&&d.drift)for(const side of [-1,1])particles.emit(p.x-p.tx*.9+p.nx*side*.8,p.y+.12,p.z-p.tz*.9+p.nz*side*.8,p.tx,p.tz,1,tint);
+        }
+      }
       m.flash.visible=d.boost>0;m.flash.scale.setScalar(.85+Math.sin(elapsed*48)*.24);m.shield.visible=d.shield>0;
       for(const wheel of m.wheels){wheel.spinner.rotation.y+=d.speed*dt*2.7;if(wheel.z>0)wheel.hub.rotation.y=-d.heading*.27;}
-      if(d.player!=null){const camera=cameras[d.player];camera.fov=65+Math.min(9,d.speed*.12)+(d.boost>0?4:0);camera.updateProjectionMatrix();
-        follow(camera,p.x,p.y,p.z,p.tx,p.tz,dt,{distance:8.2,height:4.15,look:12});}
+      if(d.player!=null){const camera=cameras[d.player],portrait=tiles[d.player].element.clientWidth<tiles[d.player].element.clientHeight;
+        const wide=config.camera==='wide', speed=d.speed/d.kart.top;
+        const fov=(portrait?78:60)+(wide?7:0)+Math.min(8,speed*7)+(d.boost>0?3:0);
+        camera.fov=approach(camera.fov,fov,4,dt);camera.updateProjectionMatrix();
+        const ahead=track.at(d.progress+Math.max(4,d.speed*.22));
+        const direction=new T.Vector3(p.tx*.8+ahead.tx*.2,0,p.tz*.8+ahead.tz*.2).normalize();
+        const target=new T.Vector3(p.x-direction.x*(wide?12:9.4),p.y+(wide?6.6:4.8)+(portrait?1.2:0),p.z-direction.z*(wide?12:9.4));
+        const look=new T.Vector3(p.x+direction.x*9,p.y+1.15,p.z+direction.z*9);
+        if(!camera.userData.target){camera.position.copy(target);camera.userData.target=look.clone();}
+        else{camera.position.lerp(target,1-Math.exp(-dt*9));camera.userData.target.lerp(look,1-Math.exp(-dt*10));}
+        camera.lookAt(camera.userData.target);}
     }
     art?.draw(elapsed);
     updates+=dt;
     if(updates>.075){
       updates=0;const order=[...drivers].sort(raceOrder),best=saved('kart.lap.'+event.name+league,null);
-      placings(order,elapsed);
+      placings(order,elapsed);maps.forEach(map=>map());
       tiles.forEach((tile,i)=>{const d=drivers[i], item=itemName(d.item)|| (d.drift?'Drift '+Math.round(d.charge*100)+' %':d.boost>0?'TURBO':'');
         tile.show([`${mode==='time'?'Zeit':`${order.indexOf(d)+1}. Platz`} · Runde ${Math.min(lapLimit,d.lap+1)}/${lapLimit}`,
           `${Math.round(d.speed*3.6)} km/h${item?' · '+item:''}`,`${timeText(Math.max(0,elapsed))}${best?' · PB '+timeText(best):''}`],
