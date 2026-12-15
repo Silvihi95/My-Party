@@ -1,1 +1,306 @@
+<!doctype html>
+<html lang="de">
 
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#130e24">
+    <title>My-Karaoke · My-Party</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: radial-gradient(ellipse at 15% 0%, #48235c, transparent 55%), radial-gradient(ellipse at 90% 30%, #123b55, transparent 55%), #100d20;
+            color: #fff;
+            font: 16px system-ui, sans-serif;
+            min-height: 100dvh
+        }
+
+        main {
+            max-width: 1000px;
+            margin: auto;
+            padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left))
+        }
+
+        a {
+            color: #d9b8ff
+        }
+
+        h1 {
+            font-size: clamp(34px, 7vw, 65px);
+            margin: 8px 0;
+            background: linear-gradient(100deg, #ff9adf, #b6a0ff, #78eaff);
+            background-clip: text;
+            color: transparent
+        }
+
+        h2 {
+            font-size: 19px;
+            margin: 0 0 12px
+        }
+
+        .muted,
+        small {
+            color: #c7bddb
+        }
+
+        .panel {
+            background: #211b37e8;
+            border: 1px solid #ffffff20;
+            border-radius: 20px;
+            padding: 18px;
+            margin: 14px 0;
+            box-shadow: 0 12px 40px #0003
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+            gap: 12px
+        }
+
+        label {
+            display: block;
+            margin: 10px 0 5px;
+            color: #ddd3ec
+        }
+
+        input,
+        select,
+        button {
+            font: inherit;
+            color: inherit;
+            border: 1px solid #ffffff30;
+            background: #35294e;
+            border-radius: 12px;
+            padding: 12px;
+            max-width: 100%;
+            min-height: 44px
+        }
+
+        input[type=file],
+        select,
+        input[type=text] {
+            width: 100%
+        }
+
+        button {
+            cursor: pointer;
+            touch-action: manipulation
+        }
+
+        button:disabled {
+            opacity: .45;
+            cursor: default
+        }
+
+        button.primary {
+            background: linear-gradient(110deg, #a52c9a, #6251ce);
+            font-weight: bold
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible {
+            outline: 3px solid #8ce8ff
+        }
+
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 12px 0
+        }
+
+        .stage {
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+            background: radial-gradient(ellipse at 50% 0%, #71318a66, transparent 70%), #151126
+        }
+
+        .stage:before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: linear-gradient(115deg, transparent 30%, #ff7ac813 42%, transparent 55%, #64dbff14 72%, transparent 85%);
+            animation: lights 8s ease-in-out infinite alternate
+        }
+
+        @keyframes lights {
+            to {
+                transform: translateX(15%)
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            .stage:before {
+                animation: none
+            }
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            gap: 8px;
+            flex-wrap: wrap
+        }
+
+        .stats strong {
+            display: block;
+            font-size: 26px;
+            color: #9beaff
+        }
+
+        .lyrics {
+            position: relative;
+            min-height: 78px;
+            display: grid;
+            place-items: center;
+            font-size: clamp(20px, 4vw, 36px);
+            font-weight: 700;
+            color: #fff
+        }
+
+        .next {
+            min-height: 24px;
+            color: #b8aaca
+        }
+
+        canvas {
+            width: 100%;
+            height: 160px;
+            background: #100c20;
+            border-radius: 12px;
+            display: block;
+            margin: 12px 0
+        }
+
+        progress {
+            width: 100%;
+            accent-color: #e57ad9
+        }
+
+        #status {
+            min-height: 24px;
+            color: #f8bcfa
+        }
+
+        #silence {
+            font-size: 24px;
+            color: #ffdc90;
+            font-weight: bold
+        }
+
+        ol {
+            padding-left: 24px
+        }
+
+        details {
+            margin-top: 12px
+        }
+
+        pre {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere
+        }
+
+        @media(orientation:landscape) and (max-height:550px) {
+            main {
+                padding-top: 8px
+            }
+
+            h1 {
+                font-size: 32px
+            }
+
+            .panel {
+                padding: 10px;
+                margin: 8px 0
+            }
+
+            canvas {
+                height: 100px
+            }
+
+            .lyrics {
+                min-height: 42px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main><a href="../../index.html">← My-Party</a>
+        <h1>🎤 My-Karaoke</h1>
+        <p class="muted">Deine Stimme. Deine Bühne. Dein Moment.</p>
+        <section class="panel">
+            <h2>1 · Bühne vorbereiten</h2>
+            <div class="grid">
+                <div><label for="mode">Spielmodus</label><select id="mode">
+                        <option value="karaoke">Karaoke</option>
+                        <option value="gap">Sing weiter!</option>
+                    </select><label for="players">Spielerzahl (nacheinander)</label><select id="players">
+                        <option>1</option>
+                        <option>2</option>
+                        <option>3</option>
+                        <option>4</option>
+                    </select>
+                    <div id="names"></div>
+                </div>
+                <div><label for="song">Musikdatei (lokal)</label><input id="song" type="file"
+                        accept="audio/*,.mp3,.m4a,.wav,.ogg"><label for="lrc">Synchronisierter Liedtext (.lrc,
+                        optional)</label><input id="lrc" type="file" accept=".lrc,.txt"><label for="ref">Referenzmelodie
+                        (.json, optional)</label><input id="ref" type="file" accept=".json"><button id="demo"
+                        style="margin-top:10px">Demo: eigene Tonleiter laden</button></div>
+            </div>
+            <p id="loaded" class="muted">Noch kein Lied ausgewählt.</p>
+            <details>
+                <summary>Referenzformat & Hinweise</summary>
+                <p>Für echte Tonhöhenpunkte braucht das Lied eine passende Melodie-Datei. MIDI-Noten: 60 = C4, 69 = A4.
+                    Zeiten in Sekunden, nicht überlappend. Beispiel:</p>
+                <pre>[{"start":0,"end":1,"midi":60},{"start":1,"end":2,"midi":62}]</pre>
+                <p>LRC-Beispiel: [00:01.00] Eigener Liedtext. Nutze nur Dateien, für die du die nötigen Rechte hast.
+                    Musik und Mikrofon werden nicht hochgeladen. Kopfhörer verhindern, dass die Musik selbst als Gesang
+                    erkannt wird.</p>
+            </details>
+        </section>
+        <section class="panel stage">
+            <div class="stats">
+                <div><small>Spieler</small><strong id="who">–</strong></div>
+                <div><small>Tonhöhe</small><strong id="pitch">–</strong></div>
+                <div><small>Treffer</small><strong id="score">–</strong></div>
+            </div><canvas id="chart" aria-label="Tonhöhenverlauf und Referenznoten"></canvas>
+            <div id="silence" aria-live="polite"></div>
+            <div class="lyrics" id="line">Bereit für deinen Auftritt?</div>
+            <div class="next" id="next"></div><progress id="progress" max="1" value="0"></progress>
+            <div id="clock">0:00 / 0:00</div>
+            <div class="buttons" style="justify-content:center"><button id="mic">🎙 Mikrofon aktivieren</button><button
+                    id="start" class="primary" disabled>▶ Start</button><button id="pause"
+                    disabled>Pause</button><button id="stop" disabled>Abbrechen</button><button id="off" disabled>Mikro
+                    aus</button></div>
+            <p id="status" role="status">Mikrofon optional für freies Karaoke.</p><small>Bei „Sing weiter!“ läuft der
+                Song stumm weiter. Ohne Referenz gibt es keine automatische Gesangsbewertung.</small>
+        </section>
+        <section class="panel">
+            <h2>🏆 Ergebnis & Rekorde</h2>
+            <ol id="results"></ol>
+            <p id="record" class="muted">Noch kein bewerteter Auftritt.</p><button id="reset">Neue Runde</button>
+        </section><audio id="audio" preload="metadata"></audio>
+    </main>
+    <script>
+        'use strict'; const $ = id => document.getElementById(id), audio = $('audio'), canvas = $('chart'), ctx = canvas.getContext('2d'); let url = '', songKey = '', lyrics = [], notes = [], stream = null, ac = null, analyser = null, source = null, buffer = null, running = false, paused = false, turn = 0, results = [], gaps = [], trace = [], hit = 0, total = 0, lastTime = 0, lastSample = -1, currentMidi = null, raf = 0, roundNames = [], roundMode = 'karaoke', requesting = false; const status = t => $('status').textContent = t; const names = () => { let old = [...$('names').querySelectorAll('input')].map(x => x.value); $('names').replaceChildren(); for (let i = 0; i < Number($('players').value); i++) { let l = document.createElement('label'), x = document.createElement('input'); x.type = 'text'; x.maxLength = 24; x.value = old[i] || `Spieler ${i + 1}`; l.textContent = `Name ${i + 1}`; l.append(x); $('names').append(l) } }; names(); $('players').onchange = names; function controls() { const busy = running || paused; for (const id of ['song', 'lrc', 'ref', 'demo', 'mode', 'players', 'reset']) $(id).disabled = busy; for (const x of $('names').querySelectorAll('input')) x.disabled = busy; $('start').disabled = busy || !url || !Number.isFinite(audio.duration) || results.length >= Number($('players').value); $('pause').disabled = !busy; $('pause').textContent = paused ? 'Weiter' : 'Pause'; $('stop').disabled = !busy; $('mic').disabled = !!stream || requesting; $('off').disabled = !stream } function resetRound() { if (running || paused) return; turn = 0; results = []; trace = []; hit = total = 0; $('results').replaceChildren(); $('score').textContent = '–'; $('who').textContent = '–'; $('line').textContent = 'Bereit für deinen Auftritt?'; $('next').textContent = ''; $('progress').value = 0; controls(); showRecord() } $('reset').onclick = resetRound; $('players').addEventListener('change', resetRound); $('mode').onchange = resetRound; function setSong(blob, name, key) { if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(blob); audio.src = url; songKey = key; lyrics = []; notes = []; $('lrc').value = ''; $('ref').value = ''; $('loaded').textContent = name; resetRound(); status('Musik wird geladen…'); controls() } $('song').onchange = () => { const f = $('song').files[0]; if (f) setSong(f, f.name, `${f.name}:${f.size}:${f.lastModified}`) }; audio.onloadedmetadata = () => { controls(); status('Musik bereit. Mikrofon optional aktivieren.') }; audio.onerror = () => { status('Diese Audiodatei kann der Browser nicht abspielen.'); controls() }; $('lrc').onchange = async () => { try { const f = $('lrc').files[0]; if (!f) return; const s = await f.text(); lyrics = []; for (const line of s.split(/\r?\n/)) { const matches = [...line.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)]; for (const m of matches) lyrics.push({ t: Number(m[1]) * 60 + Number(m[2]), text: line.replace(/\[\d+:\d+(?:\.\d+)?\]/g, '').trim() }) } lyrics.sort((a, b) => a.t - b.t); resetRound(); status(`${lyrics.length} Textzeilen geladen.`) } catch { status('Liedtext konnte nicht gelesen werden.') } }; $('ref').onchange = async () => { try { const f = $('ref').files[0]; if (!f) return; const data = JSON.parse(await f.text()); if (!Array.isArray(data) || !data.length || data.length > 50000 || !data.every(n => n && Number.isFinite(n.start) && Number.isFinite(n.end) && Number.isFinite(n.midi) && n.start >= 0 && n.end > n.start && n.midi >= 36 && n.midi <= 84)) throw Error(); data.sort((a, b) => a.start - b.start); if (data.some((n, i) => i && n.start < data[i - 1].end)) throw Error(); notes = data; resetRound(); status(`${notes.length} Referenznoten geladen.`) } catch { notes = []; resetRound(); status('Ungültige Referenzdatei. Bitte Format prüfen.') } };
+        $('demo').onclick = () => { const rate = 22050, seq = [60, 62, 64, 65, 67, 69, 71, 72, 72, 71, 69, 67, 65, 64, 62, 60], dur = 1.2, len = Math.round(rate * dur * seq.length), ab = new ArrayBuffer(44 + len * 2), v = new DataView(ab); const str = (p, s) => [...s].forEach((c, i) => v.setUint8(p + i, c.charCodeAt(0))); str(0, 'RIFF'); v.setUint32(4, 36 + len * 2, true); str(8, 'WAVE'); str(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, len * 2, true); for (let i = 0; i < len; i++) { let t = i / rate, k = Math.min(seq.length - 1, Math.floor(t / dur)), p = t - k * dur, f = 440 * 2 ** ((seq[k] - 69) / 12), env = Math.max(0, Math.min(1, p / .04, (dur - p) / .12)); v.setInt16(44 + i * 2, Math.round(7500 * env * Math.sin(2 * Math.PI * f * p)), true) } setSong(new Blob([ab], { type: 'audio/wav' }), 'Demo · Tonleiter', 'demo-scale-v1'); $('song').value = ''; notes = seq.map((m, i) => ({ start: i * dur, end: (i + 1) * dur, midi: m })); lyrics = seq.map((m, i) => ({ t: i * dur, text: ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Ti', 'Do'][[60, 62, 64, 65, 67, 69, 71, 72].indexOf(m)] })); };
+        $('mic').onclick = async () => { requesting = true; controls(); try { if (!navigator.mediaDevices?.getUserMedia) throw Error('Mikrofon benötigt HTTPS oder localhost.'); ac = new (window.AudioContext || window.webkitAudioContext)(); await ac.resume(); stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false } }); source = ac.createMediaStreamSource(stream); analyser = ac.createAnalyser(); analyser.fftSize = 2048; source.connect(analyser); buffer = new Float32Array(analyser.fftSize); status('Mikrofon aktiv. Bitte Kopfhörer nutzen.') } catch (e) { closeMic(); status('Mikrofon nicht verfügbar: ' + e.message) } finally { requesting = false; controls() } }; function closeMic() { stream?.getTracks().forEach(t => t.stop()); if (ac) ac.close().catch(() => { }); stream = ac = analyser = source = buffer = null; currentMidi = null; controls() } $('off').onclick = () => { closeMic(); status('Mikrofon ausgeschaltet.') }; window.addEventListener('pagehide', () => { audio.pause(); audio.muted = false; closeMic() });
+        function detect() { if (!analyser) return null; analyser.getFloatTimeDomainData(buffer); let rms = Math.sqrt(buffer.reduce((s, x) => s + x * x, 0) / buffer.length); if (rms < .012) return null; let min = Math.floor(ac.sampleRate / 1100), max = Math.min(Math.floor(ac.sampleRate / 75), buffer.length / 2 | 0), best = 0, bestLag = 0, prev = 0, up = false; for (let lag = min; lag <= max; lag++) { let sum = 0, a = 0, b = 0; for (let i = 0; i < buffer.length - max; i += 2) { let x = buffer[i], y = buffer[i + lag]; sum += x * y; a += x * x; b += y * y } let c = sum / Math.sqrt(a * b || 1); if (c < prev && up && prev > .82) { bestLag = lag - 1; break } if (c > best) { best = c; bestLag = lag } up = c > prev; prev = c } if (!bestLag || best < .65 && prev < .65) return null; return 69 + 12 * Math.log2(ac.sampleRate / bestLag / 440) } const noteName = m => ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'H'][(Math.round(m) % 12 + 12) % 12] + (Math.floor(Math.round(m) / 12) - 1); function target(t) { let lo = 0, hi = notes.length; while (lo < hi) { let mid = (lo + hi) >> 1; if (notes[mid].start <= t) lo = mid + 1; else hi = mid } let n = notes[lo - 1]; return n && t < n.end ? n : null } function makeGaps() { let arr = []; for (let t = 3 + Math.random() * 3; t < audio.duration - 3;) { let end = Math.min(t + 2.5 + Math.random() * 2, audio.duration - 1); arr.push([t, end]); t = end + 5 + Math.random() * 5 } return arr } function fmt(t) { return `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}` }
+        $('start').onclick = async () => { if (!url || running || paused) return; if (turn === 0) { roundNames = [...$('names').querySelectorAll('input')].map((x, i) => x.value.trim() || `Spieler ${i + 1}`); roundMode = $('mode').value; gaps = roundMode === 'gap' ? makeGaps() : [] } hit = total = 0; trace = []; lastTime = 0; lastSample = -1; audio.currentTime = 0; audio.muted = false; running = true; $('who').textContent = roundNames[turn]; $('score').textContent = '–'; controls(); try { await audio.play(); status(notes.length ? 'Bewertung nach Tonhöhe und Timing.' : 'Freies Karaoke ohne automatische Punkte.') } catch (e) { running = false; controls(); status('Wiedergabe fehlgeschlagen: ' + e.message) } }; $('pause').onclick = async () => { if (running) { running = false; paused = true; audio.pause(); audio.muted = false } else if (paused) { paused = false; running = true; lastTime = audio.currentTime; try { await audio.play() } catch { running = false; paused = true; status('Wiedergabe konnte nicht fortgesetzt werden.') } } controls() }; $('stop').onclick = () => { running = paused = false; audio.pause(); audio.muted = false; audio.currentTime = 0; $('silence').textContent = ''; $('line').textContent = 'Auftritt abgebrochen.'; controls() }; audio.onended = () => { if (!running && !paused) return; running = paused = false; audio.muted = false; $('silence').textContent = ''; let score = notes.length && total >= .3 ? Math.round(1000 * hit / total) : null; results.push({ name: roundNames[turn], score }); turn++; $('line').textContent = score === null ? 'Auftritt beendet!' : `${score} / 1000 Punkte!`; $('next').textContent = turn < roundNames.length ? 'Nächster Auftritt: ' + roundNames[turn] : 'Die Runde ist beendet!'; let ordered = [...results].sort((a, b) => (b.score ?? -1) - (a.score ?? -1)); $('results').replaceChildren(); for (let r of ordered) { let li = document.createElement('li'); li.textContent = `${r.name} · ${r.score === null ? 'ohne Wertung' : r.score + ' Punkte'}`; $('results').append(li) } if (score !== null) { try { let key = recordKey(); localStorage.setItem(key, String(Math.max(score, Number(localStorage.getItem(key) || 0)))) } catch { } } showRecord(); controls() }; function recordKey() { return 'my-karaoke-v1:' + songKey + ':' + $('mode').value + ':' + JSON.stringify(notes) } function showRecord() { let val = null; try { val = localStorage.getItem(recordKey()) } catch { } $('record').textContent = val === null ? 'Noch kein bewerteter Auftritt für dieses Lied.' : `Persönlicher Rekord: ${val} / 1000 Punkte` }
+        function draw(t) { let w = canvas.clientWidth, h = canvas.clientHeight, d = Math.min(devicePixelRatio || 1, 2); if (canvas.width !== Math.round(w * d) || canvas.height !== Math.round(h * d)) { canvas.width = Math.round(w * d); canvas.height = Math.round(h * d) } ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, w, h); let lo = notes.length ? Math.min(...notes.slice(0, 5000).map(n => n.midi)) - 4 : 48, hi = notes.length ? Math.max(...notes.slice(0, 5000).map(n => n.midi)) + 4 : 84; hi = Math.max(hi, lo + 12); const y = m => Math.max(4, Math.min(h - 4, h - 8 - (m - lo) / (hi - lo) * (h - 16))), x = s => w * .3 + (s - t) * w / 8; ctx.strokeStyle = '#ffffff18'; for (let i = 1; i < 6; i++) { ctx.beginPath(); ctx.moveTo(0, h * i / 6); ctx.lineTo(w, h * i / 6); ctx.stroke() } ctx.fillStyle = '#9561cf'; for (const n of notes) { if (n.end < t - 3 || n.start > t + 6) continue; ctx.fillRect(x(n.start), y(n.midi) - 4, Math.max(3, x(n.end) - x(n.start) - 2), 8) } ctx.strokeStyle = '#8defff'; ctx.lineWidth = 2; ctx.beginPath(); let prev = null; for (const p of trace) { if (p.m === null) { prev = null; continue } if (prev === null || p.t - prev > .2) ctx.moveTo(x(p.t), y(p.m)); else ctx.lineTo(x(p.t), y(p.m)); prev = p.t } ctx.stroke(); ctx.fillStyle = '#ffffff99'; ctx.fillRect(w * .3, 0, 1, h); if (currentMidi !== null) { ctx.fillStyle = '#8defff'; ctx.beginPath(); ctx.arc(w * .3, y(currentMidi), 4, 0, Math.PI * 2); ctx.fill() } }
+        let lastDetect = 0; function loop(now) { raf = requestAnimationFrame(loop); let t = audio.currentTime || 0; if (now - lastDetect > 65) { lastDetect = now; currentMidi = detect(); $('pitch').textContent = currentMidi === null ? '–' : noteName(currentMidi); if (running) { let dt = Math.max(0, Math.min(.15, t - lastTime)); let n = target(t); if (n) { total += dt; if (currentMidi !== null && Math.abs(currentMidi - n.midi) <= .75) hit += dt } $('score').textContent = notes.length && total > 0 && stream ? `${Math.round(100 * hit / total)} %` : '–'; trace.push({ t, m: currentMidi }); trace = trace.filter(p => p.t >= t - 3.5); lastTime = t } } if (running) { let gap = gaps.some(([a, b]) => t >= a && t < b); audio.muted = gap; $('silence').textContent = gap ? '🎤 SING WEITER!' : ''; let idx = -1; for (let i = 0; i < lyrics.length && lyrics[i].t <= t; i++)idx = i; $('line').textContent = gap ? 'Du bist dran!' : idx >= 0 ? lyrics[idx].text : lyrics.length ? 'Gleich geht’s los…' : 'Sing deinen Song!'; $('next').textContent = gap ? '' : lyrics[idx + 1]?.text || ''; if (Number.isFinite(audio.duration)) { $('progress').value = t / audio.duration; $('clock').textContent = fmt(t) + ' / ' + fmt(audio.duration) } } draw(t) } requestAnimationFrame(loop); controls(); showRecord();
+    </script>
+</body>
+
+</html>
