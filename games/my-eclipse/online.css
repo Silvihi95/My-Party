@@ -1,0 +1,27 @@
+#online-menu { margin-top: 16px; }
+#online-menu summary { cursor: pointer; }
+#join-room { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+#online-bar {
+  max-width: 1250px;
+  margin: 0 auto;
+  padding: 12px 16px 0;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+#online-bar[hidden], #invite-link[hidden], #online-notice[hidden] { display: none; }
+#room-code, #invite-link {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #536674;
+  border-radius: 8px;
+  color: inherit;
+  background: #0b1521;
+  font: inherit;
+}
+#room-code { width: min(100%, 16ch); text-transform: uppercase; }
+#invite-link { width: min(100%, 40ch); }
+#active-code { color: #a3f4e4; letter-spacing: .08em; }
+#connection { color: #a7bacb; }
+#online-menu button:disabled { opacity: .65; cursor: wait; }

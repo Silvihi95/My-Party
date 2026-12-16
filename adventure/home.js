@@ -32,7 +32,10 @@ const arcade = Object.entries(arcadeGames).map(([id, game]) => ({title: game.tit
   categories: [6], min: 1, max: game.players, duration: game.minutes, type: 'Sport',
   image: `assets/arcade/${id}.webp`, href: `arcade/index.html?game=${id}`}));
 const karaoke = {title: "My-Karaoke", description: "Sing weiter! · Karaoke mit Notenbalken · Blind Karaoke. Eigene Songs importieren und Gesangsduelle starten.", categories: [0,1,3], min: 1, max: 4, duration: 10, type: "Musik", icon: "🎤", color: "#793f9b", image: "assets/adventure/cover-karaoke.jpg", href: "games/my-karaoke/index.html"};
-const games = [karaoke, ...classic, ...additions, mystery, ...rooms, ...arcade];
+const eclipse = {title: 'Projekt ECLIPSE', description: 'Erkunde einen abgeschotteten Forschungskomplex. Löse die Mission allein oder gemeinsam im Online-Team.',
+  categories: [1,5], min: 1, max: 6, duration: 45, type: 'Rätsel',
+  image: 'games/my-eclipse/intro-lab.jpg', href: 'games/my-eclipse/index.html'};
+const games = [karaoke, ...classic, ...additions, mystery, eclipse, ...rooms, ...arcade];
 const byId = id => document.getElementById(id);
 if (['localhost', '127.0.0.1'].includes(location.hostname)) byId('lobby-link').search = 'emulator=1';
 let category = -1;
@@ -53,6 +56,7 @@ function card(game) {
   node.className = game.classic ? 'card game' : 'card';
   const link = document.createElement('a');
   link.href = game.href;
+  if (game === eclipse && ['localhost', '127.0.0.1'].includes(location.hostname)) link.search = 'emulator=1';
   const cover = document.createElement('div');
   cover.className = 'cover';
   cover.setAttribute('aria-hidden', 'true');
