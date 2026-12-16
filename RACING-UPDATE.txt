@@ -1,0 +1,10 @@
+MY-PARTY RACING 7 – BETA
+Alle Ordner und sw.js ins Hauptverzeichnis des GitHub-Repositories hochladen. Nicht in arcade selbst. Bestehende Ordner zusammenführen.
+Neue Spiele erscheinen automatisch über arcade/catalog.js.
+Ski vs. Snowboard: gemischte Abfahrt.
+Adventure: vier getrennt geladene Etappen, drei Rätsel (Zahlen/Symbole), lokaler Zeitvergleich, bis 4 Personen.
+Die vorhandenen Tiermodelle bleiben erhalten; neue Details sind prozedural, keine komplett neuen professionellen Modelle.
+Die zwei neuen Spielkarten verwenden vorläufig vorhandene Titelbilder.
+Änderungen an world.js wirken auf alle Spiele, die diese gemeinsame 3D-Technik verwenden.
+Browserprüfung blockiert (ERR_BLOCKED_BY_ADMINISTRATOR). Kein echter Gerätetest oder vollständiger Durchlauf. Vor Veröffentlichung lokal testen.
+Keine Firebase- oder Rechtstextänderungen.

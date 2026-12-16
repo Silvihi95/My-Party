@@ -4,11 +4,11 @@ export {T};
 const shapes=new Map(), surfaces=new Map();
 function cached(collection,key,make){if(!collection.has(key))collection.set(key,make());return collection.get(key);}
 export const box=()=>cached(shapes,'box',()=>new T.BoxGeometry());
-export const sphere=()=>cached(shapes,'sphere',()=>new T.SphereGeometry(1,13,9));
-export const cone=()=>cached(shapes,'cone',()=>new T.ConeGeometry(1,1,7));
+export const sphere=()=>cached(shapes,'sphere',()=>new T.SphereGeometry(1,24,16));
+export const cone=()=>cached(shapes,'cone',()=>new T.ConeGeometry(1,1,12));
 export const cylinder=(top=1,bottom=1,segments=12)=>cached(shapes,`cyl:${top}:${bottom}:${segments}`,()=>new T.CylinderGeometry(top,bottom,1,segments));
 export const flat=()=>cached(shapes,'disc',()=>new T.CircleGeometry(1,22).rotateX(-Math.PI/2));
-export const coat=(color,gloss=false)=>cached(surfaces,`${color}:${gloss}`,()=>gloss?new T.MeshPhongMaterial({color,shininess:54,specular:0x57524b}):new T.MeshLambertMaterial({color}));
+export const coat=(color,gloss=false)=>cached(surfaces,`${color}:${gloss}`,()=>gloss?new T.MeshPhongMaterial({color,shininess:35,specular:0x666666}):new T.MeshLambertMaterial({color}));
 export const glow=color=>cached(surfaces,'emissive:'+color,()=>new T.MeshBasicMaterial({color}));
 export function piece(parent,geometry,material,x,y,z,sx=1,sy=sx,sz=sx){
   const mesh=new T.Mesh(geometry,material);mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);parent.add(mesh);return mesh;
@@ -30,16 +30,16 @@ export function bulk(parent,geometry,material,entries){
 export function lighting(background,ground,range=370,night=false){
   const scene=new T.Scene();scene.background=new T.Color(background);
   scene.fog=new T.Fog(background,range*.32,range);
-  scene.add(new T.HemisphereLight(night?0xa9d2ff:0xf7fbff,ground,night?1.8:2.1));
-  const sun=new T.DirectionalLight(night?0xc1bafc:0xffe6c6,night?1.5:2.4);sun.position.set(-50,90,-42);scene.add(sun);
+  scene.add(new T.HemisphereLight(night?0xa9d2ff:0xf7fbff,ground,night?1.5:1.75));
+  const sun=new T.DirectionalLight(night?0xc1bafc:0xffe6c6,night?1.7:2.7);sun.position.set(-50,90,-42);scene.add(sun);
   return scene;
 }
 export function canvasStage(field,scene,quality,interrupted){
   let renderer;
-  try{renderer=new T.WebGLRenderer({antialias:quality==='high',powerPreference:'high-performance'});}
+  try{renderer=new T.WebGLRenderer({antialias:quality!=='low',powerPreference:'high-performance'});}
   catch{throw new Error('Das 3D-Spielfeld benötigt WebGL 2. Öffne das Spiel in einem Browser mit aktivierter Hardwarebeschleunigung.');}
   renderer.outputColorSpace=T.SRGBColorSpace;
-  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.07;
+  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
   renderer.domElement.tabIndex=-1;renderer.domElement.setAttribute('aria-label','Interaktive 3D-Spielansicht');field.prepend(renderer.domElement);
   const lost=event=>{event.preventDefault();interrupted?.();};
   renderer.domElement.addEventListener('webglcontextlost',lost);

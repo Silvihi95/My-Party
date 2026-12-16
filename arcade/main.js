@@ -4,7 +4,7 @@ import {sound} from './audio.js';
 import {commentaryDeck,commentator} from './commentary.js';
 import {motionSettings,motionSteering} from './motion.js';
 const loaders={kart:()=>import('./kart.js'),ski:()=>import('./ski.js'),snowboard:()=>import('./snowboard.js'),
-  minigolf:()=>import('./minigolf.js'),bowling:()=>import('./bowling.js'),airhockey:()=>import('./airhockey.js')};
+  adventure:()=>import('./adventure-race.js'),winterrace:()=>import('./winter-race.js'),minigolf:()=>import('./minigolf.js'),bowling:()=>import('./bowling.js'),airhockey:()=>import('./airhockey.js')};
 const $=id=>document.getElementById(id);
 const query=new URLSearchParams(location.search).get('game');
 const id=Object.hasOwn(arcadeGames,query)?query:'kart';
@@ -16,9 +16,9 @@ $('title').textContent=game.title;$('category').textContent=game.kind;$('tagline
 const status=text=>$('status').textContent=text;
 const settings=$('setup'), field=$('field'), options={};
 let module,live,input,audio,comment,motion,showcase,paused=false,raf,last,afterResult,contextPause=false;
-const racing=['kart','ski','snowboard'].includes(id);
+const racing=['kart','ski','snowboard','winterrace','adventure'].includes(id);
 if(racing)document.body.classList.add('racing');
-if(id==='kart')document.body.classList.add('kart-refresh');
+if(racing)document.body.classList.add('kart-refresh');
 const preferences=saved(id+'.settings',{});
 function addSetting({name,label,values,initial,when}){
   const container=document.createElement('label'), select=document.createElement('select');container.className='setting';
@@ -53,13 +53,13 @@ function start(){
     $('menu').hidden=true;$('game').hidden=false;$('event-title').textContent=game.title;
     motion=null;
     $('motion-action').hidden=true;$('motion-status').hidden=true;
-    $('game').dataset.autoGas=String(id==='kart'&&config.autoGas==='1');
+    $('game').dataset.autoGas=String(racing&&config.autoGas==='1');
     $('game').dataset.tilt='off';
     if(config.steering==='tilt'){
       motion=motionSteering({sensitivity:+config.sensitivity,deadzone:+config.deadzone,announce:showMotion});
       void motion.enable();
     }
-    input=controls({motion,automaticGas:id==='kart'&&config.autoGas==='1',joystick:id==='kart'&&config.touchStyle!=='arrows'});audio=sound(Number(config.volume),module.music);
+    input=controls({motion,automaticGas:racing&&config.autoGas==='1',joystick:racing&&config.touchStyle!=='arrows'});audio=sound(Number(config.volume),module.music);
     comment=commentator(id,field,$('result-comment'),audio,config.speech==='1',deck);paused=false;contextPause=false;
     voiceButton(config.speech==='1');
     $('pause').textContent='Pause';$('pause').setAttribute('aria-pressed','false');
@@ -109,7 +109,8 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').cat
 try{
   module=await loaders[id]();
   for(const option of [...module.settings,...(racing?motionSettings:[]),
-    ...(id==='kart'?[{name:'autoGas',label:'Beschleunigung',values:[['0','Manuell'],['1','Automatisch · Person 1']],initial:matchMedia('(pointer:coarse)').matches?'1':'0'}]:[]),
+    ...(racing?[ {name:'autoGas',label:'Beschleunigung',values:[['0','Manuell'],['1','Automatisch · Person 1']],initial:matchMedia('(pointer:coarse)').matches?'1':'0'}]:[]),
+    ...(racing&&id!=='kart'?[{name:'touchStyle',label:'Touch-Lenkung',values:[['stick','Analog-Joystick'],['arrows','Pfeile']]}]:[]),
     {name:'quality',label:'Grafikqualität',values:[['low','Sparsam'],['medium','Ausgewogen'],['high','Hoch']],initial:'medium'},
     {name:'speech',label:'Gesprochene Kommentare',values:[['1','An'],['0','Aus']],initial:'1'},
     {name:'volume',label:'Lautstärke',values:[['0','Aus'],['0.3','Leise'],['0.65','Mittel'],['1','Laut']],initial:'0.3'}])addSetting(option);

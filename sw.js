@@ -1,4 +1,4 @@
-const CACHE = "my-party-6-2-karaoke-2";
+const CACHE = "my-party-7-race-beta";
 const ASSETS = [
   "Spielanleitung.pdf",
   "adventure/catalog.js",
@@ -86,10 +86,10 @@ const ASSETS = [
   "vendor/qrcode.js"
 ];
 // Artwork is cached as it is viewed, keeping the initial installation small.
-const ARTWORK = /^assets\/(?:adventure\/[a-z0-9-]+\.jpg|arcade\/(?:kart|ski|snowboard|minigolf|bowling|airhockey)\.webp)$/;
+const ARTWORK = /^assets\/(?:adventure\/[a-z0-9-]+\.jpg|arcade\/(?:kart|ski|snowboard|minigolf|bowling|airhockey|adventure|winterrace)\.webp)$/;
 const ARCADE = /^arcade\/(?:index\.html|arcade\.css|(?:lib\/)?[a-z0-9-]+\.js)$/;
 // Spoken remarks are loaded and cached individually on playback.
-const ARCADE_VOICE = /^assets\/arcade-voices\/(?:kart|ski|snowboard|minigolf|bowling|airhockey)-[a-z]+\.mp3$/;
+const ARCADE_VOICE = /^assets\/arcade-voices\/(?:kart|ski|snowboard|minigolf|bowling|airhockey|adventure|winterrace)-[a-z]+\.mp3$/;
 const scope = new URL(self.registration.scope);
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(path => new Request(new URL(path, scope), {cache:'reload'})))).then(() => self.skipWaiting()));

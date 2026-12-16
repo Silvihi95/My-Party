@@ -189,5 +189,10 @@ export function kartWorld(circuit,track,quality,index){
   for(let row=0;row<2;row++)for(let i=0;i<20;i++)checks.push([(i-9.5)*gate.width/10,.02,(row-.5)*.51,gate.width/10,.025,.5,0,(row+i)%2?0x242b33:0xfff3dd]);
   bulk(arch,box(),glow(0xffffff),checks);
   trackDetails(scene,track,circuit,land,quality,index);
+  // Repeated striped race pennants and illuminated apex markers.
+  const poles=[],pennants=[],apex=[];
+  for(let s=35;s<track.length;s+=quality==='low'?65:32){const p=track.at(s),side=Math.sin(s)>.0?1:-1,q=track.at(s,side*(p.width+2.6)),angle=Math.atan2(p.tx,p.tz);poles.push([q.x,q.y+1.9,q.z,.07,3.8,.07]);pennants.push([q.x,q.y+3.45,q.z,1.0,.62,.06,angle,Math.floor(s/32)%2?circuit.curb:0xffe6a1]);}
+  for(let s=0;s<track.length;s+=5){const p=track.at(s);if(Math.abs(p.turn)<.012)continue;const q=track.at(s,Math.sign(p.turn)*(p.width-.65));apex.push([q.x,q.y+.065,q.z,.19,.035,.68,Math.atan2(p.tx,p.tz)]);}
+  bulk(scene,cylinder(),coat(0xe6e1d7),poles);bulk(scene,box(),coat(0xffffff),pennants);bulk(scene,box(),glow(0xfde5a4),apex);
   return scene;
 }

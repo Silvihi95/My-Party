@@ -92,7 +92,7 @@ function raceMap(tile,track,drivers){
   return ()=>drivers.forEach((d,i)=>{const [x,y]=pos(track.at(d.progress,d.offset));dots[i].setAttribute('cx',x);dots[i].setAttribute('cy',y);});
 }
 export function create({config,field,input,audio,comment,end,heading,prompt,interrupted}){
-  const mode=config.mode, people=mode==='time'?1:+config.players, rounds=mode==='cup'?circuits.length:1, lapLimit=mode==='race'?3:2;
+  const mode=config.mode, people=mode==='time'?1:+config.players, rounds=mode==='cup'?circuits.length:1, lapLimit=config.expedition==='1'?1:mode==='race'?3:2;
   const points=new Array(mode==='time'?1:Math.max(6,people)).fill(0);
   const enabled=mode!=='time'&&config.items!=='off',chaos=enabled&&config.items==='chaos';
   const league=chaos?'.chaos':config.items==='off'&&mode!=='time'?'.no-items':'';
@@ -132,6 +132,7 @@ export function create({config,field,input,audio,comment,end,heading,prompt,inte
     const rows=mode==='cup'&&stageNumber===rounds-1?order.sort((a,b)=>points[b.index]-points[a.index]||raceOrder(a,b)).map(d=>`${name(d)} · ${points[d.index]} Punkte`):
       order.map(d=>`${name(d)} · ${d.finished?timeText(d.finished)+' · beste Runde '+timeText(Math.min(...d.laps)):'Noch auf der Strecke'}`);
     const next=stageNumber+1<rounds?()=>{stageNumber++;boot();}:undefined;
+    config.onStageResult?.(drivers.slice(0,people).map(d=>d.finished||elapsed+30));
     end(mode==='time'?'Zeit im Ziel':mode==='cup'&&!next?'Meisterschaft entschieden':'Zielflagge!',rows,{label:next?'Zwischenwertung':mode==='time'?'Zeitfahren':'Siegerehrung',next,button:'Nächstes Rennen',won:order[0].player!=null,player:order[0].player??0,outcome:mode==='time'||next?'finish':undefined});
   }
   function tick(dt){
