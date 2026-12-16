@@ -14,7 +14,7 @@ export function record(key,value,high=false){
 export function fixed(callback,h=1/120){let remainder=0;return dt=>{remainder+=Math.min(.075,Math.max(0,dt));while(remainder>=h){callback(h);remainder-=h;}};}
 export const keyboards=[['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','ShiftRight','Enter','Slash','Period','Comma'],['KeyA','KeyD','KeyW','KeyS','ShiftLeft','Space','KeyQ','KeyZ','KeyX'],['KeyJ','KeyL','KeyI','KeyK','KeyU','KeyO','KeyP','KeyN','KeyM'],['KeyF','KeyH','KeyT','KeyG','KeyR','KeyY','KeyV','KeyB','KeyC']];
 const names=['links','rechts','gas','bremse','aktion','sprung','extra','item','zurueck'];
-export function controls({motion,automaticGas=false,joystick=false}={}){
+export function controls({motion,automaticGas=false,joystick=false, sensitivity=1}={}){
   const keys=new Set(), held=new Map(), sticks=new Map(), listeners=new AbortController();
   function key(event,down){
     if(event.target instanceof HTMLElement&&['INPUT','SELECT','TEXTAREA'].includes(event.target.tagName))return;
@@ -40,7 +40,7 @@ export function controls({motion,automaticGas=false,joystick=false}={}){
       const brake=Math.max(digital(3),padDown(pad?.buttons[6]),padDown(pad?.buttons[13]),Math.max(0,analog(vertical)));
       const auto=player===0&&automaticGas&&brake<.08?1:0;
       const stick=sticks.get(player);
-      return {steer:stick?.active?stick.value:steer||(player===0?tilt:0),
+      return {steer:clamp((stick?.active?stick.value:steer||(player===0?tilt:0))*sensitivity,-1,1),
         gas:Math.max(auto,digital(2),padDown(pad?.buttons[7]),padDown(pad?.buttons[12]),Math.max(0,-analog(vertical))),brake,
         action:Math.max(digital(4),padDown(pad?.buttons[2])),jump:Math.max(digital(5),padDown(pad?.buttons[0])),extra:Math.max(digital(6),padDown(pad?.buttons[1])),
         item:Math.max(digital(7),padDown(pad?.buttons[5])),backItem:Math.max(digital(8),padDown(pad?.buttons[4]))};
@@ -53,10 +53,10 @@ export function controls({motion,automaticGas=false,joystick=false}={}){
           const previous=sticks.get(player);previous?.reset();
           const pad=document.createElement('div'),knob=document.createElement('span');
           pad.className='kart-stick';pad.setAttribute('role','slider');pad.setAttribute('aria-label',`Lenkung, Person ${player+1}`);pad.setAttribute('aria-valuemin','-100');pad.setAttribute('aria-valuemax','100');pad.setAttribute('aria-valuenow','0');pad.tabIndex=0;pad.append(knob);
-          const stick={active:false,value:0,pointer:null,reset(){this.active=false;this.value=0;this.pointer=null;knob.style.transform='translate(0,0)';pad.setAttribute('aria-valuenow','0');}};
+          const stick={active:false,value:0,pointer:null,origin:null,reset(){this.active=false;this.value=0;this.pointer=null;this.origin=null;knob.style.transform='translate(0,0)';pad.setAttribute('aria-valuenow','0');}};
           function set(v){stick.value=clamp(v,-1,1);knob.style.transform=`translateX(${stick.value*29}%)`;pad.setAttribute('aria-valuenow',String(Math.round(stick.value*100)));}
-          function move(e){const r=pad.getBoundingClientRect();set((e.clientX-r.left-r.width/2)/(r.width*.34));}
-          pad.onpointerdown=e=>{if(stick.active)return;stick.active=true;stick.pointer=e.pointerId;if(e.isTrusted)pad.setPointerCapture(e.pointerId);move(e);e.preventDefault();};
+          function move(e){const r=pad.getBoundingClientRect();const raw=clamp((e.clientX-stick.origin)/(r.width*.36),-1,1);set(Math.sign(raw)*Math.pow(Math.max(0,(Math.abs(raw)-.06)/.94),1.25));}
+          pad.onpointerdown=e=>{if(stick.active)return;stick.active=true;stick.pointer=e.pointerId;stick.origin=e.clientX;if(e.isTrusted)pad.setPointerCapture(e.pointerId);move(e);e.preventDefault();};
           pad.onpointermove=e=>{if(stick.pointer===e.pointerId)move(e);};
           const release=e=>{if(stick.pointer===e.pointerId)stick.reset();};
           pad.onpointerup=release;pad.onpointercancel=release;pad.onlostpointercapture=release;

@@ -42,6 +42,8 @@ function alley(scene,d){
   bulk(scene,box(),coat(wall,true),walls);bulk(scene,box(),coat(0x353942),beams);bulk(scene,box(),glow(light),lights);bulk(scene,box(),coat(0x97795d),dots);
   for(let i=0;i<5;i++)piece(scene,sphere(),glow(light),0,4.18,2+i*4.65,.28,.18,.28);
   piece(scene,box(),coat(sky),0,1.95,lane.end+1.05,9.3,4.5,.4);
+  for(const sign of [-1,1])for(let z=0;z<20;z+=2.6){piece(scene,box(),glow(light),sign*2.15,.26,z,.035,.025,1.9);}
+  for(let z=1;z<20;z+=4.5){piece(scene,box(),glow(light),0,4.40,z,4.6,.035,.11);}
   piece(scene,box(),coat(0x181d26),0,1.56,21.8,4.38,1.6,.39);
   piece(scene,box(),glow(light),0,2.6,21.56,4.4,.046,.048);
   piece(scene,box(),glow(0xb76655),0,.020,1.0,3.11,.013,.043);
@@ -83,7 +85,7 @@ export function create({config,field,actions,input,audio,comment,end,heading,pro
       angle=clamp(Math.atan2(dx,dz)*.27,-.28,.28);power=clamp(dz*.12+.18,.08,1);
       if(point.z>swipe.last.z+.025)swipe.bend=approach(swipe.bend,(point.x-swipe.last.x)/(point.z-swipe.last.z)-dx/dz,12,.06);
       spin=clamp(swipe.bend*.83,-1,1);swipe.last=point;},
-    end(point){if(point&&swipe&&point.z-swipe.point.z>.30){power=clamp(power+(point.z-swipe.point.z)*140/Math.max(120,performance.now()-swipe.time)*.09,.08,1);launch();}swipe=null;}
+    end(point){if(point&&swipe&&point.z-swipe.point.z>.30){const dz=point.z-swipe.point.z;angle=clamp(Math.atan2(point.x-swipe.point.x,dz)*.27,-.28,.28);power=clamp(dz*.12+.18,.08,1);power=clamp(power+(point.z-swipe.point.z)*140/Math.max(120,performance.now()-swipe.time)*.09,.08,1);launch();}swipe=null;}
   });
   function completeRoll(){
     const own=turns[current],standing=pins.filter(p=>p.standing), amount=racked-standing.length;

@@ -49,7 +49,7 @@ export function canvasStage(field,scene,quality,interrupted){
     if(!w||!h)return;
     clock+=dt;frames++;
     if(clock>2.5){const rate=frames/clock;if(rate<42)adaptive=Math.max(.56,adaptive-.15);else if(rate>56)adaptive=Math.min(1,adaptive+.08);clock=0;frames=0;}
-    const cap=quality==='high'?1.65:quality==='medium'?1.12:.72;
+    const cap=quality==='high'?1.65:quality==='medium'?1.45:.85;
     const scale=Math.min(devicePixelRatio||1,cap,cameras.length>2?1.05:2.5)*adaptive;
     if(w!==width||h!==height||scale!==ratio){width=w;height=h;ratio=scale;renderer.setPixelRatio(ratio);renderer.setSize(width,height,false);}
     const cols=cameras.length>2?2:1,rows=cameras.length>1?2:1;
@@ -129,10 +129,10 @@ export function scenery(parent,entries,theme){
   bulk(parent,sphere(),glow(theme.window||0xffe5a0),lights);
 }
 export function perspective(fov=62){return new T.PerspectiveCamera(fov,1,.25,720);}
-export function follow(camera,x,y,z,tx,tz,dt,{distance=9,height=4.4,look=13}={}){
+export function follow(camera,x,y,z,tx,tz,dt,{distance=9,height=4.4,look=13,slope=0}={}){
   const alpha=clamp(1-Math.exp(-dt*12),0,1);
   camera.position.lerp(new T.Vector3(x-tx*distance,y+height,z-tz*distance),camera.userData.ready?alpha:1);camera.userData.ready=true;
-  camera.lookAt(x+tx*look,y+1,z+tz*look);
+  camera.lookAt(x+tx*look,y+1+slope*look,z+tz*look);
 }
 export function spray(scene,quality,color,seed=1){
   const count=quality==='low'?54:quality==='medium'?105:168,rnd=random(seed);

@@ -34,12 +34,14 @@ export function boxContact(ball,wall,radius,angle=wall.angle??0){
   return rebound(ball,ball.x+nx*stretch,ball.z+nz*stretch,nx,nz,wall.bounce??.82);
 }
 export function planePoint(canvas,camera,event,y=0){
-  const rect=canvas.getBoundingClientRect();const ray=new T.Raycaster();
+  const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return null;camera.updateMatrixWorld();const ray=new T.Raycaster();
   ray.setFromCamera({x:(event.clientX-rect.x)/rect.width*2-1,y:1-(event.clientY-rect.y)/rect.height*2},camera);
   return ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-y),new T.Vector3());
 }
 export function dragControl(canvas,camera,handlers){
   const points=new Map(),listener=new AbortController(), options={signal:listener.signal};
+  const reset=()=>{for(const [id,point] of points){handlers.end?.(null,point,{pointerId:id});}points.clear();};
+  globalThis.addEventListener?.('blur',reset,options);
   canvas.addEventListener('pointerdown',event=>{
     const point=planePoint(canvas,camera,event);if(!point||handlers.start?.(point,event)===false)return;
     if(event.isTrusted)canvas.setPointerCapture(event.pointerId);
@@ -52,7 +54,7 @@ export function dragControl(canvas,camera,handlers){
     const point=planePoint(canvas,camera,event);handlers.end?.(cancel?null:point,before,event);};
   canvas.addEventListener('pointerup',event=>release(event,false),options);canvas.addEventListener('pointercancel',event=>release(event,true),options);
   canvas.addEventListener('lostpointercapture',event=>release(event,true),options);
-  return ()=>{listener.abort();points.clear();};
+  return ()=>{reset();listener.abort();};
 }
 export function action(parent,label,callback){const button=document.createElement('button');button.type='button';button.textContent=label;button.onclick=callback;parent.append(button);return button;}
 export function scoreHUD(field){const wrap=document.createElement('div'),bits=Array.from({length:3},()=>document.createElement('span'));wrap.className='score-ui';wrap.append(...bits);field.append(wrap);

@@ -24,6 +24,7 @@ function garden(scene,hole){
   const {palette:p,width:w,length:l}=hole,r=random(800+hole.id), plants=[],flowers=[],trunks=[],walk=[];
   piece(scene,box(),coat(p.earth),0,-.55,l/2,80,.8,80);
   piece(scene,box(),coat(p.border,true),0,-.16,l/2,w+.42,.29,l+.51);
+  for(const sign of [-1,1])for(let z=.5;z<l;z+=2.2){piece(scene,cylinder(),coat(0x344c49,true),sign*(w*.5+.35),.24,z,.055,.48,.055);piece(scene,sphere(),glow(0xffdf98),sign*(w*.5+.35),.52,z,.095,.075,.095);}
   // Narrow organic bands give the cut turf a mowing pattern.
   for(let z=0;z<l;z+=.69)piece(scene,box(),coat(z%1.38<.70?p.turf:new T.Color(p.turf).multiplyScalar(.91).getHex()),0,-.02,z+Math.min(.69,l-z)*.5,w,.045,Math.min(.69,l-z)+.002);
   for(const s of [-1,1]){
@@ -93,7 +94,7 @@ export function create({config,field,actions,input,audio,comment,end,heading,pro
     unlisten=dragControl(stage.canvas,camera,{
       start(point){const b=balls[current];if(paused||b.state!=='ready'||transition||Math.hypot(point.x-b.x,point.z-b.z)>4.4)return false;drag={x:point.x,z:point.z};},
       move(point){if(!drag)return;const dx=drag.x-point.x,dz=drag.z-point.z;if(Math.hypot(dx,dz)>.08){angle=Math.atan2(dx,dz);power=clamp(Math.hypot(dx,dz)*.27,.08,1);}},
-      end(point){if(point&&drag&&Math.hypot(drag.x-point.x,drag.z-point.z)>.17)launch();drag=null;}
+      end(point){if(point&&drag&&Math.hypot(drag.x-point.x,drag.z-point.z)>.17){const dx=drag.x-point.x,dz=drag.z-point.z;angle=Math.atan2(dx,dz);power=clamp(Math.hypot(dx,dz)*.27,.08,1);launch();}drag=null;}
     });
     heading(`My-Minigolf · ${hole.name}`);
   }

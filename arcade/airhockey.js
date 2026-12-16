@@ -20,6 +20,7 @@ function table(scene,palette){
   piece(scene,box(),coat(0x263344),0,-.74,0,35,1,40);
   piece(scene,box(),coat(edge,true),0,-.166,0,w*2+.58,.34,l*2+.58);
   piece(scene,box(),coat(ice,true),0,.017,0,w*2,.03,l*2);
+  for(const sign of [-1,1]){piece(scene,box(),glow(sign<0?red:blue),sign*(w+.25),.11,0,.035,.055,l*2);piece(scene,box(),coat(sign<0?red:blue,true),0,.033,sign*(l-1.6),goal*2+.6,.008,2.1);}
   const posts=[],light=[];
   for(const s of [-1,1]){
     piece(scene,box(),coat(edge,true),s*(w+.13),.18,0,.26,.40,l*2+.55);
@@ -84,7 +85,7 @@ export function create({config,field,input,audio,comment,end,heading,prompt,inte
     if(done)return;time+=dt;sounded=Math.max(0,sounded-dt);
     for(const [side,ord] of match.mallets.entries()){
       const touch=[...remote.values()].find(target=>target.side===side);
-      if(touch){malletGoal(ord,touch.x,touch.z,side,dt,22);continue;}
+      if(touch){malletGoal(ord,touch.x,touch.z,side,dt,29);continue;}
       if(side===1&&!versus){const target=attack(match.puck,level,time);malletGoal(ord,target.x,target.z,side,dt,target.cap);continue;}
       const v=input.values(side);
       const vertical=v.gas-v.brake;

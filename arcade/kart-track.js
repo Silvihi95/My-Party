@@ -148,12 +148,13 @@ export function kartWorld(circuit,track,quality,index){
   }
   scene.add(band(track,r=>-r.width-1.0,r=>-r.width+.08,.055,[circuit.curb,0xf5ebd6],2));
   scene.add(band(track,r=>r.width-.08,r=>r.width+1.0,.055,[circuit.curb,0xf5ebd6],2));
-  const marks=[],sides=[],entries=[],guard=[],chevrons=[],posts=[],flags=[];
+  const shoulders=[],marks=[],sides=[],entries=[],guard=[],chevrons=[],posts=[],flags=[];
   for(let s=0;s<track.length;s+=7.5){
     const c=track.at(s),yaw=Math.atan2(c.tx,c.tz);
     if(mod(s,112)>87) marks.push([c.x,c.y+.03,c.z,.18,.025,2.2,yaw]);
     for(const sign of [-1,1]){
       const p=track.at(s,sign*(c.width+1.65));
+      const marker=track.at(s,sign*(c.width+.60));shoulders.push([marker.x,marker.y+.12,marker.z,.16,.24,.48,yaw,Math.round(s/7.5)%2?0xffffff:circuit.curb]);
       if(s>18 && (circuit.land==='city'||Math.abs(c.turn)>.013||mod(s,140)<33)){
         sides.push([p.x,p.y+.53,p.z,.12,1.15,.12,yaw]);guard.push([p.x,p.y+.66,p.z,.13,.19,7.53,yaw]);
       }
@@ -175,7 +176,7 @@ export function kartWorld(circuit,track,quality,index){
   entries.push({...track.at(23,-15),size:5.2,kind:'hut',rotation:0});
   if(circuit.land==='city')entries.push({...track.at(18,19),size:7,kind:'tower',rotation:0});
   scenery(scene,entries.map(item=>({...item,y:land.height(item.x,item.z)-.04})),circuit);
-  bulk(scene,box(),glow(0xfaf2d4),marks);
+  bulk(scene,box(),glow(0xfaf2d4),marks);bulk(scene,box(),coat(0xffffff,true),shoulders);
   bulk(scene,box(),coat(0xa6afba,true),sides);
   bulk(scene,box(),coat(circuit.land==='city'?0x668eb2:0xbebdc2,true),guard);
   bulk(scene,box(),coat(0xf4eee1),posts);
@@ -185,7 +186,7 @@ export function kartWorld(circuit,track,quality,index){
   arch.position.set(gate.x,gate.y,gate.z);arch.rotation.y=yaw;scene.add(arch);
   const gatePosts=[], checks=[];
   for(const sign of [-1,1]) gatePosts.push([sign*(gate.width+.5),2.6,0,.32,5.25,.48]);
-  gatePosts.push([0,5.3,0,gate.width*2+1.32,.56,.58]);bulk(arch,box(),coat(circuit.curb,true),gatePosts);
+  gatePosts.push([0,5.8,0,gate.width*2+1.32,.30,.40]);bulk(arch,box(),coat(circuit.curb,true),gatePosts);
   for(let row=0;row<2;row++)for(let i=0;i<20;i++)checks.push([(i-9.5)*gate.width/10,.02,(row-.5)*.51,gate.width/10,.025,.5,0,(row+i)%2?0x242b33:0xfff3dd]);
   bulk(arch,box(),glow(0xffffff),checks);
   trackDetails(scene,track,circuit,land,quality,index);

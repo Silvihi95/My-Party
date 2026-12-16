@@ -59,7 +59,7 @@ function start(){
       motion=motionSteering({sensitivity:+config.sensitivity,deadzone:+config.deadzone,announce:showMotion});
       void motion.enable();
     }
-    input=controls({motion,automaticGas:racing&&config.autoGas==='1',joystick:racing&&config.touchStyle!=='arrows'});audio=sound(Number(config.volume),module.music);
+    input=controls({motion,automaticGas:racing&&config.autoGas==='1',joystick:racing&&config.touchStyle!=='arrows',sensitivity:racing?Number(config.touchSensitivity||1):1});audio=sound(Number(config.volume),module.music);
     comment=commentator(id,field,$('result-comment'),audio,config.speech==='1',deck);paused=false;contextPause=false;
     voiceButton(config.speech==='1');
     $('pause').textContent='Pause';$('pause').setAttribute('aria-pressed','false');
@@ -110,6 +110,7 @@ try{
   module=await loaders[id]();
   for(const option of [...module.settings,...(racing?motionSettings:[]),
     ...(racing?[ {name:'autoGas',label:'Beschleunigung',values:[['0','Manuell'],['1','Automatisch · Person 1']],initial:matchMedia('(pointer:coarse)').matches?'1':'0'}]:[]),
+    ...(racing?[{name:'touchSensitivity',label:'Lenkgefühl',values:[['0.72','Sanft'],['1','Normal'],['1.25','Direkt']],initial:'1'}]:[]),
     ...(racing&&id!=='kart'?[{name:'touchStyle',label:'Touch-Lenkung',values:[['stick','Analog-Joystick'],['arrows','Pfeile']]}]:[]),
     {name:'quality',label:'Grafikqualität',values:[['low','Sparsam'],['medium','Ausgewogen'],['high','Hoch']],initial:'medium'},
     {name:'speech',label:'Gesprochene Kommentare',values:[['1','An'],['0','Aus']],initial:'1'},

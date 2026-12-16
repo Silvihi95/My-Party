@@ -15,7 +15,7 @@ export const settings=[
  {name:'players',label:'Personen am Gerät',values:[['1','Solo'],['2','Zwei · Splitscreen'],['3','Drei · Splitscreen'],['4','Vier · Splitscreen']],when:c=>c.mode!=='time'},
  {name:'difficulty',label:'Computergegner',values:[['0','Einsteiger'],['1','Sport'],['2','Profi']],initial:'1',when:c=>c.mode!=='time'},
  {name:'kart',label:'Fahrer und Fahrzeug',values:[...animals.map(a=>[a.id,a.name+' · '+a.vehicle]),
-  ...karts.map((k,i)=>[i,k.driver+' · '+k.name+' (klassisch)'])],initial:'mario'},
+  ...karts.map((k,i)=>[i,k.driver+' · '+k.name+' (klassisch)'])],initial:'0'},
  {name:'items',label:'Überraschungsboxen',values:[['regular','Klassisches Rennen'],['chaos','Arcade-Chaos'],['off','Ohne Items']],initial:'regular',when:c=>c.mode!=='time'},
  {name:'assist',label:'Fahrhilfe',values:[['2','Komfort · Kurvenhilfe'],['1','Leichte Lenkhilfe'],['0','Manuell']],initial:'2'},
  {name:'touchStyle',label:'Touch-Lenkung',values:[['stick','Analog-Joystick'],['arrows','Pfeile']]},
@@ -42,6 +42,9 @@ function model(scene,driver,index){
   silhouette(root,0,.026,0,1.3,1.66);
   piece(body,base,rubber,0,.47,0);piece(body,noses[index],paint,0,.73,0);
   piece(body,box(),ivory,0,.762,.92,.16,.035,.92);
+  for(const sign of [-1,1]){piece(body,sphere(),paint,sign*.72,.57,-.03,.22,.20,.73);piece(body,box(),glow(0xe4f6ff),sign*.33,.79,1.22,.19,.055,.12);piece(body,box(),rubber,sign*.65,.50,-.45,.12,.10,.46);}
+  piece(body,box(),paint,0,1.02,-1.30,1.35,.10,.34);
+  for(const sign of [-1,1])piece(body,box(),metal,sign*.43,.87,-1.28,.07,.29,.12);
   piece(body,box(),rubber,0,.73,-.6,.64,.5,.56).rotation.x=.20;
   piece(body,box(),paint,0,.81,-1.12,1.13,.14,.40);
   piece(body,box(),metal,0,.37,1.47,1.97,.14,.18);
@@ -108,8 +111,8 @@ export function create({config,field,input,audio,comment,end,heading,prompt,inte
     drivers=roster.map((kit,i)=>driverAt(i,kit,i<people?i:null));
     modelList=drivers.map(driver=>driver.kart.id?animalKart(scene,driver.kart):model(scene,driver,karts.indexOf(driver.kart)));
     cameras=Array.from({length:people},()=>perspective(65));tiles=hud(field,people);
-    for(let i=0;i<people;i++)input.buttons(tiles[i].element,i,[[['links','Links','◀'],['rechts','Rechts','▶'],['bremse','Bremse','−']],[
-      ['aktion','Drift','Drift'],...(enabled?[['item','Item nach vorn','◆↑'],['zurueck','Item nach hinten','◆↓']]:[]),['gas','Gas','+']]]);
+    for(let i=0;i<people;i++)input.buttons(tiles[i].element,i,[[['links','Links','◀'],['rechts','Rechts','▶'],['bremse','Bremse','Bremse']],[
+      ['aktion','Drift','Drift'],...(enabled?[['item','Item nach vorn','◆↑'],['zurueck','Item nach hinten','◆↓']]:[]),['gas','Gas','Gas']]]);
     maps=people===1?[raceMap(tiles[0].element,track,drivers)]:[];
     power=raceItems({style:'kart',length:track.length,width:s=>track.at(s).width,distance:r=>r.progress,lane:r=>r.offset,
       enabled,chaos,seed:Math.floor(Math.random()*2**31),onEvent:raceEvents(audio,comment,playerOf)});

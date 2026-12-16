@@ -51,9 +51,9 @@ export function winterStep(d,input,route,weather,dt,event=()=>{}){
   const accel=4.4+route.gain*26+input.gas*7.7*tuck-braking-d.speed*(weather.drag+(d.board?.025:.043)+Math.abs(d.carve)*.072)-(edge?7.2:0)-(d.stun>0?9:0)+(d.boost>0?14.5:0)-(d.hit>0?6.2:0);
   d.speed=clamp(d.speed+accel*dt,2.4,(d.board?40:43)+(d.boost>0?7:0));
   if(d.air<=0){
-    d.carve=approach(d.carve,input.steer,d.board?4.7:9.25,dt);
-    const force=d.carve*d.speed*(d.board?.58:.62)*snow;
-    d.lateral=approach(d.lateral,force,d.board?2.6*snow:6.4*snow,dt);
+    d.carve=approach(d.carve,input.steer,d.board?7.2:9.25,dt);
+    const force=d.carve*d.speed*(d.board?.39:.49)*snow;
+    d.lateral=approach(d.lateral,force,d.board?5.0*snow:7.1*snow,dt);
   }else if(d.board){d.spin+=input.steer*dt*(input.extra?590:410);if(input.action)d.grab+=dt;}
   d.side=clamp(d.side+d.lateral*dt,-route.width,route.width);
   if(d.side!==oldSide+d.lateral*dt)d.lateral*=.70;

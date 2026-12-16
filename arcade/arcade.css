@@ -97,3 +97,19 @@ dialog[open] .result{animation:result-in .34s cubic-bezier(.15,.80,.24,1) both}.
 .kart-refresh .touch button{background:linear-gradient(150deg,#304f60e6,#111e2be8);border-color:#c3e4ed91;box-shadow:0 3px 0 #101b25b3}
 .kart-refresh .touch button[data-held]{background:#f4c778;color:#181d20;box-shadow:none}
 .expedition-puzzle{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:.55rem;padding:1rem;overflow:auto;background:radial-gradient(ellipse at top,#325f6a,#101c2a 75%);text-align:center;touch-action:pan-y}.expedition-puzzle h2{font-size:clamp(1.3rem,4vw,2.7rem);margin:0}.expedition-question{font-size:clamp(1.5rem,5vw,3rem);font-weight:900;margin:.3rem;color:#ffe4a3}.expedition-choices{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem}.expedition-choices button{min-width:3rem;min-height:44px;background:#325562}.expedition-puzzle p{margin:0}.expedition-puzzle>button{font-size:.8rem}.expedition-puzzle button:disabled{opacity:.45}
+
+/* Race cockpit: compact safe-area-aware touch layout, without changing puzzle games. */
+.kart-refresh .hud span{background:#10263cbd;border:0;border-left:2px solid #a9d8e9;box-shadow:0 2px 8px #0003;border-radius:5px;font-weight:750}
+.kart-refresh .touch button{border-radius:50%;font-size:clamp(.65rem,1.8vw,.9rem);background:#142c40aa;box-shadow:0 2px 8px #0003}
+.kart-refresh .touch button[data-command="sprung"],.kart-refresh .touch button[data-command="aktion"]{background:#215e83d9}
+.kart-refresh .touch button[data-command="bremse"]{background:#943e49d9}
+.kart-refresh .touch button[data-held]{background:var(--accent);color:#142333}
+.kart-refresh .game[data-auto-gas="true"] .touch[data-player="0"] button[data-command="gas"]{display:none}
+.kart-refresh .touch>div{align-items:end}
+.kart-refresh .kart-stick{background:#17344988;border:1px solid #fff9;box-shadow:0 2px 10px #0004}
+.kart-refresh .arcade-comment{background:#102638bd;box-shadow:none;border:0;font-size:.68rem;max-width:76%}
+@media(pointer:coarse){.kart-refresh .game-head{min-height:44px;flex-wrap:nowrap}.kart-refresh .game-head button{font-size:.68rem;padding:.2rem .38rem}.kart-refresh .game-head strong{font-size:.68rem;line-height:1.15}.kart-refresh .layers[data-players="1"] .touch{bottom:max(.8rem,env(safe-area-inset-bottom));left:.7rem;right:.7rem}.kart-refresh .layers[data-players="1"] .touch>div:last-child{display:flex;flex-wrap:wrap;justify-content:end;max-width:58%}.kart-refresh .layers[data-players="1"] .touch button{width:clamp(42px,10vw,56px);height:clamp(42px,10vw,56px)}.kart-refresh .arcade-comment{top:2.9rem}.kart-refresh .game-foot:has(#actions:not(:empty)){display:flex}}
+.score-ui span{background:#142c40d9;border:1px solid #e4f2ff44;border-radius:.6rem;box-shadow:0 2px 8px #0003}
+.game-foot #actions button{min-height:44px;background:linear-gradient(145deg,#34556a,#182e40);border-color:#9bbfce66}
+.game-foot #actions button:last-child{background:var(--accent);color:#152331;font-weight:800}
+@media(pointer:coarse){body:not(.racing):has(.game:not([hidden])) .top{display:none}body:not(.racing) .game{height:100dvh;padding-top:env(safe-area-inset-top)}body:not(.racing) .game-foot{padding-bottom:.45rem}.bowling-board{font-size:clamp(.55rem,1.65vw,.73rem)}}
