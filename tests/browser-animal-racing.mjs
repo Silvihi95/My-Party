@@ -1,6 +1,7 @@
 import {chromium,devices,webkit} from 'playwright';
 import assert from 'node:assert/strict';
 import {animals} from '../arcade/animals.js';
+import {athletes} from '../arcade/winter-physics.js';
 
 const base=process.env.PARTY_TEST_URL||'http://127.0.0.1:7356/';
 const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined,args:['--enable-webgl']});
@@ -15,7 +16,9 @@ const frames=page=>page.evaluate(()=>new Promise(resolve=>{
 async function setup(context,id,settings={}){
   const page=await context.newPage();page.on('pageerror',error=>errors.push(error.message));
   await page.goto(gameUrl(id));
-  await page.locator('#start').waitFor();
+  await page.locator('#start:enabled').waitFor();
+  const advanced=page.locator('.winter-advanced summary');
+  if(await advanced.count())await advanced.click();
   await page.locator('#option-volume').selectOption('0');
   for(const [key,value] of Object.entries(settings))await page.locator('#option-'+key).selectOption(value);
   return page;
@@ -101,12 +104,12 @@ try{
   await mockSensors(mobile);await inspectControls(mobile);
   for(const id of ['kart','ski','snowboard']){
     const general={quality:'low',steering:'tilt',sensitivity:'1.22',deadzone:'4'};
-    const game=id==='kart'?{items:'chaos',autoGas:'1',players:'2'}:{chaos:'1',animal:id==='ski'?'tilda':'dotty'};
+    const game=id==='kart'?{items:'chaos',autoGas:'1',players:'2'}:{chaos:'1',athlete:id==='ski'?'2':'3'};
     const page=await setup(mobile,id,{...general,...game});
     if(id!=='kart'){
-      for(const animal of animals){
-        await page.locator('#option-animal').selectOption(animal.id);
-        assert.equal(await page.locator('.showcase-name').textContent(),animal.name);
+      for(const [index,athlete] of athletes.entries()){
+        await page.locator('#option-athlete').selectOption(String(index));
+        assert.equal(await page.locator('.winter-athlete-name').textContent(),athlete.name);
       }
     }
     assert.equal(await page.evaluate(()=>window.motionChecks.length),0);
@@ -150,16 +153,21 @@ try{
   await mockSensors(denied,'denied');await inspectControls(denied);
   const fallback=await setup(denied,'kart',{steering:'tilt',autoGas:'1',mode:'time',quality:'low'});
   await start(fallback);await fallback.locator('#game[data-tilt="denied"]').waitFor();
-  assert.match(await fallback.locator('#motion-status').textContent(),/Tasten/);
+  assert.match(await fallback.locator('#motion-status').textContent(),/Touch/);
   await fallback.waitForFunction(()=>window.raceInputs?.[0]?.gas===1);
-  await touch(fallback,'[data-command="rechts"]',()=>window.raceInputs?.[0]?.steer===1);
+  const stick=fallback.getByRole('slider',{name:'Lenkung, Person 1'}),rect=await stick.boundingBox();
+  const x=rect.x+rect.width/2,y=rect.y+rect.height/2;
+  await stick.dispatchEvent('pointerdown',{pointerId:6,pointerType:'touch',clientX:x,clientY:y});
+  await stick.dispatchEvent('pointermove',{pointerId:6,pointerType:'touch',clientX:x+rect.width*.4,clientY:y});
+  await fallback.waitForFunction(()=>window.raceInputs?.[0]?.steer===1);
+  await stick.dispatchEvent('pointerup',{pointerId:6,pointerType:'touch'});
   await denied.close();
 
   const engine=await webkit.launch();
   try{
     const safari=await engine.newContext({...phone,serviceWorkers:'block'});
     await mockSensors(safari);
-    const page=await setup(safari,'snowboard',{steering:'tilt',chaos:'1',quality:'low'});
+    const page=await setup(safari,'snowboard',{steering:'tilt',chaos:'1',quality:'low',touchStyle:'arrows'});
     await start(page);await page.locator('#game[data-tilt="missing"]').waitFor();
     assert.ok(await page.getByRole('button',{name:'Links, Person 1'}).isVisible());
     await page.getByRole('button',{name:'Bewegungssensor erneut prüfen'}).click();

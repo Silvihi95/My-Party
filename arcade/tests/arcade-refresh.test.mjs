@@ -3,9 +3,18 @@ import assert from 'node:assert/strict';
 import {T} from '../world.js';
 import {skier,world} from '../winter.js';
 import {pistes,winterRoute,conditions,athletes,riderAt,winterStep} from '../winter-physics.js';
-import {animals} from '../animals.js';
 test('Winter athletes build and animate with skis or snowboard',()=>{
- for(const board of [false,true])for(const animal of animals){const scene=new T.Scene();const m=skier(scene,{kit:{...athletes[0],animal}},board);m.animate(1/60,{speed:20,lean:.5,air:.3});scene.updateMatrixWorld(true);assert.ok(m.body.children.length>15);m.root.traverse(o=>assert.ok(o.matrixWorld.elements.every(Number.isFinite)));}
+ for(const board of [false,true])for(const [i,kit] of athletes.entries()){
+   const scene=new T.Scene(),m=skier(scene,{i,kit},board);
+   const meshes=[];m.body.traverse(node=>{if(node.isMesh)meshes.push(node);});
+   assert.ok(meshes.length>=10);
+   assert.ok(meshes.every(mesh=>mesh.geometry.attributes.color.count===mesh.geometry.attributes.position.count));
+   const pose=m.body.children[0].position.y;
+   for(let frame=0;frame<15;frame++)m.animate(1/60,{speed:28,lean:.5,air:.3,grab:board});
+   scene.updateMatrixWorld(true);
+   assert.ok(Math.abs(m.body.children[0].position.y-pose)>.045);
+   m.root.traverse(o=>assert.ok(o.matrixWorld.elements.every(Number.isFinite)));
+ }
 });
 test('All winter slopes construct with finite terrain geometry',()=>{
  for(const piste of pistes)for(const board of [false,true]){const {scene}=world(winterRoute(piste,'downhill',board),conditions[1],board,'low');assert.ok(scene.children.length>15);scene.traverse(o=>{if(o.geometry?.attributes.position)assert.ok(o.geometry.attributes.position.array.every(Number.isFinite));});}

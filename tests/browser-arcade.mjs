@@ -13,7 +13,11 @@ const setup=async(context)=>{
 };
 const opening=async(page,id,settings={})=>{
   await page.goto(get(`arcade/index.html?game=${id}`));
+  await page.locator('#start:enabled').waitFor();
+  if(id==='winterrace')await page.locator('#option-experience').selectOption('arcade');
   await page.getByRole('heading',{name:arcadeGames[id].title}).waitFor();
+  const advanced=page.locator('.winter-advanced summary');
+  if(await advanced.count())await advanced.click();
   await page.locator('#option-volume').selectOption('0');
   for(const [key,value] of Object.entries(settings))await page.locator('#option-'+key).selectOption(String(value));
   await page.getByRole('button',{name:'Starten',exact:true}).click();
@@ -49,7 +53,7 @@ try{
   const requested=[];desktop.on('request',req=>requested.push(req.url()));
   await desktop.goto(get('index.html'));
   await desktop.locator('#arcade-link').click();
-  assert.equal(await desktop.locator('#games .card').count(),6);
+  assert.equal(await desktop.locator('#games .card').count(),Object.keys(arcadeGames).length);
   assert.ok(!requested.some(u=>u.includes('arcade/lib/three')));
   assert.ok(await desktop.getByRole('button',{name:'Arcade & Sport',exact:true}).getAttribute('aria-pressed')==='true');
   const rate={};

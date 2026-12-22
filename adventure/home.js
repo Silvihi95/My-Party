@@ -30,7 +30,7 @@ const mystery = {title: 'My-Mystery', description: 'Entdecke zwölf Kriminalfäl
   categories: [4], min: 1, max: 20, type: 'Rätsel', icon: '🔍', color: '#79482f', image: 'assets/adventure/cover-mystery.jpg', href: 'adventure/mystery.html'};
 const arcade = Object.entries(arcadeGames).map(([id, game]) => ({title: game.title, description: game.detail,
   categories: [6], min: 1, max: game.players, duration: game.minutes, type: 'Sport',
-  image: `assets/arcade/${id}.webp`, href: `arcade/index.html?game=${id}`}));
+  image: `assets/arcade/${game.image||id+'.webp'}`, href: `arcade/index.html?game=${id}`}));
 const karaoke = {title: "My-Karaoke", description: "Sing weiter! · Karaoke mit Notenbalken · Blind Karaoke. Eigene Songs importieren und Gesangsduelle starten.", categories: [0,1,3], min: 1, max: 4, duration: 10, type: "Musik", icon: "🎤", color: "#793f9b", image: "assets/adventure/cover-karaoke.jpg", href: "games/my-karaoke/index.html"};
 const eclipse = {title: 'Projekt ECLIPSE', description: 'Erkunde einen abgeschotteten Forschungskomplex. Löse die Mission allein oder gemeinsam im Online-Team.',
   categories: [1,5], min: 1, max: 6, duration: 45, type: 'Rätsel',

@@ -1,0 +1,131 @@
+.resort-menu .setup h1{font-size:clamp(2.2rem,4.2vw,4.7rem);overflow-wrap:normal;hyphens:manual}
+.resort-menu .winter-cover-image{aspect-ratio:1.28}
+.resort-peaks{grid-template-columns:repeat(4,minmax(0,1fr))}
+.resort-peaks .winter-track-info{line-height:1.18}
+.resort-peaks .winter-track-info::before{display:none}
+.resort-entry{display:inline-block;margin:.66rem 0 0;color:#a8e7f2;font-size:.81rem}
+.resort-loading{
+  position:absolute;z-index:2;inset:0;display:grid;place-items:center;margin:0;
+  background:linear-gradient(145deg,#172e42,#1a3b52);color:#e3f5ff;text-align:center;padding:1rem;
+}
+.resort-overlay,.resort-tile{position:absolute;inset:0;pointer-events:none}
+.resort-overlay{color:#f3faff;isolation:isolate}
+.resort-metrics{
+  position:absolute;top:.72rem;left:.74rem;right:.74rem;display:flex;align-items:stretch;gap:.38rem;
+  font-variant-numeric:tabular-nums;max-width:calc(100% - 1.48rem);
+}
+.resort-metrics>div,.resort-clock{
+  border:1px solid #a6d9eb65;border-radius:.42rem;background:#112a3de8;
+  box-shadow:0 2px 8px #11223141;padding:.4rem .58rem;min-width:0;
+}
+.resort-pace{display:flex;align-items:baseline;gap:.20rem;color:#c7f7ff;white-space:nowrap}
+.resort-pace strong{font-size:clamp(1.05rem,2.1vw,1.66rem);line-height:1}
+.resort-pace span,.resort-position span{font-size:.68rem}
+.resort-position{display:grid;gap:.12rem;line-height:1.08;max-width:40%}
+.resort-position strong,.resort-clock{white-space:nowrap;font-size:clamp(.65rem,1.1vw,.89rem)}
+.resort-position strong{overflow:hidden;text-overflow:ellipsis}
+.resort-trail{display:flex;align-items:center;gap:.35rem;white-space:nowrap;overflow:hidden;font-size:.78rem}
+.resort-trail strong{overflow:hidden;text-overflow:ellipsis}
+.resort-grade{border-radius:.21rem;color:#152333;padding:.14rem .30rem;font-size:.63rem;font-weight:840}
+.resort-clock{margin-left:auto;display:grid;place-items:center;color:#fff4d8}
+.resort-quick{position:absolute;top:3.85rem;right:.74rem;display:flex;gap:.38rem;align-items:flex-start;pointer-events:auto}
+.resort-quick button,.resort-settings summary{font-size:.73rem;padding:.40rem .57rem;background:#112a3de8;border:1px solid #b2ddeb64;color:#eef8fc;border-radius:.42rem}
+.resort-settings{margin:0;padding:0;border:0;position:relative}
+.resort-settings[open]{z-index:3}
+.resort-settings>div{position:absolute;right:0;top:2.06rem;width:10rem;padding:.5rem;background:#132f43;border:1px solid #80a4b9;border-radius:.46rem;display:grid;gap:.5rem}
+.resort-settings select{min-height:1.8rem;padding:.28rem .4rem;font-size:.73rem}
+.resort-progress{position:absolute;top:3.91rem;left:.79rem;width:min(34%,18rem);height:.43rem;accent-color:#ffe097}
+.resort-announce{
+  position:absolute;top:37%;left:0;right:0;text-align:center;font-family:var(--display);
+  font-weight:900;font-size:clamp(1.78rem,6.6vw,4.5rem);color:#fff7e2;text-shadow:0 3px 4px #172f42,0 6px 21px #102234;
+}
+.resort-subtitle{
+  margin:0;position:absolute;top:5rem;left:.75rem;max-width:calc(100% - 1.5rem);width:max-content;
+  padding:.28rem .45rem;border-radius:.36rem;background:#102a3ce8;border:1px solid #a5ced875;font-size:clamp(.67rem,1.29vw,.84rem);font-weight:770;
+}
+.resort-subtitle:empty{display:none}
+.resort-interact{
+  position:absolute;bottom:2.45rem;left:50%;transform:translateX(-50%);pointer-events:auto;
+  color:#182735;background:#f4d197;border-color:#fff1b2;font-weight:850;font-size:clamp(.69rem,1.48vw,.94rem);
+  min-height:2.6rem;max-width:90%;width:max-content;padding:.51rem .85rem;
+}
+.resort-rest{
+  position:absolute;top:37%;left:50%;transform:translate(-50%,-10%);pointer-events:auto;
+  width:min(25rem,88%);background:#102637ec;border:1px solid #a1c9df81;border-radius:.8rem;padding:clamp(1rem,3vw,1.5rem);
+  box-shadow:0 8px 26px #0e1e2a62;z-index:5;
+}
+.resort-rest h2{font-size:clamp(1.5rem,5vw,2.4rem)}
+.resort-rest p{font-size:.88rem;color:#cbdde7}
+.resort-bottom{position:absolute;bottom:.42rem;left:.56rem;pointer-events:auto}
+.resort-attribution{margin:0;color:#d4e5ee;font-size:clamp(.54rem,.88vw,.70rem);line-height:1.32}
+.resort-attribution a{text-decoration:underline;text-underline-offset:.14em;color:inherit}
+.resort-bottom .resort-attribution{width:max-content;max-width:95vw;background:#142b3ac7;border-radius:.29rem;padding:.14rem .29rem}
+.resort-tile .touch{z-index:2}
+.resort-tile .touch>div:last-child{justify-content:end;max-width:73%}
+.resort-tile .touch [data-command="sprung"]{background:#236e8cd9}
+.resort-tile .touch [data-command="bremse"]{background:#904657df}
+.resort-tile .touch [data-command="gas"]{background:#376965e9}
+.resort-tile .touch [data-held]{background:#a9eaf4;color:#142333}
+.resort-map-dialog{
+  --muted:#b3c8d6;width:min(95vw,62rem);max-width:95vw;
+  max-height:93dvh;padding:clamp(.8rem,2.5vw,1.4rem);overflow:auto;
+  color:#e7f4fc;background:#112936;border-color:#567786;
+}
+.resort-map-header{display:flex;align-items:center;justify-content:space-between;gap:.65rem;margin:0 0 .58rem}
+.resort-map-header h2{font-size:clamp(1.6rem,4vw,2.8rem);margin:.14rem 0;color:#eaf7ff}
+.resort-map-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(9rem,12.5rem);gap:.65rem}
+.resort-map-sheet{position:relative;min-width:0}
+.resort-map-canvas{
+  display:block;width:100%;height:min(53dvh,480px);min-height:12rem;border-radius:.55rem;border:1px solid #608198;
+  background:#102c3c;touch-action:none;cursor:grab;
+}
+.resort-map-canvas:active{cursor:grabbing}
+.resort-map-zoom{display:flex;position:absolute;bottom:.44rem;left:.46rem;gap:.3rem}
+.resort-map-zoom button,.resort-map-header button{min-height:2rem;padding:.32rem .59rem;font-size:.79rem}
+.resort-map-info{padding:.69rem;border-radius:.52rem;border:1px solid #506e82;background:#192f40}
+.resort-map-info h3{margin:0;color:#fff1cb;font-size:.96rem}
+.resort-map-info p{margin:.44rem 0;color:#c9dfe9;font-size:.78rem}
+.resort-map-info button{font-size:.73rem;padding:.43rem .56rem;margin:.28rem .24rem .12rem 0}
+.resort-map-legend{display:flex;flex-wrap:wrap;gap:.23rem .65rem;margin:.58rem 0;color:#def3fa}
+.resort-map-legend span{font-size:.70rem}
+.resort-map-legend span::before{content:'';display:inline-block;width:.55rem;height:.36rem;border-radius:.12rem;background:var(--swatch);margin-right:.28rem}
+@media(max-width:700px){
+  .resort-menu .setup h1{font-size:clamp(2.05rem,7.8vw,3.8rem)}
+  .resort-menu .winter-cover-image{aspect-ratio:1.72}
+  .resort-peaks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .resort-peaks .winter-track-photo{aspect-ratio:2.7}
+  .resort-map-body{grid-template-columns:1fr}
+  .resort-map-info{padding:.45rem .57rem}
+  .resort-map-info p{margin:.3rem 0}
+}
+@media(pointer:coarse){
+  .resort-bottom{bottom:.38rem}
+  .resort-tile .touch{display:flex;left:.60rem;right:.60rem;bottom:1.53rem}
+  .resort-tile .touch button{width:clamp(42px,11vw,57px);height:clamp(42px,11vw,57px)}
+  .resort-interact{bottom:6.25rem}
+  .resort-quick button,.resort-settings summary{min-height:2.11rem}
+}
+@media(max-width:520px){
+  .resort-metrics{top:.46rem;left:.43rem;right:.43rem;max-width:calc(100% - .86rem);gap:.25rem}
+  .resort-metrics>div,.resort-clock{padding:.31rem .37rem}
+  .resort-trail strong{font-size:.62rem}
+  .resort-subtitle{top:5.2rem;left:.45rem}
+  .resort-quick{top:3.10rem;right:.43rem}
+  .resort-progress{top:3.22rem;left:.45rem}
+}
+@media(pointer:coarse) and (max-height:490px) and (orientation:landscape){
+  .resort-tile .touch{bottom:.89rem}
+  .resort-quick{top:3.25rem}
+  .resort-interact{bottom:2rem}
+  .resort-map-canvas{min-height:8.2rem}
+}
+.resort-transfers{
+  position:absolute;bottom:5.25rem;left:50%;transform:translateX(-50%);pointer-events:auto;
+  margin:0;padding:0;border:0;text-align:center;z-index:3;max-width:90%;width:max-content;
+}
+.resort-transfers summary,.resort-transfers button{
+  color:#e4f2fb;background:#152f43ef;border:1px solid #93b7cd;padding:.35rem .66rem;border-radius:.37rem;font-size:.73rem
+}
+.resort-transfers>div{display:grid;gap:.22rem}
+@media(pointer:coarse){.resort-transfers{bottom:9.12rem}}
+@media(pointer:coarse) and (max-height:490px) and (orientation:landscape){.resort-transfers{bottom:4.85rem}}

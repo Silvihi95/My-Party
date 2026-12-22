@@ -15,19 +15,21 @@ Die Web-App benötigt keinen Build-Schritt. Alle Pfade sind projektseitenfähig.
 
 ## Arcade & Sport
 
-Öffne die Kategorie **Arcade & Sport** für My-Kart, My-Ski, My-Snowboard, My-Minigolf, My-Bowling und My-Airhockey. Die drei Rennspiele unterstützen bis zu vier Personen im Splitscreen, Minigolf und Bowling bis zu sechs abwechselnde Personen und Airhockey zwei gleichzeitige Touch-Zeiger auf dem Tisch. Die Simulation läuft im Browser des Spielgeräts. Die vorhandene QR-Lobby bleibt den bisherigen Mehrgeräte-Spielen vorbehalten.
+Die Kategorie **Arcade & Sport** führt zu My-Kart, My-Ski, My-Snowboard, Ski vs. Snowboard, My-Adventure Race, My-Minigolf, My-Bowling und My-Airhockey. My-Kart und die Winterrennen unterstützen bis zu vier Personen im Splitscreen. Minigolf und Bowling unterstützen bis zu sechs abwechselnde Personen und Airhockey zwei gleichzeitige Touch-Zeiger. Die QR-Lobby bleibt den bisherigen Mehrgeräte-Spielen vorbehalten.
+
+Mit `npm run winter:local` startest du einen lokalen Host für [Ski vs. Snowboard](http://127.0.0.1:7356/My-Party/arcade/index.html?game=winterrace). Die [4-Berge-Skischaukel](arcade/SCHLADMING.md) umfasst die Hochalm als Einstieg, freie Abfahrten, Lifte und längere Rennen. Die [Arcade-Winterrennen](arcade/WINTERRENNEN.md) bleiben als eigene Variante spielbar.
 
 Die Arcade-Spiele verwenden lokal ausgeliefertes WebGL 2, Web Audio und die Gamepad API. Bestzeiten und Einstellungen werden im verwendeten Browser gespeichert. Streams oder Anmeldungen sind für Arcade-Partien nicht erforderlich. Mit `npm run test:arcade-browser` lässt sich ein laufender lokaler Host prüfen. Der Standard-Port dafür ist `7356`, alternativ setzt `PARTY_TEST_URL` die Basisadresse.
 
-My-Kart bietet Überraschungsboxen in regulären Rennen und im dichteren Arcade-Chaos-Modus. Zeitfahren und die Einstellung **Ohne Items** bleiben frei von Boxen. In My-Ski und My-Snowboard ist **Arcade-Chaos** im Spielmenü zuschaltbar. Chaos-Ergebnisse haben eigene lokale Bestenlisten.
+My-Kart bietet Überraschungsboxen in regulären Rennen und im dichteren Arcade-Chaos-Modus. Zeitfahren und die Einstellung **Ohne Items** bleiben dort frei von Boxen. In den Winterrennen lassen sich Winterboxen über **Arcade-Chaos** steuern. Chaos-Ergebnisse haben eigene lokale Bestenlisten.
 
 Für Person 1 setzen Punkt und Komma Items nach vorn bzw. hinten ein. Die weiteren Tastensätze sind Z/X, N/M und B/C. Dazu kommen R1/L1 am Gamepad und ◆↑/◆↓ auf Touch. In My-Kart bleibt Eingabe bzw. A/Kreuz als alternative Taste für den Einsatz nach vorn verfügbar.
 
-Alle sechs Arcade-Spiele zeigen kurze Kommentare zum Spielverlauf. Die selbst gehosteten Qwen3-TTS-Clips laden einzeln bei Bedarf. Über **Gesprochene Kommentare** und den Schalter in der Partie lassen sich die Stimmen unabhängig von Text, Musik und Effekten abschalten.
+Die Arcade-Spiele zeigen kurze Kommentare zum Spielverlauf. Die selbst gehosteten Qwen3-TTS-Clips laden einzeln bei Bedarf. Über **Gesprochene Kommentare** und den Schalter in der Partie lassen sich die Stimmen unabhängig von Text, Musik und Effekten abschalten.
 
-In den drei Rennspielen kann Person 1 **Smartphone neigen** wählen. Empfindlichkeit und Totzone stehen im Spielmenü. **Kalibrieren** richtet die Lenkung in der aktuellen Halteposition neu aus. Falls der Browser nach der Gerätefreigabe fragt, erscheint sie beim Start. Touch, Tastatur und Gamepad sind auch während der Neigungslenkung bedienbar. My-Kart bietet separat **Automatisch · Person 1** für Gas. Beim Bremsen setzt diese Automatik aus.
+In den Rennspielen kann Person 1 **Smartphone neigen** wählen. Empfindlichkeit und Totzone stehen im Spielmenü. **Kalibrieren** richtet die Lenkung in der aktuellen Halteposition neu aus. Falls der Browser nach der Gerätefreigabe fragt, erscheint sie beim Start. Touch, Tastatur und Gamepad sind auch während der Neigungslenkung bedienbar. Mit **Automatisch · Person 1** beschleunigt das Spiel für die erste Person. Beim Bremsen setzt diese Automatik aus.
 
-Die 3D-Auswahl zeigt elf Tierfiguren und ihre Kartrennfahrzeuge oder Wintersportausrüstung. Über **Drehen** und durch Ziehen lässt sich die Figur ansehen. Die klassischen vier Karts bleiben im Auswahlmenü.
+My-Kart zeigt elf Tierfiguren und ihre Rennfahrzeuge in der drehbaren 3D-Auswahl. Die klassischen vier Karts bleiben im Auswahlmenü. Für die Winterrennen stehen sechs menschliche Fahrer mit eigenen Winteroutfits zur Auswahl.
 
 ## My-Escape 5.1
 

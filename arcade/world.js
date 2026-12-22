@@ -34,12 +34,13 @@ export function lighting(background,ground,range=370,night=false){
   const sun=new T.DirectionalLight(night?0xc1bafc:0xffe6c6,night?1.7:2.7);sun.position.set(-50,90,-42);scene.add(sun);
   return scene;
 }
-export function canvasStage(field,scene,quality,interrupted){
+export function canvasStage(field,scene,quality,interrupted,{shadows=false,far,ratioCap}={}){
   let renderer;
   try{renderer=new T.WebGLRenderer({antialias:quality!=='low',powerPreference:'high-performance'});}
   catch{throw new Error('Das 3D-Spielfeld benötigt WebGL 2. Öffne das Spiel in einem Browser mit aktivierter Hardwarebeschleunigung.');}
   renderer.outputColorSpace=T.SRGBColorSpace;
   renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+  if(shadows){renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;}
   renderer.domElement.tabIndex=-1;renderer.domElement.setAttribute('aria-label','Interaktive 3D-Spielansicht');field.prepend(renderer.domElement);
   const lost=event=>{event.preventDefault();interrupted?.();};
   renderer.domElement.addEventListener('webglcontextlost',lost);
@@ -49,7 +50,7 @@ export function canvasStage(field,scene,quality,interrupted){
     if(!w||!h)return;
     clock+=dt;frames++;
     if(clock>2.5){const rate=frames/clock;if(rate<42)adaptive=Math.max(.56,adaptive-.15);else if(rate>56)adaptive=Math.min(1,adaptive+.08);clock=0;frames=0;}
-    const cap=quality==='high'?1.65:quality==='medium'?1.45:.85;
+    const cap=ratioCap??(quality==='high'?1.65:quality==='medium'?1.45:.85);
     const scale=Math.min(devicePixelRatio||1,cap,cameras.length>2?1.05:2.5)*adaptive;
     if(w!==width||h!==height||scale!==ratio){width=w;height=h;ratio=scale;renderer.setPixelRatio(ratio);renderer.setSize(width,height,false);}
     const cols=cameras.length>2?2:1,rows=cameras.length>1?2:1;
@@ -57,6 +58,7 @@ export function canvasStage(field,scene,quality,interrupted){
     cameras.forEach((camera,i)=>{
       const x=Math.floor(i%cols*width/cols),right=Math.floor((i%cols+1)*width/cols);
       const y=Math.floor((rows-1-Math.floor(i/cols))*height/rows),top=Math.floor((rows-Math.floor(i/cols))*height/rows);
+      if(far&&camera.far!==far){camera.far=far;camera.updateProjectionMatrix();}
       if(camera.isPerspectiveCamera&&camera.aspect!==(right-x)/(top-y)){camera.aspect=(right-x)/(top-y);camera.updateProjectionMatrix();}
       renderer.setViewport(x,y,right-x,top-y);renderer.setScissor(x,y,right-x,top-y);renderer.render(scene,camera);
     });
@@ -134,13 +136,14 @@ export function follow(camera,x,y,z,tx,tz,dt,{distance=9,height=4.4,look=13,slop
   camera.position.lerp(new T.Vector3(x-tx*distance,y+height,z-tz*distance),camera.userData.ready?alpha:1);camera.userData.ready=true;
   camera.lookAt(x+tx*look,y+1+slope*look,z+tz*look);
 }
-export function spray(scene,quality,color,seed=1){
+export function spray(scene,quality,color,seed=1,{map,size=.11}={}){
   const count=quality==='low'?54:quality==='medium'?105:168,rnd=random(seed);
   const particles=Array.from({length:count},()=>({life:0,x:0,y:0,z:0,vx:0,vy:0,vz:0,color:new T.Color(color)}));
   const position=new T.BufferAttribute(new Float32Array(count*3),3);position.setUsage(T.DynamicDrawUsage);
   const hues=new T.BufferAttribute(new Float32Array(count*3),3);hues.setUsage(T.DynamicDrawUsage);
   const geometry=new T.BufferGeometry();geometry.setAttribute('position',position);geometry.setAttribute('color',hues);
-  const cloud=new T.Points(geometry,new T.PointsMaterial({vertexColors:true,size:.11,transparent:true,opacity:.78,depthWrite:false,blending:T.AdditiveBlending}));
+  const cloud=new T.Points(geometry,new T.PointsMaterial({vertexColors:true,size,map:map??null,transparent:true,opacity:.78,
+    depthWrite:false,blending:T.AdditiveBlending}));
   cloud.frustumCulled=false;scene.add(cloud);const base=new T.Color(color);let pointer=0;
   return {
     emit(x,y,z,tx,tz,amount=1,burstColor=base){

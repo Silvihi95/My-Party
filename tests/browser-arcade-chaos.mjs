@@ -7,6 +7,9 @@ const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROM
 const errors=[];
 async function open(page,id,settings={}){
   await page.goto(new URL('arcade/index.html?game='+id,base).href);
+  await page.locator('#start:enabled').waitFor();
+  const advanced=page.locator('.winter-advanced summary');
+  if(await advanced.count())await advanced.click();
   for(const [key,value] of Object.entries(settings))await page.locator('#option-'+key).selectOption(value);
   await page.getByRole('button',{name:'Starten',exact:true}).click();
   await page.locator('#field canvas').waitFor();

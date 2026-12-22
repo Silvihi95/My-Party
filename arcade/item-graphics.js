@@ -6,16 +6,39 @@ function face(style){
   const ink=sheet.getContext('2d');const colors=style==='winter'?['#5599e7','#313cac']:['#a174ea','#433289'];
   const grad=ink.createLinearGradient(0,0,64,64);grad.addColorStop(0,colors[0]);grad.addColorStop(1,colors[1]);
   ink.fillStyle=grad;ink.fillRect(0,0,64,64);
-  ink.lineWidth=4;ink.strokeStyle=style==='winter'?'#9cf8f5':'#ffd78d';ink.strokeRect(3,3,58,58);
-  ink.fillStyle='#fffae5';ink.font='900 48px Arial';ink.textAlign='center';ink.textBaseline='middle';ink.fillText('?',32,35);
+  if(style==='winter'){
+    ink.strokeStyle='#a5edff';ink.lineWidth=2;ink.strokeRect(5,5,54,54);
+    ink.translate(32,32);ink.strokeStyle='#ecfdff';ink.lineWidth=2.7;ink.lineCap='round';
+    for(let i=0;i<6;i++){
+      ink.beginPath();ink.moveTo(0,0);ink.lineTo(0,19);
+      ink.moveTo(-5,12);ink.lineTo(0,16);ink.lineTo(5,12);ink.stroke();
+      ink.rotate(Math.PI/3);
+    }
+  }else{
+    ink.lineWidth=4;ink.strokeStyle='#ffd78d';ink.strokeRect(3,3,58,58);
+    ink.fillStyle='#fffae5';ink.font='900 48px Arial';ink.textAlign='center';ink.textBaseline='middle';ink.fillText('?',32,35);
+  }
   const texture=new T.CanvasTexture(sheet);texture.colorSpace=T.SRGBColorSpace;return texture;
+}
+function iceBox(){
+  const geometry=new T.BoxGeometry(1,1,1,4,4,4),position=geometry.attributes.position;
+  const normal=geometry.attributes.normal,point=new T.Vector3(),inside=new T.Vector3(),bevel=new T.Vector3();
+  for(let i=0;i<position.count;i++){
+    point.fromBufferAttribute(position,i);
+    inside.set(point.x,point.y,point.z).clampScalar(-.36,.36);
+    bevel.subVectors(point,inside).normalize();point.copy(inside).addScaledVector(bevel,.14);
+    position.setXYZ(i,point.x,point.y,point.z);normal.setXYZ(i,bevel.x,bevel.y,bevel.z);
+  }
+  return geometry;
 }
 
 export function itemGraphics(scene,system,at,style){
   const texture=face(style),shape=new T.Object3D(),color=new T.Color(),boxes=system.boxes;
   const sizes=[.27,.17,.12,.079,.047];
-  const skin=new T.MeshLambertMaterial({map:texture,emissive:palette[style],emissiveIntensity:.19});
-  const crates=new T.InstancedMesh(box(),skin,Math.max(1,boxes.length));crates.frustumCulled=false;scene.add(crates);
+  const skin=style==='winter'?new T.MeshPhongMaterial({map:texture,emissive:0x9fe0ff,emissiveIntensity:.095,shininess:71}):
+    new T.MeshLambertMaterial({map:texture,emissive:palette[style],emissiveIntensity:.19});
+  const crates=new T.InstancedMesh(style==='winter'?iceBox():box(),skin,Math.max(1,boxes.length));
+  crates.frustumCulled=false;scene.add(crates);
   crates.instanceMatrix.setUsage(T.DynamicDrawUsage);
   const bullets=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),new T.MeshBasicMaterial({color:0xffffff}),24*sizes.length);
   bullets.instanceMatrix.setUsage(T.DynamicDrawUsage);bullets.frustumCulled=false;scene.add(bullets);

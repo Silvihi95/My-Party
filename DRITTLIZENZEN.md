@@ -7,3 +7,5 @@
 ## Arcade & Sport
 
 Three.js 0.187.0 (MIT) ist als lokal gebündelter WebGL-Renderer enthalten. Der Lizenztext liegt in `arcade/lib/THREE-LICENSE.txt`. [Three.js](https://threejs.org/)
+
+Die Schladming-Welt enthält einen abgeleiteten OpenStreetMap-Auszug unter ODbL 1.0 und ein aufbereitetes Copernicus-WorldDEM-30-Höhenraster. Die Datennachweise enthalten die Originalattribution, die Lizenzverweise und Downloads der Ableitungen. [Schladming-Datennachweise](assets/schladming/quellen.html)

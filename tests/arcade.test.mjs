@@ -61,6 +61,27 @@ test('My-Snowboard: Kicker, saubere Grabs, Rail, Kombo und verpatzte Landung',()
   assert.match(d.lastTrick,/verpatzt/);
 });
 
+test('Winterrennen: Abkürzungen und markierte Boosts belohnen die passende Spur',()=>{
+  for(const piste of pistes){
+    const route=winterRoute(piste,'downhill',true),cut=route.shortcut;
+    route.boosts=route.boostPositions;
+    const make=side=>{
+      const rider=riderAt(0,athletes[0],true,false);
+      Object.assign(rider,{side,s:cut.start+7,speed:30});return rider;
+    };
+    const inside=make(cut.side),outside=make(0),events=[];
+    for(let i=0;i<75;i++){
+      winterStep(inside,clear,route,conditions[1],dt,event=>events.push(event));
+      winterStep(outside,clear,route,conditions[1],dt);
+    }
+    assert.ok(inside.s>outside.s+1&&events.includes('shortcut'),piste.name);
+    const pad=route.boosts[0],boost=riderAt(0,athletes[0],true,true);
+    Object.assign(boost,{s:pad.s-.12,side:pad.side,speed:27});
+    winterStep(boost,clear,route,conditions[1],dt,event=>events.push(event));
+    assert.ok(boost.boost>1&&events.includes('boost'));
+  }
+});
+
 function golfSolution(hole){
   let frontier=[{...hole.tee,clock:0}];
   for(let shots=1;shots<=8;shots++){

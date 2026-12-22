@@ -9,6 +9,9 @@
     "test:rules": "node --test tests/firebase-rules.mjs",
     "test:browser": "node tests/browser-local-smoke.cjs && node tests/browser-local-rounds.cjs && node tests/browser-multiplayer.cjs && node tests/browser-spotify.cjs && node tests/browser-adventure.cjs",
     "test:arcade-browser": "node tests/browser-arcade.mjs && node tests/browser-arcade-chaos.mjs && node tests/browser-animal-racing.mjs",
+    "test:winter-browser": "node tests/browser-winter.mjs",
+    "test:schladming-browser": "node tests/browser-schladming.mjs",
+    "winter:local": "node scripts/serve-winter.mjs",
     "test:escape-browser": "node tests/browser-explore.cjs",
     "test:webkit": "node tests/browser-webkit.cjs"
   },
