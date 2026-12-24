@@ -4,6 +4,9 @@
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const heading=ball.parentElement;
   const menu=document.getElementById('apiSetup');
+  const game=document.getElementById('game');
+  const player=document.getElementById('drawBtn');
+  const hint=document.getElementById('playHint');
   const radius=76, step=Math.PI/18;
   // Project mirrored tiles onto the front hemisphere. The lights stay fixed as the tiles turn.
   function draw(angle){
@@ -24,10 +27,11 @@
         const light=Math.max(0,1-Math.hypot(x+.38,y+.41)*1.6);
         const shade=.32+.52*z+.44*light;
         const gold=Math.max(0,1-Math.hypot(x-.57,y+.24)*2.8);
+        const champagne=Math.max(0,1-Math.hypot(x+.32,y+.46)*2.4);
         const wine=Math.max(0,1-Math.hypot(x+.46,y-.43)*2.3);
         const flash=(Math.sin(col*7.1+row*13.8)+1)*.075;
         const tone=Math.min(1,shade+flash);
-        const rgb=[174*tone+68*gold+23*wine,193*tone+35*gold-90*wine,215*tone-13*gold-62*wine];
+        const rgb=[174*tone+68*gold+23*wine+58*champagne,193*tone+35*gold-90*wine+7*champagne,215*tone-13*gold-62*wine-54*champagne];
         ctx.fillStyle='rgb('+rgb.map(Math.round).join(',')+')';
         ctx.beginPath();
         for(const [a,b] of [[top,lon],[top,lon+span],[bottom,lon+span],[bottom,lon]]){
@@ -39,20 +43,36 @@
     }
     ctx.restore();
   }
-  let visible=false,frame=0,last=0;
+  let visible=false,frame=0,last=0,angle=.23;
+  draw(angle);
   function tick(time){
-    if(time-last>65){draw(time*.00016);last=time;}
+    if(time-last>=50){
+      angle+=Math.min(time-last,100)*.00016;
+      draw(angle);
+      last=time;
+    }
     frame=requestAnimationFrame(tick);
   }
   function update(){
     cancelAnimationFrame(frame);
-    const show=!menu.classList.contains('hidden-section');
-    heading.classList.toggle('lounge-menu',show);
-    if(show&&visible&&!reduced.matches&&!document.hidden)frame=requestAnimationFrame(tick);
-    else if(show)draw(.23);
+    const inMenu=!menu.classList.contains('hidden-section');
+    const inGame=!game.classList.contains('hidden-section');
+    const table=document.getElementById('tableBoard');
+    heading.classList.toggle('lounge-menu',inMenu);
+    if(inGame&&table){
+      if(ball.parentElement!==table)table.insertBefore(ball,table.lastChild);
+    }else if(inGame){
+      if(ball.parentElement!==hint.parentElement)hint.before(ball);
+    }else if(ball.parentElement!==heading)heading.prepend(ball);
+    const moving=inMenu||inGame&&player.classList.contains('hit-playing');
+    if(moving&&visible&&!reduced.matches&&!document.hidden){
+      last=performance.now();
+      frame=requestAnimationFrame(tick);
+    }
   }
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;update();}).observe(heading);
-  new MutationObserver(update).observe(menu,{attributes:true,attributeFilter:['class']});
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;update();}).observe(ball);
+  const changes=new MutationObserver(update);
+  for(const node of [menu,game,player,document.body])changes.observe(node,{attributes:true,attributeFilter:['class']});
   document.addEventListener('visibilitychange',update);
   reduced.addEventListener('change',update);
   update();

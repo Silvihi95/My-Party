@@ -31,6 +31,7 @@ const URL_BASE=new URL('games/my-hits/index.html',process.env.PARTY_TEST_URL || 
     window.embedUri=options.uri;
     const listeners={};
     window.playerEvent=data=>listeners.playback_update({data});
+    window.playerError=()=>listeners.error();
     callback({addListener(name,fn){listeners[name]=fn;},play(){window.playCount=(window.playCount||0)+1;},
       pause(){window.pauseCount=(window.pauseCount||0)+1;},destroy(){window.oldPlayerEvent=window.playerEvent;}});
     listeners.ready();
@@ -56,6 +57,7 @@ const URL_BASE=new URL('games/my-hits/index.html',process.env.PARTY_TEST_URL || 
  await p.locator('#drawBtn').click();
  assert.equal(await p.evaluate(()=>window.pauseCount),1);
  await update(31000,true);
+ assert.doesNotMatch(await p.locator('#playHint').innerText(),/Spotify-Vorschau|Wiedergabe beendet/);
  await p.locator('#drawBtn').click();
  assert.equal(await p.evaluate(()=>window.playCount),2);
  await update(32000);
@@ -66,6 +68,14 @@ const URL_BASE=new URL('games/my-hits/index.html',process.env.PARTY_TEST_URL || 
  await update(30000,true,30000);
  assert.match(await p.locator('#playHint').innerText(),/Spotify-Vorschau.*Wiedergabe beendet/);
  assert.equal(await p.locator('.hit-playing').count(),0);
+ await p.locator('#drawBtn').click();
+ await update(29800);
+ await update(0,true);
+ await update(0,true);
+ assert.match(await p.locator('#playHint').innerText(),/Spotify-Vorschau.*Wiedergabe beendet/);
+ await p.locator('#drawBtn').click();
+ await p.evaluate(()=>window.playerError());
+ assert.match(await p.locator('#playHint').innerText(),/Spotify konnte den Titel nicht abspielen/);
  await p.locator('#bonusToggleBtn').click();
  await p.locator('#artistGuessInput').waitFor();
  const hints=await p.evaluate(()=>{let i=pendingSong.year < players[0].timeline[0].year ? 1 : 0;return {artist:pendingSong.artist,title:pendingSong.title,index:i};});

@@ -461,7 +461,7 @@ function syncPlayButton(){
   b.classList.toggle('hit-record',pendingCardActive&&!pendingSong?.hint);
   if(b.getAttribute('aria-label')!==label)b.setAttribute('aria-label',label);
   const note=playbackNote || (preview?'Spotify-Vorschau · ungefähr 30 Sekunden':
-    pendingSong&&!pendingSong.local&&!pendingSong.hint?'Spotify kann die Wiedergabe auf eine kurze Vorschau begrenzen.':'');
+    pendingSong&&!pendingSong.local&&!pendingSong.hint?'Spotify entscheidet, ob der Player den ganzen Titel oder eine Vorschau abspielt.':'');
   const text=[note,buffering?'Wird geladen …':ended?'Wiedergabe beendet.':pendingCardActive?'Wähle eine Position im Zeitstrahl.':'Tippe auf Play, um den nächsten Song zu starten.'].filter(Boolean).join(' ');
   if(playHint.textContent!==text)playHint.textContent=text;
 }
@@ -512,6 +512,10 @@ function createSpotifyController(song,version){
   spotifyIFrameAPIReady.createController(target,{uri,width:300,height:80},controller=>{
     if(version!==generation){controller.destroy();return;}
     currentController=controller;
+    let lastPosition=0;
+    controller.addListener('error',()=>{
+      if(pendingCardActive)playbackError(version,'Spotify konnte den Titel nicht abspielen. Prüfe den Player oder tausche die Karte.');
+    });
     controller.addListener('ready',()=>{
       if(version!==generation||playerReady)return;
       playerReady=true;
@@ -520,10 +524,14 @@ function createSpotifyController(song,version){
     controller.addListener('playback_update',({data})=>{
       if(version!==generation||!pendingCardActive||!data||data.playingURI&&data.playingURI!==uri)return;
       const {isPaused,isBuffering,position,duration}=data;
+      if(ended&&!wantsPlay&&isPaused)return;
       const short=duration>=28000&&duration<=32000;
       const nearEnd=duration>0&&position>=duration-500;
       const reset=playing&&isPaused&&position===0;
-      const previewEnd=isPaused&&position>=28000&&position<=32000&&song.duration>35000;
+      // Some embeds report the full duration but reset the cursor at the end of a preview.
+      const endpoint=reset?lastPosition:position;
+      const previewEnd=wantsPlay&&isPaused&&endpoint>=28000&&endpoint<=32000&&song.duration>35000;
+      if(Number.isFinite(position))lastPosition=position;
       preview=Boolean(short&&(!song.duration||song.duration>35000)||previewEnd);
       if(isPaused&&!isBuffering){
         if(!playing&&wantsPlay&&position===0&&!nearEnd&&!previewEnd)return;

@@ -1,4 +1,4 @@
-const CACHE = "my-party-10-hits";
+const CACHE = "my-party-11-hits";
 const ASSETS = [
   "Spielanleitung.pdf",
   "adventure/catalog.js",
