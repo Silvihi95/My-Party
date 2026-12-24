@@ -70,7 +70,7 @@ function saveCurrentPlaylist() {
   renderPlaylistHistory();
   const s = document.getElementById('playlistStatus');
   s.innerText = '✓ Playlist gespeichert!';
-  s.style.color = '#2ec4b6';
+  s.style.color = '#E8C8A1';
 }
 
 function renderPlaylistHistory() {
@@ -117,7 +117,7 @@ function renderPlaylistHistory() {
 function cancelPlaylist() {
   document.getElementById('playlistInput').value = '';
   document.getElementById('playlistStatus').textContent = '✓ Verbunden! Füge einen anderen Playlist-Link ein.';
-  document.getElementById('playlistStatus').style.color = '#2ec4b6';
+  document.getElementById('playlistStatus').style.color = '#E8C8A1';
 }
 
 function abortGame() {
@@ -133,7 +133,7 @@ function abortGame() {
   document.getElementById('apiSetup').classList.remove('hidden-section');
   document.getElementById('playlistInput').value = '';
   document.getElementById('playlistStatus').textContent = '✓ Verbunden! Füge einen anderen Playlist-Link ein.';
-  document.getElementById('playlistStatus').style.color = '#2ec4b6';
+  document.getElementById('playlistStatus').style.color = '#E8C8A1';
   if (accessToken) {
     document.getElementById('loginArea').classList.add('hidden-section');
     document.getElementById('playlistArea').classList.remove('hidden-section');
@@ -149,7 +149,7 @@ function goBackToPlaylist() {
   document.getElementById('apiSetup').classList.remove('hidden-section');
   document.getElementById('playlistInput').value = '';
   document.getElementById('playlistStatus').textContent = '✓ Verbunden! Füge den Playlist-Link ein.';
-  document.getElementById('playlistStatus').style.color = '#2ec4b6';
+  document.getElementById('playlistStatus').style.color = '#E8C8A1';
   renderPlaylistHistory();
 }
 

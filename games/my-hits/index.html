@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Hit-Duell</title>
 <link rel="manifest" href="../../manifest.json">
-<meta name="theme-color" content="#14324d">
+<meta name="theme-color" content="#101728">
 <link rel="icon" href="../../icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -32,7 +32,7 @@
         <summary style="cursor:pointer;font-size:0.85em;opacity:0.85;">Verbindungsfehler / nicht erlaubt? Hier klicken</summary>
         <div style="margin-top:10px;font-size:0.85em;opacity:0.85;line-height:1.5;">
           <ol style="padding-left:18px;margin:8px 0;">
-            <li><a href="https://developer.spotify.com/dashboard" target="_blank" style="color:#ffde59;">developer.spotify.com/dashboard</a></li>
+            <li><a href="https://developer.spotify.com/dashboard" target="_blank" style="color:#E8C8A1;">developer.spotify.com/dashboard</a></li>
             <li>"Create app", beliebiger Name</li>
             <li>Redirect URI: <code id="redirectUriHint" style="word-break:break-all;"></code></li>
             <li>"Web API" auswählen, speichern</li>
@@ -46,13 +46,13 @@
       </details>
     </div>
     <div id="playlistArea" class="hidden-section">
-      <p style="color:#2ec4b6;font-weight:bold;" id="playlistStatus">✓ Verbunden!</p>
+      <p style="color:#E8C8A1;font-weight:bold;" id="playlistStatus">✓ Verbunden!</p>
       <label>Spotify Playlist Link:</label>
       <button class="secondary" onclick="loginSpotify()">Spotify neu verbinden</button>
       <input type="text" id="playlistInput" placeholder="https://open.spotify.com/playlist/...">
       <div id="playlistQRContainer" style="text-align:center;margin:12px 0;display:none;">
         <p style="font-size:0.85em;opacity:0.8;">📱 QR-Code zum Teilen:</p>
-        <div id="playlistQRCode" style="display:inline-block;padding:10px;background:white;border-radius:8px;"></div>
+        <div id="playlistQRCode" style="display:inline-block;padding:10px;background:#F1E2D6;border-radius:8px;"></div>
       </div>
       <div id="playlistHistoryContainer"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
