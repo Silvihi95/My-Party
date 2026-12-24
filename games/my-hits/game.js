@@ -127,6 +127,7 @@ function abortGame() {
   players=[]; deck=[]; pendingSong=null; pendingIndex=null; pendingCardActive=false;
   currentTurn=0; SONGS=[];
   destroyCurrentController();
+  localFiles.clear();
   document.getElementById('game').classList.add('hidden-section');
   document.getElementById('winnerBox').classList.add('hidden-section');
   document.getElementById('setup').classList.add('hidden-section');
@@ -144,6 +145,7 @@ function abortGame() {
 }
 
 function goBackToPlaylist() {
+  localFiles.clear();
   players=[]; deck=[]; SONGS=[];
   document.getElementById('setup').classList.add('hidden-section');
   document.getElementById('apiSetup').classList.remove('hidden-section');
@@ -325,7 +327,7 @@ async function loadPlaylist() {
         const track = entry?.item || entry?.track;
         const year = Number(track?.album?.release_date?.slice(0,4));
         if (track?.type === 'episode' || track?.is_local || !track?.id || !Number.isInteger(year) || year < 1890 || !track.name) continue;
-        songs.set(track.id,{id:track.id,title:track.name,artist:track.artists?.map(artist=>artist.name).join(', ') || 'Unbekannt',year});
+        songs.set(track.id,{id:track.id,title:track.name,artist:track.artists?.map(artist=>artist.name).join(', ') || 'Unbekannt',year,duration:track.duration_ms});
       }
       url = data.next;
       done = !url;
@@ -341,6 +343,30 @@ function setupReady() {
   document.getElementById('apiSetup').classList.add('hidden-section');
   document.getElementById('setup').classList.remove('hidden-section');
 }
+// Keep file handles in this tab. The room snapshot only contains song metadata.
+const localFiles=new Map();
+const fileInput=document.getElementById('localFiles');
+fileInput.onchange=()=>{
+  const files=Array.from(fileInput.files);
+  fileInput.value='';
+  const status=document.getElementById('fileStatus');
+  if(!files.length)return;
+  const songs=files.map((file,index)=>{
+    const match=file.name.match(/^(\d{4})\s+[-–]\s+(.+?)\s+[-–]\s+(.+)\.[^.]+$/);
+    if(!match||Number(match[1])<1890)return null;
+    return {id:'local-'+index,local:true,year:Number(match[1]),artist:match[2].trim(),title:match[3].trim()};
+  });
+  if(songs.includes(null)){
+    status.textContent='Bitte alle Dateien nach dem Muster „1998 - Interpret - Titel.mp3“ benennen.';
+    return;
+  }
+  if(songs.length<7){status.textContent='Bitte mindestens sieben Dateien auswählen.';return;}
+  localFiles.clear();
+  songs.forEach((song,i)=>localFiles.set(song.id,files[i]));
+  SONGS=songs;
+  status.textContent='';
+  setupReady();
+};
 function usePractice() {
   SONGS = [
     [1958,'Johnny B. Goode','Chuck Berry','Gitarrenklassiker über einen jungen Musiker aus Louisiana.'],
@@ -421,44 +447,167 @@ document.getElementById('startBtn').onclick=async()=>{
 
 let spotifyIFrameAPIReady=null, currentController=null, spotifyLoading=false;
 let preparedSong=null, playerReady=false, playing=false, wantsPlay=false, generation=0;
+let playbackNote='', preview=false, ended=false, buffering=false;
+const playHint=document.getElementById('playHint');
+
 function syncPlayButton(){
   const b=document.getElementById('drawBtn');
   const waiting=!pendingCardActive && !document.getElementById('nextTurnBtn').disabled;
   b.disabled=waiting || (pendingCardActive && Boolean(pendingSong?.hint));
-  b.textContent=pendingCardActive && playing?'⏸ Pause':pendingCardActive?'▶ Abspielen':'▶ Song starten';
+  const label=!pendingCardActive?'▶ Song starten':playing||wantsPlay?'⏸ Pause':ended?'▶ Erneut abspielen':'▶ Abspielen';
+  if(b.textContent!==label)b.textContent=label;
   b.classList.toggle('hit-start',!b.disabled&&!pendingCardActive);
-  b.setAttribute('aria-label',b.textContent);
+  b.classList.toggle('hit-playing',playing);
+  b.classList.toggle('hit-record',pendingCardActive&&!pendingSong?.hint);
+  if(b.getAttribute('aria-label')!==label)b.setAttribute('aria-label',label);
+  const note=playbackNote || (preview?'Spotify-Vorschau · ungefähr 30 Sekunden':
+    pendingSong&&!pendingSong.local&&!pendingSong.hint?'Spotify kann die Wiedergabe auf eine kurze Vorschau begrenzen.':'');
+  const text=[note,buffering?'Wird geladen …':ended?'Wiedergabe beendet.':pendingCardActive?'Wähle eine Position im Zeitstrahl.':'Tippe auf Play, um den nächsten Song zu starten.'].filter(Boolean).join(' ');
+  if(playHint.textContent!==text)playHint.textContent=text;
 }
-window.onSpotifyIframeApiReady=API=>{spotifyIFrameAPIReady=API;spotifyLoading=false;if(preparedSong)createSpotifyController(preparedSong,generation);};
+
+function stopPlayback(finished=false){
+  playing=false;
+  wantsPlay=false;
+  buffering=false;
+  ended=finished;
+  syncPlayButton();
+}
+function playbackError(version,message){
+  if(version!==generation)return;
+  playbackNote=message;
+  stopPlayback();
+}
+function playReady(version){
+  if(version!==generation||!playerReady||!currentController||!wantsPlay)return;
+  const message='Wiedergabe blockiert. Bitte erneut auf Abspielen tippen.';
+  try {
+    const result=currentController.play();
+    result?.catch(()=>playbackError(version,message));
+  }catch{playbackError(version,message);}
+}
+
+window.onSpotifyIframeApiReady=API=>{
+  spotifyIFrameAPIReady=API;
+  spotifyLoading=false;
+  if(preparedSong&&!preparedSong.local&&!preparedSong.hint&&!currentController)createSpotifyController(preparedSong,generation);
+};
 function createSpotifyController(song,version){
-  if(!song || song.hint || version!==generation)return;
   if(!spotifyIFrameAPIReady){
-    if(!spotifyLoading){spotifyLoading=true;const script=document.createElement('script');script.src='https://open.spotify.com/embed/iframe-api/v1';script.onerror=()=>{spotifyLoading=false;script.remove();document.getElementById('npLabel').textContent='Spotify nicht erreichbar. Erneut Play tippen.';};document.head.append(script);}
+    if(spotifyLoading)return;
+    spotifyLoading=true;
+    const script=document.createElement('script');
+    script.src='https://open.spotify.com/embed/iframe-api/v1';
+    script.onerror=()=>{
+      spotifyLoading=false;
+      script.remove();
+      if(preparedSong&&!preparedSong.local&&!preparedSong.hint)playbackError(generation,'Spotify nicht erreichbar. Erneut auf Abspielen tippen.');
+    };
+    document.head.append(script);
     return;
   }
-  const target=document.getElementById('spotifyEmbedTarget');if(!target)return;
-  spotifyIFrameAPIReady.createController(target,{uri:'spotify:track:'+song.id,width:300,height:80},controller=>{
+  const target=document.getElementById('spotifyEmbedTarget');
+  if(!target)return;
+  const uri='spotify:track:'+song.id;
+  spotifyIFrameAPIReady.createController(target,{uri,width:300,height:80},controller=>{
     if(version!==generation){controller.destroy();return;}
     currentController=controller;
-    controller.addListener('ready',()=>{if(version!==generation)return;playerReady=true;if(wantsPlay&&pendingCardActive){controller.play();}});
-    controller.addListener('playback_update',event=>{if(version!==generation||!pendingCardActive)return;playing=!event.data.isPaused;syncPlayButton();});
+    controller.addListener('ready',()=>{
+      if(version!==generation||playerReady)return;
+      playerReady=true;
+      playReady(version);
+    });
+    controller.addListener('playback_update',({data})=>{
+      if(version!==generation||!pendingCardActive||!data||data.playingURI&&data.playingURI!==uri)return;
+      const {isPaused,isBuffering,position,duration}=data;
+      const short=duration>=28000&&duration<=32000;
+      const nearEnd=duration>0&&position>=duration-500;
+      const reset=playing&&isPaused&&position===0;
+      const previewEnd=isPaused&&position>=28000&&position<=32000&&song.duration>35000;
+      preview=Boolean(short&&(!song.duration||song.duration>35000)||previewEnd);
+      if(isPaused&&!isBuffering){
+        if(!playing&&wantsPlay&&position===0&&!nearEnd&&!previewEnd)return;
+        stopPlayback(nearEnd||previewEnd||reset);
+      }else if(!wantsPlay){
+        if(!isPaused)controller.pause();
+      }else{
+        buffering=Boolean(isBuffering);
+        playing=!isPaused&&!buffering;
+        if(playing)playbackNote='';
+        syncPlayButton();
+      }
+    });
   });
 }
-function destroyCurrentController(){generation++;preparedSong=null;playerReady=false;playing=false;wantsPlay=false;if(currentController){try{currentController.destroy();}catch(e){}currentController=null;}}
+
+function createLocalController(song,version){
+  const file=localFiles.get(song.id);
+  if(!file){
+    playbackError(version,'Datei fehlt nach dem Neuladen. Bitte die lokale Auswahl erneut laden.');
+    return;
+  }
+  const url=URL.createObjectURL(file);
+  const audio=new Audio(url);
+  audio.preload='metadata';
+  const listen=(name,action)=>audio.addEventListener(name,()=>{
+    if(version===generation&&pendingCardActive)action();
+  });
+  listen('playing',()=>{
+    if(!wantsPlay){audio.pause();return;}
+    playing=true;buffering=false;syncPlayButton();
+  });
+  listen('waiting',()=>{buffering=true;playing=false;syncPlayButton();});
+  listen('pause',()=>stopPlayback(audio.ended));
+  listen('ended',()=>stopPlayback(true));
+  listen('error',()=>playbackError(version,'Diese Datei kann der Browser nicht abspielen. Bitte tausche die Karte.'));
+  playerReady=true;
+  currentController={
+    play:()=>audio.play(),pause:()=>audio.pause(),
+    destroy(){audio.pause();audio.removeAttribute('src');audio.load();URL.revokeObjectURL(url);}
+  };
+}
+
+function destroyCurrentController(){
+  generation++;
+  preparedSong=null;
+  playerReady=false;
+  playing=false;
+  wantsPlay=false;
+  buffering=false;
+  ended=false;
+  preview=false;
+  playbackNote='';
+  if(currentController){
+    try{currentController.destroy();}catch{}
+    currentController=null;
+  }
+}
 function prepareSong(song){
-  destroyCurrentController();preparedSong=song||null;
-  const area=document.getElementById('embedArea');area.replaceChildren();
+  destroyCurrentController();
+  preparedSong=song||null;
+  const area=document.getElementById('embedArea');
+  area.replaceChildren();
   if(!song||song.hint)return;
+  if(song.local){createLocalController(song,generation);return;}
   area.innerHTML='<div class="hit-hidden-player" aria-hidden="true"><div id="spotifyEmbedTarget"></div></div>';
   createSpotifyController(song,generation);
 }
 function prepareNextSong(){prepareSong(deck[deck.length-1]);syncPlayButton();}
 function playPending(){
   if(!pendingCardActive||pendingSong?.hint)return;
-  if(playing){wantsPlay=false;currentController?.pause();return;}
-  if(preparedSong!==pendingSong || (!currentController&&!spotifyLoading&&!spotifyIFrameAPIReady)){prepareSong(pendingSong);}
+  if(playing||wantsPlay){
+    stopPlayback();
+    currentController?.pause();
+    return;
+  }
+  if(preparedSong!==pendingSong||(!currentController&&!spotifyLoading&&!spotifyIFrameAPIReady))prepareSong(pendingSong);
+  if(!currentController&&pendingSong.local)return;
+  playbackNote='';
+  ended=false;
   wantsPlay=true;
-  if(playerReady&&currentController)currentController.play();
+  buffering=true;
+  syncPlayButton();
+  playReady(generation);
 }
 
 function updateDeckCount(){ document.getElementById('deckCount').textContent='Noch '+deck.length+' Songs im Stapel'; }
@@ -485,8 +634,6 @@ function drawSong(){
   showPendingSong();playPending();addPendingCardToTimeline();HitRoom.song();
 }
 const drawButton=document.getElementById('drawBtn');
-const playHint=document.querySelector('#nowPlaying > div:last-child');
-if(playHint)playHint.textContent='Tippe auf Play, höre den Song und wähle eine Position im Zeitstrahl.';
 drawButton.textContent='▶ Song starten';
 drawButton.onclick=()=>{if(pendingCardActive)playPending();else drawSong();};
 document.getElementById('swapBtn').onclick=()=>{if(!pendingCardActive||pendingIndex!==null||!players[currentTurn]||players[currentTurn].tokens<=0)return;if(!deck.length){alert('Keine weiteren Songs!');return;}players[currentTurn].tokens--;renderScoreboard();drawSong();};
@@ -575,6 +722,14 @@ function makePendingCardEl(){
 }
 function addPendingCardToTimeline(){ pendingIndex=null; draftPlacementIndex=null; renderTimeline(); }
 
+function showGoldDust(){
+  const target=document.querySelector('.tableSide.active')||document.getElementById('resultBanner');
+  const dust=document.createElement('span');
+  dust.className='gold-dust';
+  dust.setAttribute('aria-hidden','true');
+  dust.addEventListener('animationend',()=>dust.remove(),{once:true});
+  target.append(dust);
+}
 function doReveal(remoteGuesses){
   if(pendingIndex==null){alert('Wähle erst einen Platz!');return;}
   const sorted=[...players[currentTurn].timeline].sort((a,b)=>a.year-b.year).map(c=>c.year);
@@ -596,6 +751,7 @@ function doReveal(remoteGuesses){
   } else {
     banner.className='show bad'; banner.textContent='Falsch! "'+pendingSong.title+'" – '+pendingSong.artist+' · '+pendingSong.year+'. Karte abgeworfen. '+randomPhrase(wrongPhrases)+bm;
   }
+  if(correct&&!matchMedia('(prefers-reduced-motion: reduce)').matches)showGoldDust();
   pendingSong=null; pendingIndex=null; pendingCardActive=false; draftPlacementIndex=null;  clearBonusGuessInputs();
   renderScoreboard(); renderTimeline();
   document.getElementById('revealBtn').disabled=true;
@@ -657,7 +813,7 @@ function enableTableMode(){
   });
   document.getElementById('game').append(board);
   tableObserver=new MutationObserver(renderTableMode);
-  ['scoreboard','timeline','controls','resultBanner','npLabel','deckCount'].forEach(id=>tableObserver.observe(document.getElementById(id),{subtree:true,childList:true,attributes:true,characterData:true}));
+  ['scoreboard','timeline','controls','resultBanner','npLabel','deckCount','playHint'].forEach(id=>tableObserver.observe(document.getElementById(id),{subtree:true,childList:true,attributes:true,characterData:true}));
   renderTableMode();
 }
 function renderTableMode(){
@@ -678,17 +834,30 @@ function renderTableMode(){
     }else [...p.timeline].sort((a,b)=>a.year-b.year).forEach(song=>tl.append(makeCardEl(song)));
     tl.scrollLeft=old;
     const result=document.getElementById('resultBanner');
-    side.querySelector('.tableStatus').textContent += active && pendingSong?.hint ? ' · '+pendingSong.hint : '';
+    if(active&&pendingSong)side.querySelector('.tableStatus').textContent+=' · '+(pendingSong.hint||playHint.textContent);
     const message=side.querySelector('.tableResult');
     message.textContent=result.classList.contains('show')?result.textContent:'';
     message.className='tableResult'+(result.classList.contains('show')?' visible '+(result.classList.contains('ok')?'ok':'bad'):'');
-    side.querySelectorAll('[data-action]').forEach(b=>{const id=b.dataset.action;if(id==='play'){b.textContent=drawButton.textContent;b.disabled=!active||drawButton.disabled;b.classList.toggle('hit-start',!b.disabled&&!pendingCardActive);}else {b.disabled=!active||document.getElementById(id).disabled;b.classList.toggle('hit-confirm',id==='confirmPlacementBtn'&&!b.disabled);}});
+    side.querySelectorAll('[data-action]').forEach(b=>{
+      const id=b.dataset.action;
+      if(id==='play'){
+        b.classList.toggle('hit-playing',active&&playing);
+        b.classList.toggle('hit-record',active&&drawButton.classList.contains('hit-record'));
+        b.textContent=active?drawButton.textContent:'▶ Abspielen';
+        b.disabled=!active||drawButton.disabled;
+        b.classList.toggle('hit-start',!b.disabled&&!pendingCardActive);
+      }else{
+        b.disabled=!active||document.getElementById(id).disabled;
+        b.classList.toggle('hit-confirm',id==='confirmPlacementBtn'&&!b.disabled);
+      }
+    });
     side.querySelectorAll('input').forEach((input,i)=>{input.disabled=!active||!pendingCardActive;const value=active?document.getElementById(i===0?'artistGuessInput':'titleGuessInput').value:'';if(input.value!==value)input.value=value;});
   });
 }
 
 
 function finishExhausted() {
+  destroyCurrentController();
   const scores = players.map(player=>player.timeline.length);
   const best = Math.max(...scores);
   const winners = players.filter((player, index)=>scores[index]===best).map(player=>player.name);
@@ -720,7 +889,7 @@ window.resumeHit = saved => {
   if (saved.latest?.type==='resolve' && saved.next) { result.textContent=saved.latest.message; result.className='show'; }
   if (saved.table) enableTableMode();
   renderScoreboard(); renderTimeline(); updateDeckCount();
-  if (saved.latest?.finished) checkWinner(currentTurn);
+  if (saved.latest?.finished) {destroyCurrentController();checkWinner(currentTurn);}
   else if (saved.latest?.type==='finish') finishExhausted();
 };
 

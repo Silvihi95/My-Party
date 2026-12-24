@@ -16,14 +16,14 @@
 <body>
 <a class="partyBack" href="../../index.html" onclick="return !players.length || confirm('Spiel verlassen und zum Hauptmenü zurück?')">← My-Party</a>
 
-<h1>Hit-Duell</h1>
+<h1><canvas id="discoBall" aria-hidden="true" width="160" height="160"></canvas>Hit-Duell</h1>
 <div class="subtitle">Automatische Playlist-Anbindung · Timeline-Kartenspiel</div>
 
 <!-- WEITERE HANDYS -->
 <section class="panel"><a href="../../lobby.html">Mit Smartphones spielen → Multiplayer-Lobby</a><p>Alte vierstellige Raumcodes wurden durch die zentrale Lobby ersetzt.</p></section>
 <div id="apiSetup">
   <div class="panel">
-    <h3>Schritt 1: Spotify-Playlist laden</h3>
+    <h3>Schritt 1: Musik auswählen</h3>
     <div id="loginArea">
       <p style="font-size:0.9em;opacity:0.8;">Logge dich kurz bei Spotify ein.</p>
       <button class="secondary" onclick="loginSpotify()">Mit Spotify einloggen</button>
@@ -61,6 +61,13 @@
         <button class="danger" onclick="cancelPlaylist()" style="flex:1 1 120px;">✕ Abbrechen</button>
       </div>
     </div>
+    <details id="localSource">
+      <summary>Eigene oder lizenzierte Audiodateien</summary>
+      <p>Wähle mindestens sieben vollständige Dateien. Benenne sie nach dem Muster „1998 - Interpret - Titel.mp3“. Die Dateien bleiben auf diesem Gerät. Nach einem Neuladen musst du sie erneut auswählen.</p>
+      <label for="localFiles">Songs auswählen</label>
+      <input id="localFiles" type="file" accept="audio/*" multiple>
+      <p id="fileStatus" role="status"></p>
+    </details>
   </div>
 </div>
 
@@ -94,7 +101,7 @@
   <div id="nowPlaying" class="panel">
     <div id="npLabel">Bereit?</div>
     <div id="embedArea"></div>
-    <div style="opacity:0.6;font-size:0.85em;margin-top:6px;">Klicke auf das gelbe Feld zum Abspielen. Wähle dann eine Position und bestätige sie.</div>
+    <div id="playHint" role="status">Tippe auf Play, höre den Song und wähle eine Position im Zeitstrahl.</div>
   </div>
 
   <div id="deckCount"></div>
@@ -121,7 +128,7 @@
     </div>
   </div>
   <div style="text-align:center;margin-top:8px;">
-    <button class="danger" onclick="abortGame()" style="opacity:0.6;font-size:0.85em;padding:10px 18px;">
+    <button class="danger" onclick="abortGame()" style="font-size:0.85em;padding:10px 18px;">
       ✕ Spiel abbrechen & neue Playlist laden
     </button>
   </div>
@@ -135,5 +142,6 @@
 <script src="../../vendor/qrcode.js"></script>
 <script src="bridge.js"></script>
 <script src="game.js"></script>
+<script src="lounge.js"></script>
 <script src="../../app.js"></script></body>
 </html>

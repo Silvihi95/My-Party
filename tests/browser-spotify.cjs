@@ -22,12 +22,19 @@ const URL_BASE=new URL('games/my-hits/index.html',process.env.PARTY_TEST_URL || 
   assert.equal(route.request().headers().authorization,'Bearer mock-token');
   pageCalls++;
   const tracks=Array.from({length:6},(_,i)=>({id:'TRACK'+i+'P'+pageCalls,name:'Lied '+i+' '+pageCalls,
-   type:'track',artists:[{name:'Band '+i}],album:{release_date:String(1960+10*i+pageCalls)}}));
+   type:'track',duration_ms:180000,artists:[{name:'Band '+i}],album:{release_date:String(1960+10*i+pageCalls)}}));
   const next=pageCalls===1?'https://api.spotify.com/v1/playlists/1234567890123456789012/items?offset=6':null;
   await route.fulfill({json:{items:tracks.map(track=>pageCalls===1?{item:track}:{track}),next}});
  });
  await ctx.route('https://open.spotify.com/embed/iframe-api/v1',route=>route.fulfill({contentType:'text/javascript',body:
-  `window.onSpotifyIframeApiReady({createController(target,options,callback){window.embedUri=options.uri;callback({addListener(){},play(){},pause(){},togglePlay(){},destroy(){}});}});`}));
+  `window.onSpotifyIframeApiReady({createController(target,options,callback){
+    window.embedUri=options.uri;
+    const listeners={};
+    window.playerEvent=data=>listeners.playback_update({data});
+    callback({addListener(name,fn){listeners[name]=fn;},play(){window.playCount=(window.playCount||0)+1;},
+      pause(){window.pauseCount=(window.pauseCount||0)+1;},destroy(){window.oldPlayerEvent=window.playerEvent;}});
+    listeners.ready();
+  }});`}));
  const p=await ctx.newPage(),errors=[];
  p.on('pageerror',error=>errors.push(String(error)));
  await p.goto(URL_BASE);
@@ -41,6 +48,24 @@ const URL_BASE=new URL('games/my-hits/index.html',process.env.PARTY_TEST_URL || 
  assert.equal(pageCalls,2);
  await p.locator('#drawBtn').click();
  await p.waitForFunction(()=>window.embedUri?.startsWith('spotify:track:'));
+ const update=(position,isPaused=false,duration=180000,isBuffering=false)=>p.evaluate(data=>window.playerEvent(data),{position,isPaused,duration,isBuffering});
+ await update(0,false,180000,true);
+ assert.equal(await p.locator('.hit-playing').count(),0);
+ await update(31000);
+ assert.equal(await p.locator('.hit-playing').count(),1);
+ await p.locator('#drawBtn').click();
+ assert.equal(await p.evaluate(()=>window.pauseCount),1);
+ await update(31000,true);
+ await p.locator('#drawBtn').click();
+ assert.equal(await p.evaluate(()=>window.playCount),2);
+ await update(32000);
+ await update(180000,true);
+ assert.match(await p.locator('#drawBtn').innerText(),/Erneut abspielen/);
+ await p.locator('#drawBtn').click();
+ await update(1000,false,30000);
+ await update(30000,true,30000);
+ assert.match(await p.locator('#playHint').innerText(),/Spotify-Vorschau.*Wiedergabe beendet/);
+ assert.equal(await p.locator('.hit-playing').count(),0);
  await p.locator('#bonusToggleBtn').click();
  await p.locator('#artistGuessInput').waitFor();
  const hints=await p.evaluate(()=>{let i=pendingSong.year < players[0].timeline[0].year ? 1 : 0;return {artist:pendingSong.artist,title:pendingSong.title,index:i};});
@@ -52,6 +77,8 @@ const URL_BASE=new URL('games/my-hits/index.html',process.env.PARTY_TEST_URL || 
  assert.equal(await p.evaluate(()=>players[0].tokens),4);
  await p.locator('#nextTurnBtn').click();await p.locator('#drawBtn').click();
  await p.locator('#swapBtn').click();
+ await p.evaluate(()=>window.oldPlayerEvent({position:30000,isPaused:true,duration:30000}));
+ assert.doesNotMatch(await p.locator('#playHint').innerText(),/Wiedergabe beendet/);
  assert.equal(await p.evaluate(()=>players[1].tokens),2);
  assert.deepEqual(errors,[]);
  console.log('OK: OAuth-PKCE/State, zweitseitiger Playlist-Import, Player-Schnittstelle, Bonus unabhängig von der Einordnung, Tauschen');

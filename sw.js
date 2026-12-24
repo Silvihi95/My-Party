@@ -1,4 +1,4 @@
-const CACHE = "my-party-9-wintereditor";
+const CACHE = "my-party-10-hits";
 const ASSETS = [
   "Spielanleitung.pdf",
   "adventure/catalog.js",
@@ -51,6 +51,7 @@ const ASSETS = [
   "games/my-hits/bridge.js",
   "games/my-hits/game.js",
   "games/my-hits/index.html",
+  "games/my-hits/lounge.js",
   "games/my-hits/style.css",
   "games/my-imposter/game.js",
   "games/my-imposter/index.html",
