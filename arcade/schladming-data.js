@@ -12,6 +12,7 @@ export const grades={
   intermediate:{name:'Rot',color:'#fc795d',width:14},
   advanced:{name:'Schwarz',color:'#a698ed',width:11},
   expert:{name:'Schwarz',color:'#a698ed',width:11},
+  freeride:{name:'Skiroute',color:'#efa353',width:9},
   unknown:{name:'Ohne Einstufung',color:'#d2dbe4',width:10}
 };
 export const liftTypes={gondola:'Gondelbahn',cable_car:'Seilbahn',chair_lift:'Sessellift',mixed_lift:'Kombibahn',
@@ -76,7 +77,7 @@ function pisteIndex(pistes){
       }
     }
   }
-  return (x,z)=>{
+  const nearest=(x,z)=>{
     let best=null, nearest=Infinity;
     for(const {a,b,piste} of cells.get(key(x,z))||[]){
       const dx=b[0]-a[0],dz=b[1]-a[1], t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);
@@ -85,10 +86,12 @@ function pisteIndex(pistes){
     }
     return best?{piste:best,distance:Math.sqrt(nearest)}:null;
   };
+  const around=(x,z)=>[...new Set((cells.get(key(x,z))||[]).map(segment=>segment.piste))];
+  return {nearest,around};
 }
 
 export function makeAtlas(raw,grid){
-  const height=heightSampler(grid), nearPiste=pisteIndex(raw.pistes);
+  const height=heightSampler(grid), {nearest:nearPiste,around:pistesAround}=pisteIndex(raw.pistes);
   const stations=[];
   const lifts=raw.lifts.map(feature=>{
     const points=feature.points,first=points[0],last=points.at(-1);
@@ -108,7 +111,7 @@ export function makeAtlas(raw,grid){
     if(height(x,z)<825)return 'tal';
     return height(x,z)<1450?'wald':'pulver';
   };
-  return {...raw,lifts,stations,starts,height,surface,nearPiste,region};
+  return {...raw,lifts,stations,starts,height,surface,nearPiste,pistesAround,region};
 }
 
 let pending;

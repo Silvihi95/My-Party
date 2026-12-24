@@ -129,3 +129,30 @@
 .resort-transfers>div{display:grid;gap:.22rem}
 @media(pointer:coarse){.resort-transfers{bottom:9.12rem}}
 @media(pointer:coarse) and (max-height:490px) and (orientation:landscape){.resort-transfers{bottom:4.85rem}}
+.resort-mini{
+  position:absolute;right:.74rem;top:6.25rem;width:clamp(94px,11vw,142px);aspect-ratio:1;
+  background:#102939;border:2px solid #a9d8e6a3;border-radius:50%;overflow:hidden;
+  pointer-events:auto;padding:0;box-shadow:0 3px 12px #1122312e;
+}
+.resort-mini canvas{width:100%;height:100%;display:block}
+.resort-cancel{
+  position:absolute;top:7.21rem;left:.75rem;pointer-events:auto;
+  padding:.31rem .56rem;font-size:.73rem;background:#173044df;border:1px solid #b2ddeb64;
+}
+.resort-subtitle{max-width:calc(100% - clamp(115px,15vw,180px))}
+.resort-settings[open]{z-index:4}
+.resort-map-info{min-width:0}
+.resort-map-info .setting{margin:.32rem 0 .76rem;min-width:0}
+.resort-map-info select{font-size:.77rem;min-width:0;padding:.4rem}
+@media(max-width:550px){
+  .resort-mini{top:5.72rem;right:.41rem;width:84px}
+  .resort-subtitle{max-width:calc(100% - 104px);font-size:.67rem}
+  .resort-cancel{left:.45rem;top:7.52rem}
+  .resort-trail{max-width:48%}
+  .resort-map-info .setting{margin:.05rem 0 .43rem}
+}
+@media(pointer:coarse) and (max-height:490px) and (orientation:landscape){
+  .resort-mini{width:76px;top:5.7rem}
+  .resort-quick{z-index:3}
+  .resort-subtitle{max-width:60%;top:4.7rem}
+}

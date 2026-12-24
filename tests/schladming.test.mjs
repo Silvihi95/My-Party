@@ -4,6 +4,9 @@ import {readFile} from 'node:fs/promises';
 import {area,clamp,dist,makeAtlas,nearestLine} from '../arcade/schladming-data.js';
 import {angle,athleteAt,checkpoints,climates,raceProgress,slide} from '../arcade/schladming-physics.js';
 import {eventsFor,tourIds} from '../arcade/schladming-routes.js';
+import {preparePistes} from '../arcade/schladming-pistes.js';
+import {athletes} from '../arcade/winter-physics.js';
+import {customize,designs,types} from '../arcade/winter-gear.js';
 
 const dir=new URL('../assets/schladming/',import.meta.url);
 const data=JSON.parse(await readFile(new URL('geografie.json',dir),'utf8'));
@@ -11,6 +14,37 @@ const buffer=await readFile(new URL('hoehen.bin',dir));
 const atlas=makeAtlas(data,new Uint16Array(buffer.buffer,buffer.byteOffset,buffer.byteLength/2));
 const courses=eventsFor(atlas);
 const dt=1/120;
+
+test('Ausrüstung beeinflusst die manuellen Schwünge und den Widerstand im Tiefschnee',()=>{
+  assert.equal(new Set(athletes.map(a=>a.id)).size,12);
+  assert.equal(designs.board.length,15);
+  assert.equal(designs.ski.length,10);
+  assert.equal(designs.board[1][3],'cat');
+  const hill={height:(x,z)=>1400-z*.28,surface:()=> 'pulver'};
+  for(const sport of ['ski','board']){
+    const riders=types[sport].map((_,model)=>{
+      const kit=customize(athletes[6],{[sport]:{model,design:1}},sport==='board');
+      const rider=athleteAt({x:0,z:0},sport==='board',kit);
+      for(let i=0;i<360;i++)slide(rider,{gas:1},hill,climates.sun,dt);
+      return rider;
+    });
+    assert.ok(riders[3].speed>riders[0].speed);
+    for(const rider of riders)for(let i=0;i<48;i++)slide(rider,{steer:1},hill,climates.sun,dt);
+    assert.ok(Math.abs(riders[2].yaw)>Math.abs(riders[0].yaw));
+    for(const rider of riders)slide(rider,{jump:true},hill,climates.sun,dt);
+    assert.ok(riders[1].dy>riders[0].dy);
+  }
+});
+
+test('Die Abzweigung oberhalb der Hochalm weist in beide Richtungen',()=>{
+  const cell={pisteSegments:[],signs:[],forks:[],poles:[]};
+  preparePistes(atlas,()=>cell);
+  const fork=cell.forks.find(f=>dist(f.x,f.z,-6364.5,2573.1)<1);
+  assert.ok(fork);
+  assert.deepEqual(fork.paths.map(p=>p.text.slice(0,4)).sort(),['←  1','→  2']);
+  assert.ok(cell.poles.length>4000);
+  assert.ok(cell.pisteSegments.every(segment=>segment.length<=12));
+});
 
 test('OpenStreetMap und Copernicus erfassen Hochalm, alle vier Skiberge und reale Liftverbindungen',()=>{
   assert.equal(buffer.byteLength,area.cols*area.rows*2);

@@ -7,6 +7,7 @@ import {angle,athleteAt,checkpoints,climates,raceProgress,slide} from './schladm
 import {eventsFor,tourIds} from './schladming-routes.js';
 import {liftPosition,schladmingScene} from './schladming-world.js';
 import {resortHUD} from './schladming-ui.js';
+import {customize,getOutfit} from './winter-gear.js';
 
 const travelKey='schladming.entdeckt';
 const resortResults={race:'Abfahrt beendet',time:'Zeitlauf abgeschlossen',long:'Langstrecke abgeschlossen',tour:'Bergwertung'};
@@ -43,13 +44,14 @@ function play(atlas,{config,field,input,audio,comment,end,heading,prompt,interru
   let stage;
   try{
     stage=canvasStage(field,areaScene.scene,quality,interrupted,
-      {shadows:areaScene.shadows,far:30000,ratioCap:quality==='low'?1:undefined});
+      {shadows:areaScene.shadows,far:30000,ratioCap:quality==='low'?1:matchMedia('(pointer:coarse)').matches?1.2:undefined});
   }catch(error){areaScene.dispose();throw error;}
   const camera=perspective(68);
-  const actorKit=athletes[Number(config.athlete)]||athletes[0];
+  const profile=getOutfit(config);
+  const actorKit=customize(athletes[profile.athlete],profile,board);
   const model=skier(areaScene.scene,{i:0,kit:actorKit},board);
   const opponents=(mode==='race'||mode==='long'||mode==='tour')?[1,2,3].map((id,i)=>{
-    const kit=athletes[(athletes.indexOf(actorKit)+id)%athletes.length];
+    const kit=athletes[(profile.athlete+id)%athletes.length];
     const snowboard=i%2===0?!board:board;
     return {kit,model:skier(areaScene.scene,{i:id,kit},snowboard),board:snowboard,speed:0,s:0,finish:0,id};
   }):[];
@@ -80,7 +82,7 @@ function play(atlas,{config,field,input,audio,comment,end,heading,prompt,interru
   function focusBoard(){
     input.reset();stage.canvas.focus({preventScroll:true});
   }
-  function placeAt(position){rider=athleteAt(position,board);previous=[rider.x,rider.z];trail.reset();}
+  function placeAt(position){rider=athleteAt(position,board,actorKit);previous=[rider.x,rider.z];trail.reset();}
   function startRound(){
     route=eventList[raceIndex];
     gates=route?checkpoints(route):[];
@@ -97,7 +99,7 @@ function play(atlas,{config,field,input,audio,comment,end,heading,prompt,interru
   function openMap(){
     if(done)return;
     input.reset();
-    hud.map.open({rider,course:route,discovered,travel:!racing&&config.alpineTravel==='1'&&!ride});
+    hud.map.open({rider,course:route,waypoint,discovered,travel:!racing&&config.alpineTravel==='1'&&!ride});
   }
   function changeWeather(newDay,newClimate){
     if(newDay)day=newDay;
@@ -246,13 +248,14 @@ function play(atlas,{config,field,input,audio,comment,end,heading,prompt,interru
     const width=field.clientWidth,heightPx=field.clientHeight, portrait=width<heightPx;
     const factor=camera.userData.ready?1-Math.exp(-dt*6.2):1;
     const ux=Math.sin(p.yaw),uz=Math.cos(p.yaw);
-    const distance=(portrait?6.65:7.95)+(reduced?0:rider.speed*.081)+(ride?2.45:0);
+    const distance=(portrait?6.25:7.15)+(reduced?0:rider.speed*.065)+(ride?2.45:0);
     const x=p.x-ux*distance,z=p.z-uz*distance;
-    target.set(x,Math.max(height+3.1+Math.min(1.45,rider.speed*.039),atlas.height(x,z)+1.55),z);
+    target.set(x,Math.max(height+3.54+Math.min(1.35,rider.speed*.043),atlas.height(x,z)+1.85),z);
     camera.position.lerp(target,factor);
-    cameraTarget.set(p.x+ux*7.8,height+1.55,p.z+uz*7.8);
+    const ahead=atlas.height(p.x+ux*9,p.z+uz*9);
+    cameraTarget.set(p.x+ux*8.6,height+1.20+(ride?0:clamp((ahead-height)*.46,-1.7,1.3)),p.z+uz*8.6);
     look.lerp(cameraTarget,factor);camera.up.set(0,1,0);camera.lookAt(look);
-    const fov=(portrait?71:62)+(reduced?0:Math.min(9,rider.speed*.30));
+    const fov=(portrait?73:64)+(reduced?0:Math.min(8,rider.speed*.24));
     if(Math.abs(camera.fov-fov)>.05){camera.fov+=(fov-camera.fov)*factor;camera.updateProjectionMatrix();}
     camera.userData.ready=true;
   }
@@ -266,7 +269,8 @@ function play(atlas,{config,field,input,audio,comment,end,heading,prompt,interru
     else if(nearby)subtitle=nearby.name+' · '+(nearby.id===hut?.id?'Unterkunft & Sonnenterrasse':'Skihütte');
     if(waypoint){
       const delta=angle(rider.yaw,Math.atan2(waypoint.x-rider.x,waypoint.z-rider.z));
-      subtitle=waypoint.name+' · '+Math.round(dist(rider.x,rider.z,waypoint.x,waypoint.z))+' m '+arrow(delta);
+      const meters=Math.round(dist(rider.x,rider.z,waypoint.x,waypoint.z));
+      subtitle=waypoint.name+' · '+(meters<25?'Ziel erreicht':meters+' m '+arrow(delta));
     }
     if(g){
       const delta=angle(rider.yaw,Math.atan2(g.x-rider.x,g.z-rider.z));
@@ -278,7 +282,8 @@ function play(atlas,{config,field,input,audio,comment,end,heading,prompt,interru
     if(ride)subtitle=ride.lift.name;
     rank=1+opponents.filter(bot=>bot.finish&&!playerTime||bot.finish&&bot.finish<playerTime||!playerTime&&bot.s>progress.s).length;
     const town=atlas.features.find(f=>f.kind==='town'&&dist(f.x,f.z,rider.x,rider.z)<240);
-    hud.show({time:racing?Math.max(0,playerTime||clock):null,speed:rider.speed,position:town?.name||atlas.region(rider.x,rider.z).name,
+    hud.show({rider,course:route,target:g||waypoint,navigation:!!waypoint&&!ride,
+      time:racing?Math.max(0,playerTime||clock):null,speed:rider.speed,position:town?.name||atlas.region(rider.x,rider.z).name,
       altitude:ride?ride.pose.y:atlas.height(rider.x,rider.z),trail:!ride&&relative&&
         relative.distance<((grades[relative.piste.grade]||grades.unknown).width+11)?relative.piste:null,
       rank:opponents.length?rank:null,progress:pct,announcement,subtitle,
@@ -287,7 +292,7 @@ function play(atlas,{config,field,input,audio,comment,end,heading,prompt,interru
         (nearby.lift?'Einsteigen · '+nearby.lift.name:'Anhalten · '+nearby.name):null});
     audio.snow?.(ride?0:rider.speed/31,Math.abs(rider.carve),rider.air>0,climate.snow);
   }
-  const arrow=yaw=>Math.abs(yaw)<.29?'↑':yaw<0?'→':'←';
+  const arrow=yaw=>['↑','↖','←','↙','↓','↘','→','↗'][(Math.round(yaw/(Math.PI/4))%8+8)%8];
 
   function frame(dt){
     const ctrl=input.values(0);
@@ -299,7 +304,7 @@ function play(atlas,{config,field,input,audio,comment,end,heading,prompt,interru
     if(playerTime&&!done)for(let i=0;i<5&&!done;i++)update(dt);
     refresh+=dt;sprayAt+=dt;
     const pose=ride?.pose;
-    const y=pose?pose.y-2.55:atlas.height(rider.x,rider.z)+rider.air+.07;
+    const y=pose?pose.y-2.55:atlas.height(rider.x,rider.z)+rider.air+.15;
     areaScene.frame(t,rider.x,y,rider.z,climate,pose);
     showModel(model,rider,dt,y,pose);
     shadow.visible=!pose;
@@ -321,7 +326,8 @@ function play(atlas,{config,field,input,audio,comment,end,heading,prompt,interru
   }
   startRound();audio.surface?.('snow');status();frame(.001);
   return {frame,pause(value){if(value)input.reset();else refresh=1;},dispose(){
-    controlsListeners.abort();hud.dispose();stage.dispose();areaScene.dispose();audio.surface?.('');
+    controlsListeners.abort();hud.dispose();model.dispose();opponents.forEach(bot=>bot.model.dispose());
+    stage.dispose();areaScene.dispose();audio.surface?.('');
   }};
 }
 

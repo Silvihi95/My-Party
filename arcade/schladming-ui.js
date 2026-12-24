@@ -1,5 +1,6 @@
 import {clamp,dist,geo,grades,liftTypes,mountains} from './schladming-data.js';
 import {timeText} from './core.js';
+import {miniMap} from './schladming-minimap.js';
 
 const el=(tag,css,text)=>{
   const element=document.createElement(tag);element.className=css||'';
@@ -63,6 +64,11 @@ function trailMap(parent,atlas,{teleport,waypoint,closed}){
     ...atlas.stations.map(s=>({...s,kind:'lift'})),
     ...atlas.features.filter(f=>f.kind==='town'||f.kind==='hut'&&atlas.height(f.x,f.z)>1020),
     {kind:'peak',name:'Hoher Dachstein',x:dachsteinX,z:dachsteinZ}
+  ];
+  const destinations=[
+    ['Skiberge',mountains],
+    ['Hütten',locations.filter(p=>p.kind==='hut')],
+    ['Liftstationen',locations.filter(p=>p.lift)]
   ];
   function interpolate(x,z){
     return [(x-bounds[0])*view.factor+view.x,(z-bounds[1])*view.factor+view.y];
@@ -131,6 +137,29 @@ function trailMap(parent,atlas,{teleport,waypoint,closed}){
   }
   function details(){
     info.replaceChildren();
+    if(!state.course){
+      const label=el('label','setting','Ziel wählen'),choose=el('select','resort-target-select');
+      choose.setAttribute('aria-label','Ziel wählen');
+      const initial=el('option','','Hütte, Lift oder Berg');initial.value='';choose.append(initial);
+      for(const [group,points] of destinations){
+        const options=el('optgroup');options.label=group;
+        for(const point of [...points].sort((a,b)=>a.name.localeCompare(b.name))){
+          const option=el('option','',point.name);option.value=point.id;options.append(option);
+        }
+        choose.append(options);
+      }
+      choose.value=selected?.id||'';
+      choose.onchange=()=>{
+        selected=destinations.flatMap(([,points])=>points).find(p=>p.id===choose.value)||null;
+        if(selected){
+          shiftX=(bounds[0]+width/2-selected.x)*view.factor;
+          shiftY=(bounds[1]+height/2-selected.z)*view.factor;
+          dirty=true;
+        }
+        details();draw();
+      };
+      label.append(choose);info.append(label);
+    }
     if(!selected){
       info.append(el('h3','','Dein Standort'),el('p','','Wähle eine Piste, eine Hütte oder eine Station auf dem Plan.'));
       if(state.travel&&state.discovered.size){
@@ -155,7 +184,7 @@ function trailMap(parent,atlas,{teleport,waypoint,closed}){
     const detail=selected.lift?liftTypes[selected.lift.type]:selected.piste?
       (grades[selected.piste.grade]||grades.unknown).name:selected.kind==='hut'?'Skihütte':'';
     info.append(el('h3','',selected.name),el('p','',(detail?detail+' · ':'')+Math.round(atlas.height(selected.x,selected.z))+' m'));
-    info.append(button('Als Wegpunkt markieren',()=>{waypoint(selected);dialog.close();}));
+    if(!state.course)info.append(button('Als Wegpunkt markieren',()=>{waypoint(selected);dialog.close();}));
     if(selected.lift&&state.discovered.has(selected.id)&&state.travel){
       info.append(button('Hierher reisen',()=>{teleport(selected);dialog.close();},'primary'));
     }else if(selected.lift&&state.travel)info.append(el('p','','Für die Schnellreise zuerst vor Ort entdecken.'));
@@ -186,7 +215,7 @@ function trailMap(parent,atlas,{teleport,waypoint,closed}){
     const rect=canvas.getBoundingClientRect();
     const x=(e.clientX-rect.x-view.x)/view.factor+bounds[0],z=(e.clientY-rect.y-view.y)/view.factor+bounds[1];
     let best=null, nearest=18/view.factor;
-    for(const p of locations){
+    for(const p of [...locations,...mountains]){
       const d=dist(x,z,p.x,p.z);
       if(d<nearest&&(p.kind!=='hut'||scale>=1.6||p.name==='Hochalm')){nearest=d;best=p;}
     }
@@ -213,7 +242,7 @@ function trailMap(parent,atlas,{teleport,waypoint,closed}){
   dialog.addEventListener('close',closed);
   const resize=new ResizeObserver(()=>{if(dialog.open)draw();});resize.observe(canvas);
   return {open(stateNow){
-    state=stateNow;selected=null;dirty=true;dialog.showModal();details();draw();
+    state=stateNow;selected=state.waypoint||null;dirty=true;dialog.showModal();details();draw();
   },get visible(){return dialog.open;},dispose(){resize.disconnect();dialog.close();dialog.remove();}};
 }
 
@@ -230,6 +259,7 @@ export function resortHUD(field,atlas,{input,openMap,interact,weather,travel,sel
   const clock=el('strong','resort-clock');
   metrics.append(pace,position,trail,clock);
   const topButtons=el('div','resort-quick');
+  const mini=miniMap(atlas,openMap);
   const settings=el('details','resort-settings');
   settings.append(el('summary','','Wetter & Licht'));
   const selectors=el('div','');
@@ -253,16 +283,20 @@ export function resortHUD(field,atlas,{input,openMap,interact,weather,travel,sel
   transfers.append(el('summary','','Weitere Lifte'),transferList);transfers.hidden=true;
   let lastTransfers='';
   const announcement=el('div','resort-announce'),subtitle=el('p','resort-subtitle');
+  const cancel=button('Navigation beenden',()=>selectWaypoint(null),'resort-cancel');
+  cancel.hidden=true;
   const progress=el('progress','resort-progress');progress.max=100;progress.setAttribute('aria-label','Streckenfortschritt');progress.hidden=true;
   const panel=el('div','resort-rest');panel.hidden=true;panel.setAttribute('role','status');
   const foot=el('div','resort-bottom');foot.append(attribution(true));
-  tile.append(metrics,topButtons,progress,announcement,subtitle,action,transfers,panel,foot);overlay.append(tile);field.append(overlay);
+  tile.append(metrics,topButtons,mini.button,progress,announcement,subtitle,cancel,action,transfers,panel,foot);overlay.append(tile);field.append(overlay);
   input.buttons(tile,0,[
     [['links','Links','◀'],['rechts','Rechts','▶']],
     [['bremse','Bremsen','Bremse'],['sprung','Springen','Sprung'],['gas','Anschieben oder Hocke','Tempo']]
   ]);
   const map=trailMap(field,atlas,{teleport:travel,waypoint:selectWaypoint,closed:closeMap});
   return {map,action,panel,show(v){
+    mini.show(v.rider,v.course,v.target);
+    cancel.hidden=!v.navigation;
     speed.textContent=Math.round(v.speed*3.6);
     place.textContent=v.position;altitude.textContent=Math.round(v.altitude)+' m';
     trail.hidden=!v.trail;

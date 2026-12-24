@@ -29,7 +29,7 @@ Die Arcade-Spiele zeigen kurze Kommentare zum Spielverlauf. Die selbst gehostete
 
 In den Rennspielen kann Person 1 **Smartphone neigen** wählen. Empfindlichkeit und Totzone stehen im Spielmenü. **Kalibrieren** richtet die Lenkung in der aktuellen Halteposition neu aus. Falls der Browser nach der Gerätefreigabe fragt, erscheint sie beim Start. Touch, Tastatur und Gamepad sind auch während der Neigungslenkung bedienbar. Mit **Automatisch · Person 1** beschleunigt das Spiel für die erste Person. Beim Bremsen setzt diese Automatik aus.
 
-My-Kart zeigt elf Tierfiguren und ihre Rennfahrzeuge in der drehbaren 3D-Auswahl. Die klassischen vier Karts bleiben im Auswahlmenü. Für die Winterrennen stehen sechs menschliche Fahrer mit eigenen Winteroutfits zur Auswahl.
+My-Kart zeigt elf Tierfiguren und ihre Rennfahrzeuge in der drehbaren 3D-Auswahl. Die klassischen vier Karts bleiben im Auswahlmenü. Für die Winterrennen stehen zwölf menschliche Fahrer mit individuell kombinierbarer Winterausrüstung zur Auswahl.
 
 ## My-Escape 5.1
 

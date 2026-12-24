@@ -8,12 +8,12 @@ import {raceCast} from './animals.js';
 import {skier} from './winter-rider.js';
 import {world,winterTracks} from './winter-course.js';
 import {winterHud,winterMenu} from './winter-ui.js';
+import {getOutfit,customize,types} from './winter-gear.js';
 
 export {skier,world};
 
 const skiModes=[['slalom','Slalom'],['giant','Riesenslalom'],['downhill','Abfahrt'],['cup','Alpenpokal · 3 Disziplinen']];
 const boardModes=[['cross','Snowboardcross'],['downhill','Abfahrt auf Zeit'],['park','Freestyle-Wettbewerb'],['free','Freeride']];
-const gear=[{grip:1,pop:1},{grip:.94,pop:1.13},{grip:1.13,pop:.92},{grip:.89,pop:1.04}];
 const defaultSki='downhill';
 export const winterSettings=(board,mixed=false)=>[
   ...(mixed?[{name:'equipment',label:'Sportart',values:[['ski','Ski'],['board','Snowboard']]}]:[
@@ -23,7 +23,7 @@ export const winterSettings=(board,mixed=false)=>[
   {name:'piste',label:'Strecke',values:pistes.map((p,i)=>[i,p.name+' · '+p.grade]),when:c=>c.discipline!=='cup'},
   {name:'athlete',label:'Fahrer',values:athletes.map((a,i)=>[i,a.name+' · '+a.suit])},
   {name:'kit',label:mixed?'Abstimmung':board?'Board-Abstimmung':'Ski-Abstimmung',
-    values:gear.map((_,i)=>[i,board?['Cruiser','Park','Carver','Twin'][i]:['Allround','Sprung','Kante','Speed'][i]])},
+    values:types[board?'board':'ski'].map(([name],i)=>[i,name])},
   {name:'players',label:'Personen am Gerät',values:[['1','Solo'],['2','Zwei · Splitscreen'],['3','Drei · Splitscreen'],['4','Vier · Splitscreen']]},
   {name:'level',label:'Computergegner',values:[['0','Einsteiger'],['1','Sport'],['2','Profi']],initial:'1',
     when:c=>mixed||(board?c.discipline==='cross':c.mode==='duel'||c.discipline==='cup')},
@@ -93,6 +93,7 @@ export function winterGame(board,{config,field,input,audio,comment,end,heading,p
   const practice=()=>route.discipline==='park'||route.discipline==='free';
   const key=()=>name+'.'+route.name+'.'+route.discipline+'.'+weather.name+league+(arcadePads?'.race':'');
   function discard(){
+    plots?.forEach(model=>model.dispose());
     art?.dispose();stage?.dispose();environment?.dispose();shadows?.dispose();
     stage=null;environment=null;art=null;shadows=null;
   }
@@ -111,14 +112,14 @@ export function winterGame(board,{config,field,input,audio,comment,end,heading,p
     shadows=contactShadows(environment.scene,total);
     tracks=winterTracks(environment.scene,total,quality);
     best=saved(key(),null);
-    const selected=Number(config.athlete??1)%athletes.length, kit=gear[Number(config.kit)]||gear[0];
+    const selected=Number(config.athlete??1)%athletes.length, outfitProfile=getOutfit(config);
     const expedition=config.expedition==='1'?raceCast(config.animal,total):null;
     riders=Array.from({length:total},(_,i)=>{
       const base=athletes[(selected+i)%athletes.length]||athletes[i],outfit=expedition?.[i];
       const athlete=outfit?{...base,name:outfit.name,color:outfit.color,pants:outfit.pants,helmet:outfit.accent}:base;
-      const gearIndex=i<players?kit:gear[i%gear.length];
       const usesBoard=mixed?i%2===0?config.equipment==='board':config.equipment!=='board':board;
-      return riderAt(i,{...athlete,...gearIndex},i<players,usesBoard);
+      const kit=i===0&&!expedition?customize(athlete,outfitProfile,usesBoard):{...athlete,design:i%10};
+      return riderAt(i,kit,i<players,usesBoard);
     });
     if(players===1){riders[0].side=-.45;if(total>1)riders[1].side=3.0;}
     power=raceItems({style:'winter',length:route.length,width:route.width,distance:d=>d.s,lane:d=>d.side,

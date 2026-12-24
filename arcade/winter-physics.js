@@ -16,8 +16,21 @@ export const athletes=[
  {id:'ayla',name:'Ayla',suit:'Alpinviolett',color:0x7967bc,pants:0x294351,helmet:0xdcf5da,accent:0xc6f3c6,skin:0x855640,grip:1.12,pop:.95},
  {id:'ilyas',name:'Ilyas',suit:'Bernsteingelb',color:0xe9a33e,pants:0x334768,helmet:0xe2edef,accent:0xffe6a3,skin:0xa46751,grip:.88,pop:1.21},
  {id:'leonie',name:'Leonie',suit:'Latschenkiefer',color:0x287861,pants:0x213142,helmet:0x76ded5,accent:0xc3eb9e,skin:0xe3aa8b,grip:1,pop:1},
- {id:'noah',name:'Noah',suit:'Himbeerrot',color:0xaa3863,pants:0x2d3f61,helmet:0xbec5fa,accent:0xffc991,skin:0x705043,grip:1,pop:1}
-];
+ {id:'noah',name:'Noah',suit:'Himbeerrot',color:0xaa3863,pants:0x2d3f61,helmet:0xbec5fa,accent:0xffc991,skin:0x705043,grip:1,pop:1},
+ {id:'sophie',name:'Sophie',suit:'Rosenholz',color:0xdf7796,pants:0x18202d,helmet:0xe5e8f4,accent:0x70344d,skin:0xffc5a1},
+ {id:'lukas',name:'Lukas',suit:'Nachtblau',color:0x275285,pants:0xaebdca,helmet:0xe18536,accent:0xf8c819,skin:0xe9a781},
+ {id:'maja',name:'Maja',suit:'Sonnengelb',color:0xfbbf34,pants:0x34284d,helmet:0x634575,accent:0xceeaf1,skin:0x73402b},
+ {id:'samir',name:'Samir',suit:'Gletscherweiß',color:0xe3e9ee,pants:0x345557,helmet:0x20363a,accent:0x77edca,skin:0xad7051},
+ {id:'nora',name:'Nora',suit:'Kobalt',color:0x3e56ba,pants:0x2b3146,helmet:0xea5e40,accent:0xffe6a1,skin:0xf5bd98},
+ {id:'david',name:'David',suit:'Waldgrün',color:0x315347,pants:0xaa7f52,helmet:0x879197,accent:0xffee87,skin:0xdc9a79}
+].map((athlete,i)=>({
+  grip:1,pop:1,...athlete,gender:i%2?'Männlich':'Weiblich',
+  hair:[0x422523,0x211d20,0x282229,0x27211e,0xe5ba76,0x201e1c,0x96492b,0x7d4924,0x231920,0x292124,0xd49748,0x756659][i],
+  hairStyle:['braid','short','curls','short','tail','curls','tail','short','braid','short','curls','short'][i],
+  beard:[3,7,9,11].includes(i),height:[.96,1.02,.99,1.04,.94,1.06,1,1.05,.97,1.01,.95,1.04][i],
+  build:[.94,.97,.99,1.07,.91,1.09,.94,1.02,.98,1.04,.93,1.07][i],
+  goggles:[0x58bee8,0xff9831,0xc0a1f2,0xa0e7e6,0xda7655,0xf0d96b][i%6]
+}));
 const center=(p,d)=>p.bend*(Math.sin(d/p.frequency)-.46*Math.sin(d/(p.frequency*.57)))+
   p.theme*4*Math.sin(d/34)*Math.sin(d/p.length*Math.PI);
 const grade=(p,d)=>(p.length-d)*p.gain+Math.sin(d/41)*1.25+Math.cos(d/89)*.9+
@@ -94,10 +107,11 @@ export function winterStep(d,input,route,weather,dt,event=()=>{}){
   const tuck=d.board?.54:1;
   const braking=input.brake*(d.board?19:23);
   const gradient=clamp((grade(route,d.s-1)-grade(route,d.s+1))*.5,.035,.28);
-  const accel=3.0+gradient*32+input.gas*8.6*tuck-braking-d.speed*(weather.drag+(d.board?.014:.036)+Math.abs(d.carve)*.089)-(edge?7.2:0)-(d.stun>0?9:0)+(d.boost>0?14.5:0)-(d.hit>0?6.2:0);
+  const resistance=(weather.drag+(d.board?.014:.036))*(d.kit.drag??1)+Math.abs(d.carve)*.089;
+  const accel=3.0+gradient*32+input.gas*8.6*tuck-braking-d.speed*resistance-(edge?7.2:0)-(d.stun>0?9:0)+(d.boost>0?14.5:0)-(d.hit>0?6.2:0);
   d.speed=clamp(d.speed+accel*dt,2.4,(d.board?40:43)+(d.boost>0?7:0));
   if(d.air<=0){
-    d.carve=approach(d.carve,input.steer,d.board?7.2:9.25,dt);
+    d.carve=approach(d.carve,input.steer,(d.board?7.2:9.25)*(d.kit.turn??1),dt);
     const force=d.carve*d.speed*(d.board?.39:.49)*snow*(1+input.brake*.32);
     d.lateral=approach(d.lateral,force,d.board?5.0*snow:7.1*snow,dt);
   }else if(d.board){d.spin+=input.steer*dt*(input.extra?590:410);if(input.action)d.grab+=dt;}

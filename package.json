@@ -11,6 +11,7 @@
     "test:arcade-browser": "node tests/browser-arcade.mjs && node tests/browser-arcade-chaos.mjs && node tests/browser-animal-racing.mjs",
     "test:winter-browser": "node tests/browser-winter.mjs",
     "test:schladming-browser": "node tests/browser-schladming.mjs",
+    "test:outfit-browser": "node tests/browser-outfit.mjs",
     "winter:local": "node scripts/serve-winter.mjs",
     "test:escape-browser": "node tests/browser-explore.cjs",
     "test:webkit": "node tests/browser-webkit.cjs"

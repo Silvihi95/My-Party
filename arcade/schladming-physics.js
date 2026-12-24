@@ -14,9 +14,9 @@ export const climates={
   snow:{name:'Schneefall',grip:.78,drag:.26,snow:.88},
   ice:{name:'Hartschnee',grip:.66,drag:-.11,snow:.18}
 };
-export function athleteAt(start,board){
+export function athleteAt(start,board,equipment){
   return {x:start.x,z:start.z,yaw:start.yaw||0,vx:0,vz:0,speed:0,carve:0,air:0,dy:0,board,
-    stopped:true,jumpHeld:false,brake:0,meters:0};
+    equipment,stopped:true,jumpHeld:false,brake:0,meters:0};
 }
 
 // Velocity has its own direction. Heading only changes in response to steering input.
@@ -25,11 +25,12 @@ export function slide(rider,controls,atlas,climate,dt,assist=false){
   const gas=clamp(controls.gas||0,0,1), brake=clamp(controls.brake||0,0,1), steer=clamp(controls.steer||0,-1,1);
   const onGround=rider.air<=0;
   const run=ground[atlas.surface(rider.x,rider.z)]||ground.pulver;
-  const grip=kit.traction*run.grip*climate.grip;
-  rider.carve=smooth(rider.carve,steer,kit.edge*(onGround?1:.42),dt);
+  const tuning=rider.equipment;
+  const grip=kit.traction*run.grip*climate.grip*(tuning?.grip??1);
+  rider.carve=smooth(rider.carve,steer,kit.edge*(onGround?1:.42)*(tuning?.turn??1),dt);
   rider.brake=brake;
   const turn=kit.swing*(.44+(.75*clamp(v/6,0,1)))/(1+v*.035);
-  rider.yaw-=rider.carve*turn*(onGround?1:.43)*(1+brake*.21)*dt;
+  rider.yaw-=rider.carve*turn*(onGround?1:.43)*(1+brake*.21)*(tuning?.turn??1)*dt;
   const fx=Math.sin(rider.yaw),fz=Math.cos(rider.yaw), lx=Math.cos(rider.yaw),lz=-fx;
   const n=7, x=rider.x,z=rider.z;
   const slopeX=(atlas.height(x-n,z)-atlas.height(x+n,z))/(2*n);
@@ -40,7 +41,8 @@ export function slide(rider,controls,atlas,climate,dt,assist=false){
     if(rider.stopped&&gas<.08&&Math.abs(steer)<.14)return;
     const weight=1/Math.sqrt(1+slopeX*slopeX+slopeZ*slopeZ);
     const skate=gas*kit.skate*clamp(1-v/9,0,1);
-    const resistance=run.drag+climate.drag+Math.abs(rider.carve)*.95+kit.drag*(1-gas*.44)*v*v;
+    const snowDrag=rider.board&&tuning?.model===3&&run!==ground.piste ? .65 : 1;
+    const resistance=run.drag*snowDrag+climate.drag+Math.abs(rider.carve)*.95+kit.drag*(tuning?.drag??1)*(1-gas*.44)*v*v;
     const hintBrake=assist?clamp((v-17)*.72,0,3.8):0;
     forward=clamp(forward+(fall*9.81*weight+skate-resistance-brake*kit.stop-hintBrake)*dt,0,35);
     lateral=smooth(lateral+(slopeX*lx+slopeZ*lz)*3.2*dt,0,(3.2+brake*5.8)*grip,dt);
@@ -48,7 +50,7 @@ export function slide(rider,controls,atlas,climate,dt,assist=false){
     else rider.stopped=false;
     rider.vx=fx*forward+lx*lateral;rider.vz=fz*forward+lz*lateral;
   }
-  if(controls.jump&&!rider.jumpHeld&&onGround&&v>3.1){rider.air=.045;rider.dy=kit.pop+v*.055;}
+  if(controls.jump&&!rider.jumpHeld&&onGround&&v>3.1){rider.air=.045;rider.dy=(kit.pop+v*.055)*(tuning?.pop??1);}
   rider.jumpHeld=Boolean(controls.jump);
   if(rider.air>0){
     rider.dy-=12.6*dt;rider.air+=rider.dy*dt;

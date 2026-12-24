@@ -1,6 +1,7 @@
 import {hud,clamp} from './core.js';
 import {athletes,pistes,routePosition} from './winter-physics.js';
 import {runs} from './schladming-routes.js';
+import {winterEditor} from './winter-editor.js';
 
 const asset=name=>new URL('../assets/arcade/winter-'+name+'.jpg',import.meta.url).href;
 const alpineAsset=name=>new URL('../assets/schladming/'+name+'.jpg',import.meta.url).href;
@@ -77,6 +78,7 @@ export function winterMenu(id,{art,menu,form,options,values}){
   const profile=node('div','winter-athlete-profile'), athleteName=node('strong','winter-athlete-name'), specialty=node('p','winter-athlete-specialty');
   profile.append(athleteName,specialty);featured.append(image,profile);
   form.before(featured);
+  const editor=winterEditor(id,featured,options,values);
   const advanced=node('details','winter-advanced');
   const advancedContent=node('div','winter-advanced-content');
   advanced.append(node('summary','','Steuerung, Wetter & Grafik'),advancedContent);
@@ -98,10 +100,10 @@ export function winterMenu(id,{art,menu,form,options,values}){
     const config=values(), cup=config.discipline==='cup',index=cup?0:Number(config.piste)||0;
     const piste=pistes[index], athlete=athletes[Number(config.athlete)]||athletes[0];
     const board=id==='snowboard'||config.equipment==='board';
-    featured.style.setProperty('--suit','#'+athlete.color.toString(16).padStart(6,'0'));
+    const gearLabel=editor.update();
     image.src=asset('athlete-'+athlete.id);
     athleteName.textContent=athlete.name;
-    specialty.textContent=(board?'Snowboard':'Ski')+' · '+athlete.suit;
+    specialty.textContent=(board?'Snowboard':'Ski')+' · '+gearLabel;
     track.textContent=cup?'Alpenpokal':piste.name;
     meta.textContent=cup?'3 Abfahrten':piste.grade+' · '+piste.length+' m · '+Math.round(piste.length*piste.gain)+' m Gefälle';
     description.textContent=cup?'Slalom, Riesenslalom und Abfahrt mit gemeinsamer Wertung.':piste.description;

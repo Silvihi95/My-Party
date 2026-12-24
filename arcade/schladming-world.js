@@ -1,6 +1,7 @@
 import {T,box,cylinder,coat,glow,piece,bulk} from './world.js';
 import {random} from './core.js';
-import {area,clamp,dist,grades,terrainTile,project} from './schladming-data.js';
+import {area,clamp,dist,grades,terrainTile} from './schladming-data.js';
+import {preparePistes,drawPistes,pisteMaterials} from './schladming-pistes.js';
 
 const DAYS={
   morning:{sky:0xa8cde4,haze:0xc2d5e7,sun:0xffe6c6,power:2.05,ground:0x9cadbd},
@@ -13,8 +14,8 @@ const grove=new T.MeshLambertMaterial({vertexColors:false});
 const dots=Math.floor(terrainTile/36);
 const tileKey=(x,z)=>Math.floor(x/terrainTile)+':'+Math.floor(z/terrainTile);
 const woodland=0x344c50;
-const snow=0xe3edf1;
-const groomed=0xf5f8fc;
+const snow=0xb7cfe0;
+const groomed=0xddebf7;
 const ledge=0x596573;
 const pasture=0xa8b5a8;
 const stationTint=0x4c7085;
@@ -87,7 +88,7 @@ function featureBuckets(atlas){
   const cells=new Map();
   function get(x,z){
     const key=tileKey(x,z);
-    if(!cells.has(key))cells.set(key,{buildings:[],landmarks:[],paths:[],water:[],forest:[]});
+    if(!cells.has(key))cells.set(key,{buildings:[],landmarks:[],pisteSegments:[],signs:[],forks:[],poles:[],water:[],forest:[]});
     return cells.get(key);
   }
   for(const building of atlas.buildings)get(building[0],building[1]).buildings.push(building);
@@ -105,7 +106,7 @@ function featureBuckets(atlas){
       }
     }
   }
-  for(const piste of atlas.pistes)scatter(piste.points.slice(1).map((b,i)=>[piste.points[i],b,piste]),'paths');
+  preparePistes(atlas,get);
   for(const river of atlas.water)scatter(river.slice(1).map((b,i)=>[river[i],b]),'water');
   for(const poly of atlas.land){
     const xx=poly.map(p=>p[0]),zz=poly.map(p=>p[1]);
@@ -126,15 +127,15 @@ function inside(poly,x,z){
 }
 const forests=(cells,x,z)=>cells.some(poly=>inside(poly,x,z));
 
-function ribbon(parent,atlas,segments,material,isWater=false){
+function riverRibbon(parent,atlas,segments,material){
   if(!segments.length)return;
   const vertices=[];
-  for(const [a,b,piste] of segments){
-    const w=isWater?7:(grades[piste.grade]||grades.unknown).width*.94;
+  for(const [a,b] of segments){
+    const w=7;
     const s=dist(...a,...b)||1,dx=(b[1]-a[1])*w/s,dz=(a[0]-b[0])*w/s;
     const v=(p,sign)=>{
       const x=p[0]+dx*sign,z=p[1]+dz*sign;
-      return [x,atlas.height(x,z)+(isWater?.77:.29),z];
+      return [x,atlas.height(x,z)+.77,z];
     };
     const left=v(a,-1),right=v(a,1),c=v(b,-1),d=v(b,1);
     vertices.push(...left,...c,...right,...right,...c,...d);
@@ -151,10 +152,10 @@ function sign(parent,resources,text,pos,size=3.1,fill='#1d4058',yaw=0){
   const ctx=canvas.getContext('2d');
   ctx.fillStyle=fill;ctx.fillRect(0,0,512,112);
   ctx.strokeStyle='#e3f4fc';ctx.lineWidth=4;ctx.strokeRect(5,5,502,102);
-  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='800 44px system-ui';ctx.fillStyle='#f7fbff';
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='800 50px system-ui';ctx.fillStyle='#f7fbff';
   ctx.fillText(text,256,57,478);
   const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;resources.add(tex);
-  const face=piece(parent,new T.PlaneGeometry(size,size*.21875),new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}),...pos);
+  const face=piece(parent,new T.PlaneGeometry(size,size*.21875),new T.MeshBasicMaterial({map:tex}),...pos);
   face.rotation.y=yaw;
   return face;
 }
@@ -263,7 +264,7 @@ function stationModel(group,atlas,station,resources){
     if(high)piece(root,box(),coat(ice,true),s*w*.51,h*.66,0,.085,1.15,d*.79);
   }
   piece(root,box(),coat(0xdce9ef),0,h*.84,0,w+.57,.35,d+.46);
-  sign(root,resources,station.lift.name,[0,h*.8,facade*.86],high?7.2:3.65,'#24425b',station.index?0:Math.PI);
+  sign(root,resources,station.lift.name,[0,h*.8,(station.index?1:-1)*(d*.5+.15)],high?7.2:3.65,'#24425b',station.index?0:Math.PI);
   if(high){
     const l=piece(root,cylinder(.9,.9,16),coat(tech),0,h*.49,facade*.55);
     l.rotation.x=Math.PI/2;
@@ -273,7 +274,7 @@ function stationModel(group,atlas,station,resources){
 
 function details(group,atlas,cells,tx,tz,quality,resources){
   const rng=random((tx+41)*3739+(tz+53)*21871);
-  const trees=[],caps=[],trunks=[],boulders=[],homes=[],roof=[],lights=[],marks=[];
+  const trees=[],caps=[],trunks=[],boulders=[],homes=[],roof=[],lights=[];
   const low=quality==='low', stride=low?32:25;
   const lodge=atlas.features.find(f=>f.id==='w197541353');
   for(let i=12;i<terrainTile;i+=stride)for(let j=12;j<terrainTile;j+=stride){
@@ -306,19 +307,9 @@ function details(group,atlas,cells,tx,tz,quality,resources){
       roof.push([x+w*.21,p+h*1.92,z-d*.28,w*.21,h*.64,d*.20,Math.PI*.25,0x485c68]);
     }
   }
-  for(let i=0;i<cells.paths.length;i+=7){
-    const [a,b,piste]=cells.paths[i], w=(grades[piste.grade]||grades.unknown).width;
-    if(i%14===0&&piste.ref){
-      for(const side of [-1,1]){
-        const d=dist(...a,...b)||1,x=a[0]+(b[1]-a[1])*w*side/d,z=a[1]+(a[0]-b[0])*w*side/d;
-        const h=atlas.height(x,z);
-        marks.push([x,h+.62,z,.076,1.25,.076,0,piste.grade==='easy'?0x3b86ba:piste.grade==='advanced'?0x3d465c:0xbc564d]);
-      }
-    }
-  }
   const white=coat(0xffffff);
   bulk(group,pineShape,grove,trees);bulk(group,pineShape,white,caps);
-  bulk(group,cylinder(1,1,7),white,[...trunks,...marks]);
+  bulk(group,cylinder(1,1,7),white,trunks);
   bulk(group,stoneShape,white,boulders);
   bulk(group,box(),white,homes);bulk(group,cylinder(0,1,4),white,roof);
   if(!low)bulk(group,box(),glow(0xffffff),lights);
@@ -332,19 +323,8 @@ function details(group,atlas,cells,tx,tz,quality,resources){
     }
     const highlight=feature.id==='w197541353';
     chalet(group,atlas,feature,highlight,resources);
-    if(!highlight&&!low&&feature.name.length<29)sign(group,resources,feature.name,
+    if(!highlight&&feature.name.length<36)sign(group,resources,feature.name,
       [feature.x,atlas.height(feature.x,feature.z)+2.35,feature.z+6.6],5.4,'#714b3e');
-  }
-  const seen=new Set();
-  for(const [p,,track] of cells.paths){
-    if(!track.ref||seen.has(track.id)||seen.size>9)continue;
-    seen.add(track.id);
-    const yaw=Math.atan2(track.points[1][0]-track.points[0][0],track.points[1][1]-track.points[0][1]);
-    const w=(grades[track.grade]||grades.unknown).width;
-    const x=p[0]+Math.cos(yaw)*(w+2.6),z=p[1]-Math.sin(yaw)*(w+2.6),h=atlas.height(x,z);
-    piece(group,cylinder(),coat(metal),x,h+1.24,z,.095,2.48,.095);
-    const fill=track.grade==='easy'?'#216791':track.grade==='advanced'?'#35354a':'#963e31';
-    sign(group,resources,[track.ref,track.name].filter(Boolean).join('  '),[x,h+2.44,z],5.2,fill,yaw+Math.PI);
   }
 }
 
@@ -482,7 +462,7 @@ export function schladmingScene(atlas,quality){
   sun.position.set(-3100,3800,-2450);scene.add(hemi,sun,sun.target);
   const grain=generatedGrain(),terrainFar=new T.MeshLambertMaterial({vertexColors:true});
   const terrainNear=new T.MeshLambertMaterial({vertexColors:true,map:grain});
-  const pisteMaterial=new T.MeshLambertMaterial({color:0xeaf0f6,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1});
+  const piste=pisteMaterials();
   const waterMaterial=new T.MeshPhongMaterial({color:0x527887,side:T.DoubleSide,shininess:56});
   const bins=featureBuckets(atlas),tiles=new Map(),overlays=new Map(),pending=[];
   const minX=Math.floor(area.x/terrainTile),maxX=Math.ceil((area.x+(area.cols-1)*area.step)/terrainTile);
@@ -496,8 +476,8 @@ export function schladmingScene(atlas,quality){
     const mesh=new T.Mesh(slopesGeometry(atlas,tile.x,tile.z,quality==='high'?dots*2:dots,true),terrainNear);
     mesh.receiveShadow=true;group.add(mesh,props);
     const cell=bins(tile.x,tile.z);
-    ribbon(props,atlas,cell.paths,pisteMaterial);
-    ribbon(props,atlas,cell.water,waterMaterial,true);
+    drawPistes(props,atlas,cell,piste,sign,textures,quality);
+    riverRibbon(props,atlas,cell.water,waterMaterial);
     details(props,atlas,cell,tile.x,tile.z,quality,textures);
     scene.add(group);tile.mesh.visible=false;
     overlays.set(id,{tile,group,textures});
@@ -511,12 +491,13 @@ export function schladmingScene(atlas,quality){
     });
     for(const texture of textures)texture.dispose();
   }
+  const mobile=matchMedia('(pointer:coarse)').matches;
   let previous='',activeRoute=null,lights=false;
   function stream(x,z,immediate=false){
     const k=tileKey(x,z);
     if(k!==previous){
       previous=k;pending.length=0;
-      const [a,b]=k.split(':').map(Number),radius=quality==='high'?2:1, wanted=new Map();
+      const [a,b]=k.split(':').map(Number),radius=quality==='high'&&!mobile?2:1, wanted=new Map();
       for(let dz=-radius;dz<=radius;dz++)for(let dx=-radius;dx<=radius;dx++){
         const id=(a+dx)+':'+(b+dz), tile=tiles.get(id);
         if(tile)wanted.set(id,{tile,d:Math.abs(dx)+Math.abs(dz)});
@@ -577,6 +558,6 @@ export function schladmingScene(atlas,quality){
       }
     },dispose(){
       for(const value of overlays.values())for(const texture of value.textures)texture.dispose();
-      grain.dispose();flakes.map.dispose();sun.shadow.dispose();
+      piste.dispose();grain.dispose();flakes.map.dispose();sun.shadow.dispose();
     }};
 }

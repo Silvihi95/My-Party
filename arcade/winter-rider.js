@@ -1,12 +1,13 @@
-import {T,box,sphere,cylinder,coat,piece,pathShape} from './world.js';
+import {T,box,sphere,piece,pathShape} from './world.js';
 import {clamp,lerp} from './core.js';
+import {designArt} from './winter-gear.js';
 
 const ski=()=>pathShape([[-.055,-.88],[.055,-.88],[.086,.66],[.061,.91],[0,.99],[-.061,.91],[-.086,.66]],.034,.015);
 const deck=()=>pathShape([[-.126,-.95],[.126,-.95],[.218,-.84],[.186,-.30],[.169,.28],[.22,.81],[.14,.96],
   [-.14,.96],[-.22,.81],[-.169,.28],[-.186,-.30],[-.218,-.84]],.038,.017);
 const cloth=new T.MeshLambertMaterial({vertexColors:true});
 const finish=new T.MeshPhongMaterial({vertexColors:true,shininess:47,specular:0x5e7180});
-const oval=sphere(),cube=box(),rod=cylinder(1,1,7);
+const oval=sphere(),cube=box();
 const black=0x203445, rubber=0x172b3e, zipper=0xcedfe4;
 const color=value=>new T.Color(value);
 
@@ -71,7 +72,9 @@ export function skier(scene,d,board){
   const kit=d.kit,root=attach(scene,0,0,0),body=attach(root,0,.06,0),equipment=attach(root,0,0,0);
   const jacket=kit.color, pants=kit.pants, helmet=kit.helmet, accent=kit.accent??0xf6e6c6, skin=kit.skin??0xbb7d5f;
   const panel=color(jacket).multiplyScalar(.69), textile=color(jacket).lerp(color(0xd8eff3),.19);
-  const goggles=color(helmet).lerp(color(0x418fae),.7);
+  const goggles=kit.goggles??color(helmet).lerp(color(0x418fae),.7);
+  const hair=kit.hair??0x3a2720;
+  root.scale.set(kit.build??1,kit.height??1,kit.height??1);
   const rig=attach(body,0,.90,0),torso=attach(rig,0,0,0),head=attach(torso,0,.58,.035);
   const limbs=[],boots=[];
   baked(torso,add=>{
@@ -94,10 +97,18 @@ export function skier(scene,d,board){
     }
   });
   baked(head,add=>{
+    if(kit.hairStyle==='braid'||kit.hairStyle==='tail'){
+      const braid=kit.hairStyle==='braid';
+      for(let i=0;i<5;i++)add(oval,hair,braid?(i%2?.018:-.018):0,.069-i*.049,-.083-i*.024,
+        braid?.036:.052,.062,braid?.030:.045);
+      add(oval,accent,0,.074,-.084,.055,.021,.044);
+    }else if(kit.hairStyle==='curls'){
+      for(let i=0;i<7;i++)add(oval,hair,(i-3)*.033,.061+(i%2)*.025,-.054+Math.abs(i-3)*.013,.036,.048,.045);
+    }else add(oval,hair,0,.074,-.044,.10,.045,.072);
     add(oval,skin,0,.108,.038,.102,.136,.111);
     add(oval,skin,0,.080,.086,.075,.091,.077);
     add(oval,skin,0,.114,.145,.028,.032,.026);
-    add(oval,rubber,0,.034,.078,.092,.069,.083);
+    add(oval,kit.beard?hair:rubber,0,.034,.078,.092,.069,.083);
     add(oval,rubber,0,.126,.038,.129,.114,.121);
     add(oval,helmet,0,.184,.023,.131,.126,.134);
     add(oval,accent,0,.253,.001,.030,.055,.130);
@@ -106,10 +117,12 @@ export function skier(scene,d,board){
       add(oval,helmet,dir*.118,.112,.032,.027,.059,.046);
       add(oval,panel,dir*.122,.164,-.009,.013,.024,.021);
       add(oval,skin,dir*.092,.090,.079,.019,.04,.027);
+      if(kit.beard)add(oval,hair,dir*.074,.068,.106,.022,.05,.024);
       add(cube,rubber,dir*.080,.229,.101,.017,.024,.059);
     }
     add(oval,rubber,0,.146,.119,.11,.053,.054);
     add(oval,goggles,0,.150,.142,.103,.044,.039);
+    add(oval,goggles,0,.145,-.079,.129,.017,.024);
     add(oval,0xc0eaf8,-.028,.168,.168,.051,.011,.007);
   },finish);
   baked(rig,add=>{
@@ -162,22 +175,28 @@ export function skier(scene,d,board){
       add(cube,rubber,0,.036,-.007,.143,.047,.165);
     });
   }
+  const gear=board?deck():ski();
   baked(equipment,add=>{
-    const gear=board?deck():ski();
     if(board){
       add(gear,accent,0,.057,0);
       add(gear,kit.color,0,.06,0,.924,.83,.98);
-      for(const z of [-.61,.62]){
-        add(oval,helmet,0,.080,z,.132,.011,.183);
-        add(oval,0xe9f9ff,0,.087,z,.092,.008,.11);
-      }
     }else for(const side of [-1,1]){
       add(gear,helmet,side*.156,.046,0);
       add(gear,kit.color,side*.156,.065,0,.80,.52,.985);
-      add(oval,accent,side*.156,.082,.64,.041,.013,.212);
       add(cube,black,side*.156,.078,0,.093,.051,.282);
     }
   },finish);
+  const print=typeof document!=='undefined'?new T.CanvasTexture(designArt(board,kit.design??0)):null;
+  if(print){
+    print.colorSpace=T.SRGBColorSpace;
+    const material=new T.MeshPhongMaterial({map:print,shininess:22,specular:0x33404c});
+    const geometry=gear.clone();
+    const xyz=geometry.attributes.position,uv=geometry.attributes.uv;
+    for(let i=0;i<xyz.count;i++){
+      uv.setXY(i,.5+xyz.getX(i)/(board?.47:.19),.5+xyz.getZ(i)/2.07);
+    }
+    for(const x of board?[0]:[-.156,.156])piece(equipment,geometry,material,x,.071,0);
+  }
   const shield=piece(root,new T.SphereGeometry(1,16,12),
     new T.MeshBasicMaterial({color:0x6adbfc,transparent:true,opacity:.22,wireframe:true,depthWrite:false}),0,.93,0,.68,1.1,.68);
   shield.visible=false;
@@ -216,5 +235,5 @@ export function skier(scene,d,board){
     }
   }
   animate(1,{});
-  return {root,body,equipment,shield,animate};
+  return {root,body,equipment,shield,animate,dispose(){print?.dispose();}};
 }

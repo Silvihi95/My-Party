@@ -118,8 +118,10 @@ try{
   await page.keyboard.up('ArrowRight');
   await followPoint(page,-6295,2506);
   assert.match(await page.locator('.resort-trail').innerText(),/Reiteralm-Abfahrt/);
+  await capture(page,'schladming-abfahrt');
   await followPoint(page,-6394,2519);
   assert.match(await page.locator('.resort-trail').innerText(),/Gasselhöhe/);
+  await capture(page,'schladming-gabelung');
   await page.keyboard.press('m');
   await page.getByRole('dialog',{name:'Interaktiver Pistenplan'}).waitFor();
   await page.getByRole('button',{name:'Ich',exact:true}).click();

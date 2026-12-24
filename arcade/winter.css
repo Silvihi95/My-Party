@@ -164,3 +164,70 @@
   .layers[data-players="3"] .winter-progress,.layers[data-players="4"] .winter-progress{width:72%;padding:.17rem .26rem}
   .layers[data-players="3"] .winter-pace,.layers[data-players="4"] .winter-pace{top:3.65rem;font-size:.53rem;padding:.18rem .28rem}
 }
+.winter-edit{margin-left:auto;background:#243f52;border:1px solid #6b90a4;padding:.55rem .68rem;font-size:.78rem;color:#dbf8ff;border-radius:.43rem}
+.winter-athlete-profile{min-width:0}
+.winter-athlete-specialty{overflow-wrap:anywhere}
+.gear-editor{
+  width:min(94vw,64rem);max-width:94vw;max-height:92dvh;
+  background:#102332;border-color:#58748a;color:#ecf7fb;padding:1.2rem;
+  overflow:auto;overscroll-behavior:contain;
+}
+.gear-header{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-bottom:.9rem}
+.gear-header h2{font-size:clamp(1.6rem,3.8vw,2.7rem);margin:0}
+.gear-header button{padding:.52rem .88rem}
+.gear-layout{display:grid;grid-template-columns:minmax(0, .88fr) minmax(0,1.3fr);gap:1.15rem;align-items:start}
+.gear-preview{position:sticky;top:0;min-width:0;background:#192f3e;border:1px solid #42637a;border-radius:.8rem;overflow:hidden;padding-bottom:.8rem}
+.gear-stage{height:clamp(240px,49dvh,475px);background:#25445b;cursor:grab;touch-action:none;user-select:none;display:grid;place-items:center}
+.gear-stage:active{cursor:grabbing}
+.gear-stage canvas{width:100%;height:100%;display:block;min-width:0;min-height:0;touch-action:none}
+.gear-turn{display:flex;align-items:center;justify-content:center;gap:.48rem;margin:.75rem}
+.gear-turn button{color:#dcf6ff;background:#1f4056;padding:.46rem .8rem;min-height:2.1rem}
+.gear-turn button:first-child,.gear-turn button:last-child{font-size:1.2rem;line-height:1}
+.gear-name,.gear-features{display:block;margin:.25rem .82rem}
+.gear-features{color:#c3d8e6;font-size:.8rem;line-height:1.34}
+.gear-options h3{margin:0 0 .58rem;font-size:.92rem;color:#c5e1ef}
+.gear-roster,.gear-designs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.35rem}
+.gear-person,.gear-design{background:#1d3547;color:#e8f4fa;border-radius:.48rem;padding:0;overflow:hidden;min-width:0;font-size:.72rem;text-align:center;border:1px solid #435d71}
+.gear-person img{display:block;width:100%;aspect-ratio:1.3;object-fit:cover}
+.gear-person span,.gear-design span{display:block;padding:.29rem .08rem;white-space:normal;overflow-wrap:anywhere}
+.gear-editor [aria-pressed=true]{border-color:#9cedf6;box-shadow:0 0 0 1px #98e9f4}
+.gear-apparel{margin:.86rem 0;display:grid;gap:.45rem}
+.gear-colors{position:relative;display:grid;grid-template-columns:repeat(8,1fr);gap:.42rem;border:0;padding:0 0 0 5.2rem;margin:0;min-width:0}
+.gear-colors legend{position:absolute;left:0;top:.33rem;color:#c6dbe4;font-size:.75rem;font-weight:700}
+.gear-swatch{border-radius:.32rem;border:1px solid #ffffff47;height:1.7rem;padding:0;min-width:0}
+.gear-swatch[aria-pressed=true]{outline:1px solid #bdf6ff;outline-offset:2px;box-shadow:inset 0 0 0 2px #122931}
+.gear-reset{justify-self:end;padding:.25rem .42rem;color:#b5d7e9;background:transparent;border:none;font-size:.72rem}
+.gear-types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin:.35rem 0 .85rem}
+.gear-types .setting:only-child{grid-column:1/-1}
+.gear-designs{grid-template-columns:repeat(5,minmax(0,1fr))}
+.gear-design img{display:block;width:100%;height:5.7rem;object-fit:contain;padding:.35rem .1rem .04rem;filter:drop-shadow(0 2px 3px #0e162a)}
+.gear-design span{font-size:.68rem}
+@media(max-width:720px){
+  .winter-edit{font-size:.69rem;padding:.45rem .4rem;max-width:7rem}
+  .winter-athlete{gap:.42rem;padding-right:.42rem}
+  .winter-athlete-image{width:3.85rem}
+  .winter-athlete-specialty{font-size:.66rem}
+  .gear-editor{padding:.72rem;width:96vw;max-width:96vw;max-height:95dvh}
+  .gear-header{margin-bottom:.55rem}
+  .gear-layout{display:flex;flex-direction:column;gap:.58rem}
+  .gear-preview{position:sticky;top:0;z-index:1;display:grid;grid-template-columns:1fr 1fr;width:100%;padding-bottom:0}
+  .gear-stage{height:clamp(170px,31dvh,275px);grid-row:1/4;grid-column:1}
+  .gear-name{grid-row:1;align-self:end;font-size:.90rem}
+  .gear-features{grid-row:2;font-size:.74rem;align-self:start}
+  .gear-turn{grid-row:3;gap:.2rem;margin:.32rem .48rem;align-self:center}
+  .gear-turn button{padding:.35rem .45rem;font-size:.75rem}
+  .gear-options{width:100%}
+  .gear-roster{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .gear-colors{padding-left:4rem;gap:.28rem}
+  .gear-colors legend{font-size:.68rem}
+  .gear-swatch{height:1.8rem}
+  .gear-designs{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .gear-design img{height:6.7rem}
+}
+@media(pointer:coarse) and (max-height:520px) and (orientation:landscape){
+  .gear-stage{height:46dvh}
+  .gear-editor{padding:.85rem}
+  .gear-preview{position:sticky;top:0}
+  .gear-layout{display:grid;grid-template-columns: .82fr 1.4fr}
+  .gear-options{min-width:0}
+}
