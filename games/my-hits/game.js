@@ -123,11 +123,11 @@ function cancelPlaylist() {
 function abortGame() {
   if (!confirm('Spiel abbrechen und eine neue Playlist laden?')) return;
   disableTableMode();
+  document.body.classList.remove('solo-mode');
   HitRoom.reset();
   players=[]; deck=[]; pendingSong=null; pendingIndex=null; pendingCardActive=false;
   currentTurn=0; SONGS=[];
   destroyCurrentController();
-  localFiles.clear();
   document.getElementById('game').classList.add('hidden-section');
   document.getElementById('winnerBox').classList.add('hidden-section');
   document.getElementById('setup').classList.add('hidden-section');
@@ -145,7 +145,6 @@ function abortGame() {
 }
 
 function goBackToPlaylist() {
-  localFiles.clear();
   players=[]; deck=[]; SONGS=[];
   document.getElementById('setup').classList.add('hidden-section');
   document.getElementById('apiSetup').classList.remove('hidden-section');
@@ -237,7 +236,7 @@ function checkWinner(idx) {
     document.getElementById('winnerBox').classList.remove('hidden-section');
     disableTableMode();
     document.getElementById('winnerText').textContent=players[idx].name+' gewinnt mit '+players[idx].timeline.length+' Karten! '+randomWinnerPhrase()+' Prost! 🍻';
-    Party.finish(players.map(p=>p.timeline.length), players.map(p=>p.name), players.length === 2 ? 'team' : 'player');
+    Party.finish(players.map(p=>p.timeline.length), players.map(p=>p.name), players.length > 1 ? 'team' : 'player');
     return true;
   }
   return false;
@@ -343,30 +342,6 @@ function setupReady() {
   document.getElementById('apiSetup').classList.add('hidden-section');
   document.getElementById('setup').classList.remove('hidden-section');
 }
-// Keep file handles in this tab. The room snapshot only contains song metadata.
-const localFiles=new Map();
-const fileInput=document.getElementById('localFiles');
-fileInput.onchange=()=>{
-  const files=Array.from(fileInput.files);
-  fileInput.value='';
-  const status=document.getElementById('fileStatus');
-  if(!files.length)return;
-  const songs=files.map((file,index)=>{
-    const match=file.name.match(/^(\d{4})\s+[-–]\s+(.+?)\s+[-–]\s+(.+)\.[^.]+$/);
-    if(!match||Number(match[1])<1890)return null;
-    return {id:'local-'+index,local:true,year:Number(match[1]),artist:match[2].trim(),title:match[3].trim()};
-  });
-  if(songs.includes(null)){
-    status.textContent='Bitte alle Dateien nach dem Muster „1998 - Interpret - Titel.mp3“ benennen.';
-    return;
-  }
-  if(songs.length<7){status.textContent='Bitte mindestens sieben Dateien auswählen.';return;}
-  localFiles.clear();
-  songs.forEach((song,i)=>localFiles.set(song.id,files[i]));
-  SONGS=songs;
-  status.textContent='';
-  setupReady();
-};
 function usePractice() {
   SONGS = [
     [1958,'Johnny B. Goode','Chuck Berry','Gitarrenklassiker über einen jungen Musiker aus Louisiana.'],
@@ -412,23 +387,108 @@ document.addEventListener('DOMContentLoaded',()=>{
   else if (localStorage.getItem('spotify_refresh_token')) void refreshSpotifyToken().then(ok=>{
     if(ok){accessToken=loadSpotifyToken();spotifyReady();}
   });
-  if (HitRoom.active || Party.active) {
-    document.getElementById('addPlayerBtn').hidden=true;
-    playerInputs.querySelectorAll('input').forEach(input=>{input.readOnly=true;});
-    playerInputs.querySelectorAll('button').forEach(button=>{button.hidden=true;});
-  }
   HitRoom.restore();
 });
 
 const playerInputs=document.getElementById('playerInputs');
-function addPlayerRow(name){ const row=document.createElement('div'); row.className='playerRow'; const inp=document.createElement('input'); inp.type='text'; inp.placeholder='Spielername'; inp.value=name||''; const rm=document.createElement('button'); rm.textContent='X'; rm.className='danger'; rm.onclick=()=>row.remove(); row.appendChild(inp); row.appendChild(rm); playerInputs.appendChild(row); }
-HitRoom.names(Party.names(['Spieler 1','Spieler 2'])).forEach(addPlayerRow);
-document.getElementById('addPlayerBtn').onclick=()=>addPlayerRow('');
+const mode=document.getElementById('playMode'), count=document.getElementById('teamCount');
+const tableToggle=document.getElementById('tableToggle');
+const seatSetup=document.getElementById('seatSetup'), setupError=document.getElementById('setupError');
+const directions=['top','right','bottom','left'];
+const seatLabels=['Oben','Rechts','Unten','Links'];
+const palette=[['Champagner','#E8C8A1'],['Eisblau','#86C7FF'],['Koralle','#FF8F89'],['Mint','#7BDFC3']];
+const locked=HitRoom.active||Party.active;
+const fixedNames=HitRoom.names(Party.names(['Team 1','Team 2']));
+const teamNames=Array.from({length:Math.max(4,fixedNames.length)},(_,i)=>fixedNames[i]||'Team '+(i+1));
+const teamColors=[0,1,2,3];
+let soloName='Spieler 1', seats=[];
+if(locked){
+  document.getElementById('modeOptions').hidden=true;
+  count.value=String(fixedNames.length);
+}
+const seatInputs=directions.map((direction,i)=>{
+  const label=document.createElement('label');
+  label.textContent=seatLabels[i];
+  const select=document.createElement('select');
+  select.id='seat-'+direction;
+  label.append(select);
+  document.getElementById('seatOptions').append(label);
+  return select;
+});
+function defaultSeats(n){
+  return n===2?[1,-1,0,-1]:[0,1,2,n===4?3:-1];
+}
+function updateSeats(reset=false){
+  const n=locked?fixedNames.length:Number(count.value);
+  const allowed=mode.value==='teams'&&n>=2&&n<=4;
+  document.getElementById('tableOption').hidden=!allowed;
+  seatSetup.hidden=!allowed||!tableToggle.checked;
+  if(!allowed)return;
+  seatInputs.forEach((select,i)=>{
+    const value=reset?defaultSeats(n)[i]:Number(select.value);
+    select.replaceChildren(new Option('Frei','-1'));
+    for(let j=0;j<n;j++)select.add(new Option(teamNames[j]||'Team '+(j+1),j));
+    select.value=String(value);
+  });
+}
+function renderSetup(){
+  const solo=mode.value==='solo';
+  document.getElementById('countLabel').hidden=solo;
+  const n=locked?fixedNames.length:solo?1:Number(count.value);
+  setupError.textContent='';
+  playerInputs.replaceChildren();
+  for(let i=0;i<n;i++){
+    const row=document.createElement('div');
+    row.className='playerRow';
+    const name=document.createElement('input');
+    name.type='text';
+    name.maxLength=28;
+    name.placeholder=solo?'Dein Name':'Team '+(i+1);
+    name.setAttribute('aria-label',name.placeholder);
+    name.value=solo?soloName:teamNames[i];
+    name.readOnly=locked;
+    name.oninput=()=>{
+      if(solo)soloName=name.value;
+      else {teamNames[i]=name.value;updateSeats();}
+      setupError.textContent='';
+    };
+    row.append(name);
+    if(!solo&&!locked){
+      const color=document.createElement('select');
+      color.setAttribute('aria-label','Farbe für Team '+(i+1));
+      palette.forEach(([label],index)=>color.add(new Option(label,index)));
+      color.value=teamColors[i];
+      color.onchange=()=>{
+        const other=teamColors.indexOf(Number(color.value));
+        [teamColors[i],teamColors[other]]=[teamColors[other],teamColors[i]];
+        playerInputs.querySelectorAll('select').forEach((el,j)=>{
+          el.value=teamColors[j];
+          el.style.color=palette[teamColors[j]][1];
+        });
+      };
+      color.style.color=palette[teamColors[i]][1];
+      row.append(color);
+    }
+    playerInputs.append(row);
+  }
+  updateSeats(true);
+}
+mode.onchange=count.onchange=renderSetup;
+tableToggle.onchange=()=>{setupError.textContent='';updateSeats();};
+seatInputs.forEach(input=>input.onchange=()=>{setupError.textContent='';});
+renderSetup();
 
-document.getElementById('startBtn').onclick=async()=>{
-  const names=HitRoom.names(Party.names([...playerInputs.querySelectorAll('input')].map(i=>i.value.trim()).filter(Boolean)));
-  if(document.getElementById('tableToggle').checked && names.length !== 2){alert('Der Tischmodus benötigt genau zwei Teams.');return;}
-  if(names.length<1){alert('Mindestens einen Spieler!');return;}
+document.getElementById('startBtn').onclick=()=>{
+  const names=locked?fixedNames:Array.from(playerInputs.querySelectorAll('input'),input=>input.value.trim());
+  if(names.some(name=>!name)){setupError.textContent='Bitte alle Namen eintragen.';return;}
+  if(!locked&&new Set(names.map(name=>name.toLowerCase())).size!==names.length){
+    setupError.textContent='Bitte verschiedene Teamnamen wählen.';return;
+  }
+  const table=!seatSetup.hidden;
+  seats=table?seatInputs.map(input=>Number(input.value)):[];
+  if(table&&names.some((_,idx)=>!seats.includes(idx))){
+    setupError.textContent='Bitte jedem Team mindestens eine Seite zuweisen.';return;
+  }
   if(SONGS.length<names.length+5){alert('Zu wenige Lieder!');return;}
   Party.begin();
   HitRoom.reset();
@@ -436,12 +496,14 @@ document.getElementById('startBtn').onclick=async()=>{
   document.getElementById('nextTurnBtn').disabled=true;
   document.getElementById('swapBtn').disabled=true;
   deck=shuffle([...SONGS]);
-  players=names.map(n=>({name:n,timeline:[deck.pop()],tokens:3}));
+  players=names.map((name,i)=>({name,color:palette[teamColors[i%4]][1],timeline:[deck.pop()],tokens:3}));
   winTarget=Math.min(parseInt(document.getElementById('winTarget').value)||10,SONGS.length);
   currentTurn=0;
   document.getElementById('setup').classList.add('hidden-section');
   document.getElementById('game').classList.remove('hidden-section');
-  if(document.getElementById('tableToggle').checked) enableTableMode();
+  document.body.classList.toggle('solo-mode',players.length===1);
+  document.getElementById('nextTurnBtn').textContent=players.length===1?'Weiter':'Nächstes Team';
+  if(table)enableTableMode();
   renderScoreboard(); renderTimeline(); updateDeckCount(); prepareNextSong(); HitRoom.save();
 };
 
@@ -461,7 +523,7 @@ function syncPlayButton(){
   b.classList.toggle('hit-record',pendingCardActive&&!pendingSong?.hint);
   if(b.getAttribute('aria-label')!==label)b.setAttribute('aria-label',label);
   const note=playbackNote || (preview?'Spotify-Vorschau · ungefähr 30 Sekunden':
-    pendingSong&&!pendingSong.local&&!pendingSong.hint?'Spotify entscheidet, ob der Player den ganzen Titel oder eine Vorschau abspielt.':'');
+    pendingSong&&!pendingSong.hint?'Spotify entscheidet, ob der Player den ganzen Titel oder eine Vorschau abspielt.':'');
   const text=[note,buffering?'Wird geladen …':ended?'Wiedergabe beendet.':pendingCardActive?'Wähle eine Position im Zeitstrahl.':'Tippe auf Play, um den nächsten Song zu starten.'].filter(Boolean).join(' ');
   if(playHint.textContent!==text)playHint.textContent=text;
 }
@@ -490,7 +552,7 @@ function playReady(version){
 window.onSpotifyIframeApiReady=API=>{
   spotifyIFrameAPIReady=API;
   spotifyLoading=false;
-  if(preparedSong&&!preparedSong.local&&!preparedSong.hint&&!currentController)createSpotifyController(preparedSong,generation);
+  if(preparedSong&&!preparedSong.hint&&!currentController)createSpotifyController(preparedSong,generation);
 };
 function createSpotifyController(song,version){
   if(!spotifyIFrameAPIReady){
@@ -501,7 +563,7 @@ function createSpotifyController(song,version){
     script.onerror=()=>{
       spotifyLoading=false;
       script.remove();
-      if(preparedSong&&!preparedSong.local&&!preparedSong.hint)playbackError(generation,'Spotify nicht erreichbar. Erneut auf Abspielen tippen.');
+      if(preparedSong&&!preparedSong.hint)playbackError(generation,'Spotify nicht erreichbar. Erneut auf Abspielen tippen.');
     };
     document.head.append(script);
     return;
@@ -548,33 +610,6 @@ function createSpotifyController(song,version){
   });
 }
 
-function createLocalController(song,version){
-  const file=localFiles.get(song.id);
-  if(!file){
-    playbackError(version,'Datei fehlt nach dem Neuladen. Bitte die lokale Auswahl erneut laden.');
-    return;
-  }
-  const url=URL.createObjectURL(file);
-  const audio=new Audio(url);
-  audio.preload='metadata';
-  const listen=(name,action)=>audio.addEventListener(name,()=>{
-    if(version===generation&&pendingCardActive)action();
-  });
-  listen('playing',()=>{
-    if(!wantsPlay){audio.pause();return;}
-    playing=true;buffering=false;syncPlayButton();
-  });
-  listen('waiting',()=>{buffering=true;playing=false;syncPlayButton();});
-  listen('pause',()=>stopPlayback(audio.ended));
-  listen('ended',()=>stopPlayback(true));
-  listen('error',()=>playbackError(version,'Diese Datei kann der Browser nicht abspielen. Bitte tausche die Karte.'));
-  playerReady=true;
-  currentController={
-    play:()=>audio.play(),pause:()=>audio.pause(),
-    destroy(){audio.pause();audio.removeAttribute('src');audio.load();URL.revokeObjectURL(url);}
-  };
-}
-
 function destroyCurrentController(){
   generation++;
   preparedSong=null;
@@ -596,7 +631,6 @@ function prepareSong(song){
   const area=document.getElementById('embedArea');
   area.replaceChildren();
   if(!song||song.hint)return;
-  if(song.local){createLocalController(song,generation);return;}
   area.innerHTML='<div class="hit-hidden-player" aria-hidden="true"><div id="spotifyEmbedTarget"></div></div>';
   createSpotifyController(song,generation);
 }
@@ -609,7 +643,6 @@ function playPending(){
     return;
   }
   if(preparedSong!==pendingSong||(!currentController&&!spotifyLoading&&!spotifyIFrameAPIReady))prepareSong(pendingSong);
-  if(!currentController&&pendingSong.local)return;
   playbackNote='';
   ended=false;
   wantsPlay=true;
@@ -622,7 +655,7 @@ function updateDeckCount(){ document.getElementById('deckCount').textContent='No
 
 function renderScoreboard(){
   const sb=document.getElementById('scoreboard'); sb.innerHTML='';
-  players.forEach((p,idx)=>{ const b=document.createElement('div'); b.className='playerBadge'+(idx===currentTurn?' active':''); b.textContent=p.name+' · '+p.timeline.length+'/'+winTarget+' · 🪙 '+(p.tokens??0); sb.appendChild(b); });
+  players.forEach((p,idx)=>{ const b=document.createElement('div'); b.className='playerBadge'+(idx===currentTurn?' active':''); b.style.setProperty('--team',p.color||palette[idx%4][1]); b.textContent=p.name+' · '+p.timeline.length+'/'+winTarget+' · 🪙 '+(p.tokens??0); sb.appendChild(b); });
 }
 
 function showPendingSong(){
@@ -671,10 +704,10 @@ function renderTimeline(){
   // Erst der anklickbare Slot, dann die gewählte Karte: keine Überlagerung.
   for (let i = 0; i <= sorted.length; i++) {
     tl.appendChild(makeSlot(i));
-    if (pendingCardActive && shownIndex === i) tl.appendChild(makePendingCardEl());
+    if (pendingCardActive && shownIndex === i && !document.body.classList.contains('table-mode')) tl.appendChild(makePendingCardEl());
     if (i < sorted.length) tl.appendChild(makeCardEl(sorted[i]));
   }
-  if (pendingCardActive && shownIndex === null) {
+  if (pendingCardActive && shownIndex === null && !document.body.classList.contains('table-mode')) {
     tl.insertBefore(makePendingCardEl(), tl.firstChild);
   }
   updatePlacementConfirm();
@@ -731,7 +764,7 @@ function makePendingCardEl(){
 function addPendingCardToTimeline(){ pendingIndex=null; draftPlacementIndex=null; renderTimeline(); }
 
 function showGoldDust(){
-  const target=document.querySelector('.tableSide.active')||document.getElementById('resultBanner');
+  const target=document.querySelector('.tableCenter')||document.getElementById('resultBanner');
   const dust=document.createElement('span');
   dust.className='gold-dust';
   dust.setAttribute('aria-hidden','true');
@@ -793,7 +826,7 @@ document.getElementById('nextTurnBtn').onclick=doNextTurn;
 // Tischmodus: eine Spiellogik, zwei Bedienoberflächen.
 let tableObserver = null;
 let tableAdvanceTimer = null;
-const tableToggle = document.getElementById('tableToggle');
+
 function disableTableMode(){
   clearTimeout(tableAdvanceTimer); tableAdvanceTimer=null;
   if(tableObserver) tableObserver.disconnect();
@@ -803,66 +836,139 @@ function disableTableMode(){
 }
 function enableTableMode(){
   disableTableMode();
-  
   document.body.classList.add('table-mode');
-  const board=document.createElement('div'); board.id='tableBoard';
-  [1,0].forEach(idx=>{
-    const side=document.createElement('section'); side.className='tableSide'+(idx===1?' opposite':''); side.dataset.team=idx;
-    side.innerHTML=`<div class="tableHeader"><span class="tableName"></span><span class="tableStatus"></span><button class="tableExit" type="button">✕ Beenden</button></div><div class="tableScroll"></div><div class="tableResult" role="status"></div><div class="tableActions"></div><details class="tableBonus"><summary>Bonus: Interpret & Titel</summary><input aria-label="Interpret" placeholder="Interpret"><input aria-label="Songtitel" placeholder="Songtitel"></details>`;
+  const board=document.createElement('div');
+  board.id='tableBoard';
+  const center=document.createElement('section');
+  center.className='tableCenter';
+  center.innerHTML='<div class="tableHub"><strong class="hubName"></strong><div class="hubCard"></div><div class="tableActions"></div><div class="hubHint"></div></div>';
+  board.append(center);
+  function addActions(container,team,seat){
+    const actions=container.querySelector('.tableActions');
+    for(const [id,label] of [['play','▶ Abspielen'],['swapBtn','Tauschen'],['confirmPlacementBtn','Bestätigen']]){
+      const button=document.createElement('button');
+      button.type='button';
+      button.dataset.action=id;
+      button.textContent=label;
+      button.onclick=()=>{
+        if(button.disabled||team!==null&&currentTurn!==team)return;
+        if(seat)center.dataset.facing=seat;
+        (id==='play'?drawButton:document.getElementById(id)).click();
+      };
+      actions.append(button);
+    }
+  }
+  addActions(center,null);
+  seats.forEach((idx,i)=>{
+    const player=players[idx];
+    if(!player)return;
+    const seat=directions[i];
+    const frame=document.createElement('div');
+    frame.className='seatFrame';
+    frame.dataset.seat=seat;
+    const side=document.createElement('section');
+    side.className='tableSide';
+    side.dataset.team=idx;
+    side.dataset.seat=seat;
+    side.setAttribute('aria-label',seatLabels[i]+' · '+player.name);
+    side.style.setProperty('--team',player.color||palette[idx%4][1]);
+    side.innerHTML=`<div class="tableHeader"><span class="tableName"></span><span class="tableStatus"></span><button class="tableExit" type="button">✕ Beenden</button></div>
+      <div class="tableScroll"></div><div class="tableResult" role="status"></div>
+      <div class="tableActions"></div><details class="tableBonus"><summary>Bonus: Interpret & Titel</summary>
+      <input aria-label="Interpret" placeholder="Interpret"><input aria-label="Songtitel" placeholder="Songtitel"></details>`;
     side.querySelector('.tableExit').onclick=abortGame;
-    const inputs=side.querySelectorAll('input');
-    inputs.forEach((input,i)=>input.addEventListener('input',()=>{if(currentTurn===idx)document.getElementById(i===0?'artistGuessInput':'titleGuessInput').value=input.value;}));
-    const actions=side.querySelector('.tableActions');
-    [['play','▶ Abspielen'],['swapBtn','Tauschen'],['confirmPlacementBtn','Bestätigen']].forEach(([id,label])=>{
-      const b=document.createElement('button'); b.type='button'; b.dataset.action=id; b.textContent=label;
-      b.onclick=()=>{if(currentTurn!==idx||b.disabled)return;if(id==='play'){drawButton.click();}else document.getElementById(id).click();}; actions.append(b);
-    });
-    board.append(side);
+    const focusSide=()=>{if(currentTurn===idx)center.dataset.facing=seat;};
+    side.addEventListener('pointerdown',focusSide);
+    side.addEventListener('focusin',focusSide);
+    side.querySelectorAll('input').forEach((input,i)=>input.addEventListener('input',()=>{
+      if(currentTurn!==idx||!pendingCardActive)return;
+      const field=document.getElementById(i===0?'artistGuessInput':'titleGuessInput');
+      field.value=input.value;
+      board.querySelectorAll('.tableSide.active').forEach(peer=>{
+        const other=peer.querySelectorAll('input')[i];
+        if(other!==input)other.value=input.value;
+      });
+    }));
+    addActions(side,idx,seat);
+    frame.append(side);
+    board.append(frame);
   });
   document.getElementById('game').append(board);
   tableObserver=new MutationObserver(renderTableMode);
-  ['scoreboard','timeline','controls','resultBanner','npLabel','deckCount','playHint'].forEach(id=>tableObserver.observe(document.getElementById(id),{subtree:true,childList:true,attributes:true,characterData:true}));
+  for(const id of ['scoreboard','timeline','controls','resultBanner','npLabel','deckCount','playHint']){
+    tableObserver.observe(document.getElementById(id),{subtree:true,childList:true,attributes:true,characterData:true});
+  }
   renderTableMode();
 }
+
 function renderTableMode(){
-  const board=document.getElementById('tableBoard'); if(!board)return;
+  const board=document.getElementById('tableBoard');
+  if(!board||!players[currentTurn])return;
+  const center=board.querySelector('.tableCenter');
+  const activePlayer=players[currentTurn];
+  if(seats[directions.indexOf(center.dataset.facing)]!==currentTurn){
+    center.dataset.facing=directions[seats.indexOf(currentTurn)];
+  }
+  center.style.setProperty('--team',activePlayer.color||palette[currentTurn%4][1]);
+  center.querySelector('.hubName').textContent=activePlayer.name+' · '+deck.length+' Songs';
+  center.querySelector('.hubHint').textContent=pendingSong?.hint||playHint.textContent;
+  const card=center.querySelector('.hubCard');
+  card.hidden=!pendingCardActive;
+  if(pendingCardActive&&!card.firstChild)card.append(makePendingCardEl());
+  if(!pendingCardActive&&card.firstChild)card.replaceChildren();
+  const result=document.getElementById('resultBanner');
+  const source=document.getElementById('timeline');
   board.querySelectorAll('.tableSide').forEach(side=>{
-    const idx=Number(side.dataset.team), p=players[idx]; if(!p)return;
-    const active=idx===currentTurn;
+    const idx=Number(side.dataset.team),p=players[idx],active=idx===currentTurn;
     side.classList.toggle('active',active);
-    side.querySelector('.tableName').textContent=p.name+' · '+p.timeline.length+'/'+winTarget+' · 🪙 '+(p.tokens??0);
-    side.querySelector('.tableStatus').textContent=(active?'Du bist dran':'Warte auf '+players[currentTurn].name)+' · '+deck.length+' Songs';
-    const tl=side.querySelector('.tableScroll'), old=tl.scrollLeft; tl.replaceChildren();
-    if(active){
-      [...document.getElementById('timeline').children].forEach(el=>{
-        const copy=el.cloneNode(true);
-        if(el.classList.contains('slot'))copy.onclick=()=>{if(currentTurn===idx&&canChoosePlacement()){draftPlacementIndex=Number(el.dataset.index);renderTimeline();}};
-        tl.append(copy);
-      });
-    }else [...p.timeline].sort((a,b)=>a.year-b.year).forEach(song=>tl.append(makeCardEl(song)));
-    tl.scrollLeft=old;
-    const result=document.getElementById('resultBanner');
-    if(active&&pendingSong)side.querySelector('.tableStatus').textContent+=' · '+(pendingSong.hint||playHint.textContent);
+    side.querySelector('.tableName').textContent=p.name+' · '+p.timeline.length+'/'+winTarget+' · 🪙 '+p.tokens;
+    side.querySelector('.tableStatus').textContent=active?'Du bist dran':'Warten';
+    const tl=side.querySelector('.tableScroll'),old=tl.scrollLeft;
+    const renderKey=active?source.firstChild:p.timeline.length;
+    if(tl.renderKey!==renderKey){
+      const items=active?[...source.children].map(el=>el.cloneNode(true)):
+        [...p.timeline].sort((a,b)=>a.year-b.year).map(makeCardEl);
+      for(const item of items){
+        if(!item.classList.contains('slot'))continue;
+        const index=Number(item.dataset.index);
+        item.classList.toggle('chosen',index===draftPlacementIndex);
+        item.setAttribute('aria-pressed',String(index===draftPlacementIndex));
+        item.onclick=()=>{
+          if(idx!==currentTurn||!canChoosePlacement())return;
+          center.dataset.facing=side.dataset.seat;
+          draftPlacementIndex=index;
+          renderTimeline();
+        };
+      }
+      tl.replaceChildren(...items);
+      tl.renderKey=renderKey;
+      tl.scrollLeft=old;
+    }
     const message=side.querySelector('.tableResult');
     message.textContent=result.classList.contains('show')?result.textContent:'';
     message.className='tableResult'+(result.classList.contains('show')?' visible '+(result.classList.contains('ok')?'ok':'bad'):'');
-    side.querySelectorAll('[data-action]').forEach(b=>{
-      const id=b.dataset.action;
-      if(id==='play'){
-        b.classList.toggle('hit-playing',active&&playing);
-        b.classList.toggle('hit-record',active&&drawButton.classList.contains('hit-record'));
-        b.textContent=active?drawButton.textContent:'▶ Abspielen';
-        b.disabled=!active||drawButton.disabled;
-        b.classList.toggle('hit-start',!b.disabled&&!pendingCardActive);
-      }else{
-        b.disabled=!active||document.getElementById(id).disabled;
-        b.classList.toggle('hit-confirm',id==='confirmPlacementBtn'&&!b.disabled);
-      }
+    side.querySelectorAll('input').forEach((input,i)=>{
+      input.disabled=!active||!pendingCardActive;
+      const value=active?document.getElementById(i===0?'artistGuessInput':'titleGuessInput').value:'';
+      if(input.value!==value)input.value=value;
     });
-    side.querySelectorAll('input').forEach((input,i)=>{input.disabled=!active||!pendingCardActive;const value=active?document.getElementById(i===0?'artistGuessInput':'titleGuessInput').value:'';if(input.value!==value)input.value=value;});
+  });
+  board.querySelectorAll('[data-action]').forEach(button=>{
+    const side=button.closest('.tableSide');
+    const active=!side||Number(side.dataset.team)===currentTurn;
+    const id=button.dataset.action;
+    if(id==='play'){
+      button.classList.toggle('hit-playing',active&&playing);
+      button.classList.toggle('hit-record',active&&drawButton.classList.contains('hit-record'));
+      button.textContent=active?drawButton.textContent:'▶ Abspielen';
+      button.disabled=!active||drawButton.disabled;
+      button.classList.toggle('hit-start',!button.disabled&&!pendingCardActive);
+    }else{
+      button.disabled=!active||document.getElementById(id).disabled;
+      button.classList.toggle('hit-confirm',id==='confirmPlacementBtn'&&!button.disabled);
+    }
   });
 }
-
 
 function finishExhausted() {
   destroyCurrentController();
@@ -873,7 +979,7 @@ function finishExhausted() {
   document.getElementById('winnerBox').classList.remove('hidden-section');
   document.getElementById('winnerText').textContent='Songs aufgebraucht. ' + (winners.length>1 ? 'Unentschieden: ' : 'Sieg für ') + winners.join(' · ') + '.';
   disableTableMode();
-  Party.finish(scores,players.map(player=>player.name),players.length===2?'team':'player');
+  Party.finish(scores,players.map(player=>player.name),players.length>1?'team':'player');
   HitRoom.finish();
 }
 window.applyHitPlacement = (marker, value) => {
@@ -895,7 +1001,10 @@ window.resumeHit = saved => {
   if (pendingCardActive) showPendingSong(); else prepareNextSong();
   const result=document.getElementById('resultBanner');
   if (saved.latest?.type==='resolve' && saved.next) { result.textContent=saved.latest.message; result.className='show'; }
-  if (saved.table) enableTableMode();
+  if (saved.table) {
+    seats=Array.isArray(saved.table)?saved.table:defaultSeats(players.length);
+    enableTableMode();
+  }
   renderScoreboard(); renderTimeline(); updateDeckCount();
   if (saved.latest?.finished) {destroyCurrentController();checkWinner(currentTurn);}
   else if (saved.latest?.type==='finish') finishExhausted();

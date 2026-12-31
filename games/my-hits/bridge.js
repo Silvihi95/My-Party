@@ -24,7 +24,7 @@
     if (!active || !players.length) return;
     storage.write(key, {players, deck, currentTurn, winTarget, pendingSong, pendingMarker,
       draftPlacementIndex, next:!document.getElementById('nextTurnBtn').disabled,
-      table:document.body.classList.contains('table-mode'), latest});
+      table:document.body.classList.contains('table-mode')?seats:false, latest});
   }
   function song() {
     if (!active) return;

@@ -60,7 +60,8 @@
     const table=document.getElementById('tableBoard');
     heading.classList.toggle('lounge-menu',inMenu);
     if(inGame&&table){
-      if(ball.parentElement!==table)table.insertBefore(ball,table.lastChild);
+      const hub=table.querySelector('.hubCard');
+      if(ball.parentElement!==hub.parentElement)hub.before(ball);
     }else if(inGame){
       if(ball.parentElement!==hint.parentElement)hint.before(ball);
     }else if(ball.parentElement!==heading)heading.prepend(ball);

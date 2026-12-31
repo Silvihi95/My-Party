@@ -61,31 +61,29 @@
         <button class="danger" onclick="cancelPlaylist()" style="flex:1 1 120px;">✕ Abbrechen</button>
       </div>
     </div>
-    <details id="localSource">
-      <summary>Eigene oder lizenzierte Audiodateien</summary>
-      <p>Wähle mindestens sieben vollständige Dateien. Benenne sie nach dem Muster „1998 - Interpret - Titel.mp3“. Die Dateien bleiben auf diesem Gerät. Nach einem Neuladen musst du sie erneut auswählen.</p>
-      <label for="localFiles">Songs auswählen</label>
-      <input id="localFiles" type="file" accept="audio/*" multiple>
-      <p id="fileStatus" role="status"></p>
-    </details>
   </div>
 </div>
 
 <!-- PLAYER SETUP -->
 <div id="setup" class="hidden-section">
   <div class="panel">
-    <h3>Schritt 2: Spieler</h3>
+    <h3>Schritt 2: Spielmodus</h3>
+    <div id="modeOptions">
+      <label>Spielmodus<select id="playMode"><option value="teams">Teams</option><option value="solo">Solo</option></select></label>
+      <label id="countLabel">Anzahl der Teams<select id="teamCount"><option>2</option><option>3</option><option>4</option></select></label>
+    </div>
     <div id="playerInputs"></div>
-    <button class="secondary" id="addPlayerBtn">+ Spieler</button>
+    <label id="tableOption"><input type="checkbox" id="tableToggle"> iPad-Tischmodus im Querformat</label>
+    <div id="seatSetup" hidden>
+      <p>Wähle für jede Seite ein Team oder lass sie frei. Jedes Team braucht mindestens einen Platz.</p>
+      <div id="seatOptions"></div>
+    </div>
+    <p id="setupError" role="alert"></p>
   </div>
   <div class="panel">
     <h3>Einstellungen</h3>
     <label>Karten zum Sieg</label>
     <input type="number" id="winTarget" value="10" min="3" max="45">
-  </div>
-  <div class="panel">
-    <h3>Spielmodus</h3>
-    <label style="display:flex;align-items:center;gap:8px;font-weight:normal;"><input type="checkbox" id="tableToggle"> iPad-Tischmodus (2 Teams, gegenüberliegend)</label>
   </div>
   <div style="text-align:center; display: flex; gap: 8px; justify-content: center;">
     <button class="danger" onclick="goBackToPlaylist()" style="flex: 1;">← Zurück</button>
